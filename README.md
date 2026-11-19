@@ -16,7 +16,7 @@ Proyek Akhir Semester Kelompok 4 — Pemrograman Berbasis Platform
 
 ## Deskripsi Aplikasi
 
-**GassWatt Mobile** adalah aplikasi *cross-platform* berbasis **Flutter** yang terintegrasi langsung dengan layanan web **GassWatt** (Proyek Tengah Semester) yang di-*deploy* pada **Pacil Web Service (PWS)**. Aplikasi ini membantu pengguna memahami, mencatat, dan mengevaluasi jejak karbon dari aktivitas sehari-hari—khususnya konsumsi energi listrik, transportasi, dan penggunaan barang guna ulang (*reusable items*)—di lingkungan rumah tangga maupun anak kos.
+**GassWatt Mobile** adalah aplikasi *cross-platform* berbasis **Flutter** yang terintegrasi langsung dengan layanan web **GassWatt** (Proyek Tengah Semester) yang di-*deploy* pada **Pacil Web Service (PWS)**. Aplikasi ini membantu pengguna memahami, mencatat, dan mengevaluasi jejak karbon dari aktivitas sehari-hari—khususnya konsumsi energi listrik, transportasi, dan penggunaan barang guna ulang (*reusable items*) di lingkungan rumah tangga maupun anak kos.
 
 Melalui antarmuka mobile yang responsif, pengguna dapat:
 - Mengisi survei inventarisasi perangkat listrik, moda transportasi, dan barang guna ulang untuk menghitung estimasi emisi karbon harian serta *eco-score*.
@@ -29,6 +29,18 @@ Melalui antarmuka mobile yang responsif, pengguna dapat:
 
 Aplikasi mobile **GassWatt** berkomunikasi dengan server aplikasi web Django yang di-*deploy* di PWS (`https://arya-dwipa-gasswatt.pws.cs.ui.ac.id/`) menggunakan arsitektur **RESTful API** berbasis **Django REST Framework (DRF)** dengan pertukaran data berformat **JSON**.
 
+### Daftar Endpoint API Utama
+
+| Path | Metode | Alur Data |
+| :--- | :--- | :--- |
+| `/api/v1/emissions/chart/` | `GET` | Mengambil data emisi 7 hari terakhir (`labels` & `datasets`) untuk dirender menjadi grafik di mobile. |
+| `/api/v1/emissions/dashboard/` | `GET` | Mengambil ringkasan metrik dashboard (emisi hari ini, total 7 hari, emisi per kategori, skor eco, dan jarak yang dihindari). |
+| `/api/v1/recommendations/` | `GET` | Mengambil daftar teks rekomendasi yang disesuaikan dari target mingguan dan data survei pengguna. |
+| `/api/v1/targets/weekly/` | `GET` | Mengambil progres pengurangan emisi minggu ini dibanding minggu lalu (`co2_reduced_kg`, persentase target/aktual, dan status tercapai). |
+| `/api/v1/transportations/` | `GET`, `HEAD`, `POST` | `GET` mengambil daftar survei transportasi. `POST` menambah survei baru (`transport_mode`, `daily_distance_km`, `notes`), lalu server menghitung emisi dan menyinkronkan log (`201 Created`). |
+| `/api/v1/transportations/<survey_id>/` | `GET`, `PUT`, `PATCH`, `DELETE` | Membaca, mengubah penuh (`PUT`), mengubah sebagian (`PATCH`), atau menghapus (`DELETE`) satu survei milik pengguna berdasarkan UUID, lalu menyinkronkan ulang log emisi. |
+
+---
 
 
 ---
@@ -54,19 +66,3 @@ Aplikasi mobile **GassWatt** berkomunikasi dengan server aplikasi web Django yan
 3. **Admin:**
    - Memiliki hak akses khusus untuk membuka portal admin di dalam aplikasi guna mengelola data pengguna, menambah/memperbarui/menghapus konten *FAQ*, serta memantau statistik keseluruhan penggunaan aplikasi.
 
----
-
-## Panduan Setup & Instalasi Lokal (Flutter)
-
-### Prasyarat Sistem
-- **Flutter SDK** (versi stabil terbaru, minimal 3.x)
-- **Dart SDK**
-- **Android Studio / VS Code** dengan ekstensi Flutter & Dart
-- Emulator Android / iOS Simulator / Perangkat fisik (*USB Debugging* aktif)
-
-### Langkah Instalasi
-
-1. Klon repositori dan masuk ke direktori proyek:
-   ```bash
-   git clone [https://github.com/PBP-E-Kelompok-04/GassWatt-Mobile.git](https://github.com/PBP-E-Kelompok-04/GassWatt-Mobile.git)
-   cd GassWatt-Mobile
