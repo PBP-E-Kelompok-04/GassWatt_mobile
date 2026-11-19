@@ -27,4 +27,48 @@ void main() {
     expect(find.text('0'), findsNothing);
     expect(find.text('1'), findsOneWidget);
   });
+
+  testWidgets('Drawer navigates to dashboard and feature pages', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MyApp());
+
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Dashboard utama'), findsOneWidget);
+    expect(find.text('Survey'), findsNothing);
+    await tester.tap(find.text('Dashboard utama'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dashboard'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Survey'), findsOneWidget);
+    expect(find.text('Weather'), findsOneWidget);
+    expect(find.text('Emission'), findsOneWidget);
+    await tester.tap(find.text('Survey'));
+    await tester.pumpAndSettle();
+    expect(find.text('Survey akan tersedia nanti.'), findsOneWidget);
+
+    for (final (label, destination) in [
+      ('Weather', 'Weather akan tersedia nanti.'),
+      ('Emission', 'Emission akan tersedia nanti.'),
+    ]) {
+      await tester.tap(find.byTooltip('Open navigation menu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(find.text(destination), findsOneWidget);
+    }
+
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('You have pushed the button this many times:'),
+      findsOneWidget,
+    );
+  });
 }
