@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
+import 'package:gasswatt_mobile/widgets/search_widget.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
@@ -9,8 +10,18 @@ class DashboardPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Dashboard')),
       drawer: const LeftDrawer(showFeatures: true),
-      body: const Center(
-        child: Text('Dashboard utama', style: TextStyle(fontSize: 24)),
+      body: const Padding(
+        padding: EdgeInsets.all(16),
+        child: Column(
+          children: [
+            SearchWidget(),
+            Expanded(
+              child: Center(
+                child: Text('Dashboard utama', style: TextStyle(fontSize: 24)),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

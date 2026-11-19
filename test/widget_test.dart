@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:gasswatt_mobile/main.dart';
+import 'package:gasswatt_mobile/widgets/infocard.dart';
 
 void main() {
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
@@ -31,6 +32,11 @@ void main() {
   testWidgets('Drawer navigates to dashboard and feature pages', (
     WidgetTester tester,
   ) async {
+    tester.view.physicalSize = const Size(400, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await tester.pumpWidget(const MyApp());
 
     await tester.tap(find.byTooltip('Open navigation menu'));
@@ -41,6 +47,7 @@ void main() {
     await tester.tap(find.text('Dashboard utama'));
     await tester.pumpAndSettle();
     expect(find.text('Dashboard'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
@@ -50,17 +57,24 @@ void main() {
     await tester.tap(find.text('Survey'));
     await tester.pumpAndSettle();
     expect(find.text('Survey akan tersedia nanti.'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
 
-    for (final (label, destination) in [
-      ('Weather', 'Weather akan tersedia nanti.'),
-      ('Emission', 'Emission akan tersedia nanti.'),
-    ]) {
-      await tester.tap(find.byTooltip('Open navigation menu'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(label));
-      await tester.pumpAndSettle();
-      expect(find.text(destination), findsOneWidget);
-    }
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Weather'));
+    await tester.pumpAndSettle();
+    expect(find.text('Weather akan tersedia nanti.'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Emission'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ringkasan Jejak Karbon & Dampak Kamu'), findsOneWidget);
+    expect(find.byType(InfoCard), findsNWidgets(8));
+    expect(find.text('Jejak Karbon Harian'), findsOneWidget);
+    expect(find.text('kg CO₂e selama 7 hari terakhir'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();

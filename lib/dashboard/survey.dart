@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
+import 'package:gasswatt_mobile/widgets/search_widget.dart';
 
 class SurveyPage extends StatelessWidget {
   const SurveyPage({super.key});
@@ -9,10 +10,20 @@ class SurveyPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Survey')),
       drawer: const LeftDrawer(showFeatures: true),
-      body: const Center(
-        child: Text(
-          'Survey akan tersedia nanti.',
-          style: TextStyle(fontSize: 20),
+      body: const Padding(
+        padding: EdgeInsets.all(16),
+        child: Column(
+          children: [
+            SearchWidget(),
+            Expanded(
+              child: Center(
+                child: Text(
+                  'Survey akan tersedia nanti.',
+                  style: TextStyle(fontSize: 20),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
