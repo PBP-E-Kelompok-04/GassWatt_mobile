@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:gasswatt_mobile/dashboard.dart';
-import 'package:gasswatt_mobile/menu.dart';
+import 'package:gasswatt_mobile/dashboard/dashboard.dart';
+import 'package:gasswatt_mobile/dashboard/emission.dart';
+import 'package:gasswatt_mobile/dashboard/survey.dart';
+import 'package:gasswatt_mobile/dashboard/weather.dart';
+import 'package:gasswatt_mobile/home_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -35,10 +38,9 @@ class MyApp extends StatelessWidget {
       routes: {
         '/home': (context) => const MyHomePage(title: 'GassWatt'),
         '/dashboard': (context) => const DashboardPage(),
-        '/survey': (context) => const FeaturePlaceholderPage(title: 'Survey'),
-        '/weather': (context) => const FeaturePlaceholderPage(title: 'Weather'),
-        '/emission': (context) =>
-            const FeaturePlaceholderPage(title: 'Emission'),
+        '/survey': (context) => const SurveyPage(),
+        '/weather': (context) => const WeatherPage(),
+        '/emission': (context) => const EmissionPage(),
       },
       home: const MyHomePage(title: 'GassWatt'),
     );
