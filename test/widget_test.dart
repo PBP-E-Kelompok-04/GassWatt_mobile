@@ -48,6 +48,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Dashboard'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
+    expect(find.byType(InfoCard), findsNWidgets(2));
+    expect(find.byType(Card), findsNWidgets(4));
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
