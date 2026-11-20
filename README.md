@@ -48,7 +48,14 @@ Aplikasi mobile **GassWatt** berkomunikasi dengan server aplikasi web Django yan
 | `/api/v1/admin/users/` | `GET` | Mengambil daftar seluruh pengguna terdaftar beserta role dan status aktifnya untuk halaman Kelola Pengguna. |
 | `/api/v1/admin/users/<user_id>/` | `DELETE` | Menghapus akun pengguna tertentu berdasarkan ID (dengan validasi agar admin tidak dapat menghapus akunnya sendiri). |
 | `/api/v1/admin/faq/` | `GET`, `POST` | `GET` mengambil seluruh daftar FAQ (aktif maupun nonaktif). `POST` menambahkan pertanyaan FAQ baru (`question`, `answer`) oleh admin (`201 Created`). |
-| `/api/v1/admin/faq/<faq_id>/` | `GET`, `PUT`, `PATCH`, `DELETE` | Membaca detail, memperbarui penuh (`PUT`), memperbarui sebagian (`PATCH`), atau menghapus (`DELETE`) entri FAQ berdasarkan ID. |
+| `/api/v1/admin/faq/<faq_id>/` | `GET`, `PUT`, `PATCH`, `DELETE` | Membaca detail, memperbarui penuh (`PUT`), memperbarui sebagian (`PATCH`), atau menghapus (`DELETE`) entri FAQ berdasarkan ID. |  
+| `/api/v1/electricity` | `GET`, `HEAD`, `POST` | Mengambil daftar survei listrik atau menambahkan survei baru. Server menghitung konsumsi listrik dan estimasi emisi CO₂, lalu menyinkronkan log emisi. |  
+| `/api/v1/electricity/<survey_id>/` | `GET`, `PUT`, `PATCH`, `DELETE` | Melihat, memperbarui, atau menghapus survei listrik milik pengguna berdasarkan UUID, lalu menyinkronkan log emisi. |  
+| `/api/v1/reusable` | `GET`, `HEAD`, `POST` | Mengambil daftar atau menambahkan survei barang pakai ulang. Server menghitung estimasi emisi CO₂ dan menyinkronkan log emisi. |  
+| `/api/v1/reusable/<survey_id>/` | `GET`, `PUT`, `PATCH`, `DELETE` | Melihat, memperbarui, atau menghapus survei reusable milik pengguna berdasarkan UUID, lalu menyinkronkan log emisi. |  
+| `/api/v1/faq` | `GET`, `POST` | Mengambil daftar FAQ aktif atau menambahkan FAQ baru melalui admin. |  
+| `/api/v1/reusable/<survey_id>/` | `GET`, `PUT`, `PATCH`, `DELETE` | Melihat detail, memperbarui, atau menghapus FAQ berdasarkan ID. Pengelolaan hanya dapat dilakukan oleh admin. |  
+
 
 ---
 
