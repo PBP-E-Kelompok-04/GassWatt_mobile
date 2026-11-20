@@ -39,6 +39,11 @@ Aplikasi mobile **GassWatt** berkomunikasi dengan server aplikasi web Django yan
 | `/api/v1/targets/weekly/` | `GET` | Mengambil progres pengurangan emisi minggu ini dibanding minggu lalu (`co2_reduced_kg`, persentase target/aktual, dan status tercapai). |
 | `/api/v1/transportations/` | `GET`, `HEAD`, `POST` | `GET` mengambil daftar survei transportasi. `POST` menambah survei baru (`transport_mode`, `daily_distance_km`, `notes`), lalu server menghitung emisi dan menyinkronkan log (`201 Created`). |
 | `/api/v1/transportations/<survey_id>/` | `GET`, `PUT`, `PATCH`, `DELETE` | Membaca, mengubah penuh (`PUT`), mengubah sebagian (`PATCH`), atau menghapus (`DELETE`) satu survei milik pengguna berdasarkan UUID, lalu menyinkronkan ulang log emisi. |
+| `/api/v1/weather/search/` | `GET` | Mencari lokasi melalui Open-Meteo Geocoding API, lalu mengembalikan daftar lokasinya. |
+| `/api/v1/weather/current/` | `GET` | Mengambil data cuaca berdasarkan lokasi dan memberikan rekomendasi berdasarkan kondisi cuaca. |
+| `/api/v1/weather/locations/` | `GET`, `HEAD`, `POST` | `GET` untuk mengambil daftar lokasi yang sudah tersimpan dan `POST` untuk mengupdate nama lokasi jika koordinatnya sama, lalu menjadikannya lokasi yang aktif. |
+| `/api/v1/weather/locations/<location_id>/` | `GET`, `HEAD`, `PUT`, `PATCH`, `DELETE` | `GET` untuk mengambil detai lokasi, `PUT` atau `PATCH` untuk mengubah nama lokasi, dan `DELETE` untuk menghapus lokasi berdasarkan ID. |
+| `/api/v1/weather/locations/<location_id>/activate/` | `GET`, `POST` | `GET` untuk mengambil detail lokasi dan `POST` untuk mengaktifkan atau menonaktifkan lokasi berdasarkan ID. |
 
 ---
 
