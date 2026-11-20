@@ -8,6 +8,7 @@ class LeftDrawer extends StatelessWidget {
   static const _homeDestinations = [
     ('Home', Icons.home_outlined, '/home'),
     ('Dashboard utama', Icons.dashboard_outlined, '/dashboard'),
+    ('Admin Dashboard', Icons.admin_panel_settings_outlined, '/admin-dashboard'),
   ];
 
   static const _dashboardDestinations = [
@@ -15,6 +16,7 @@ class LeftDrawer extends StatelessWidget {
     ('Survey', Icons.assignment_outlined, '/survey'),
     ('Weather', Icons.wb_cloudy_outlined, '/weather'),
     ('Emission', Icons.eco_outlined, '/emission'),
+
   ];
 
   @override
