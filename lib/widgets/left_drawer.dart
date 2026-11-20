@@ -8,6 +8,8 @@ class LeftDrawer extends StatelessWidget {
   static const _homeDestinations = [
     ('Home', Icons.home_outlined, '/home'),
     ('Dashboard utama', Icons.dashboard_outlined, '/dashboard'),
+    ('About Us', Icons.info_outlined, '/about'),
+    ('FAQ', Icons.help_outlined, '/faq'),
   ];
 
   static const _dashboardDestinations = [
