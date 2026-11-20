@@ -44,6 +44,11 @@ Aplikasi mobile **GassWatt** berkomunikasi dengan server aplikasi web Django yan
 | `/api/v1/weather/locations/` | `GET`, `HEAD`, `POST` | `GET` untuk mengambil daftar lokasi yang sudah tersimpan dan `POST` untuk mengupdate nama lokasi jika koordinatnya sama, lalu menjadikannya lokasi yang aktif. |
 | `/api/v1/weather/locations/<location_id>/` | `GET`, `HEAD`, `PUT`, `PATCH`, `DELETE` | `GET` untuk mengambil detai lokasi, `PUT` atau `PATCH` untuk mengubah nama lokasi, dan `DELETE` untuk menghapus lokasi berdasarkan ID. |
 | `/api/v1/weather/locations/<location_id>/activate/` | `GET`, `POST` | `GET` untuk mengambil detail lokasi dan `POST` untuk mengaktifkan atau menonaktifkan lokasi berdasarkan ID. |
+| `/api/v1/admin/dashboard/` | `GET` | Mengambil ringkasan statistik keseluruhan untuk Admin Portal (total pengguna, pengguna aktif, total FAQ aktif, dan total emisi CO₂e). |
+| `/api/v1/admin/users/` | `GET` | Mengambil daftar seluruh pengguna terdaftar beserta role dan status aktifnya untuk halaman Kelola Pengguna. |
+| `/api/v1/admin/users/<user_id>/` | `DELETE` | Menghapus akun pengguna tertentu berdasarkan ID (dengan validasi agar admin tidak dapat menghapus akunnya sendiri). |
+| `/api/v1/admin/faq/` | `GET`, `POST` | `GET` mengambil seluruh daftar FAQ (aktif maupun nonaktif). `POST` menambahkan pertanyaan FAQ baru (`question`, `answer`) oleh admin (`201 Created`). |
+| `/api/v1/admin/faq/<faq_id>/` | `GET`, `PUT`, `PATCH`, `DELETE` | Membaca detail, memperbarui penuh (`PUT`), memperbarui sebagian (`PATCH`), atau menghapus (`DELETE`) entri FAQ berdasarkan ID. |
 
 ---
 
