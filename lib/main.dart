@@ -5,6 +5,10 @@ import 'package:gasswatt_mobile/dashboard/survey.dart';
 import 'package:gasswatt_mobile/dashboard/weather.dart';
 import 'package:gasswatt_mobile/home_page.dart';
 import 'package:gasswatt_mobile/admin/admin_dashboard.dart';
+import 'package:gasswatt_mobile/auth/login.dart';
+import 'package:gasswatt_mobile/auth/register.dart';
+import 'package:gasswatt_mobile/dashboard/profile.dart';
+
 
 
 void main() {
@@ -44,6 +48,9 @@ class MyApp extends StatelessWidget {
         '/weather': (context) => const WeatherPage(),
         '/emission': (context) => const EmissionPage(),
         '/admin-dashboard': (context) => const AdminDashboardPage(),
+        '/login': (context) => const LoginPage(),
+        '/register': (context) => const RegisterPage(),
+        '/profile': (context) => const ProfilePage(),
       },
       home: const MyHomePage(title: 'GassWatt'),
     );

@@ -6,18 +6,20 @@ class LeftDrawer extends StatelessWidget {
   final bool showFeatures;
 
   static const _homeDestinations = [
-    ('Home', Icons.home_outlined, '/home'),
-    ('Dashboard utama', Icons.dashboard_outlined, '/dashboard'),
-    ('Admin Dashboard', Icons.admin_panel_settings_outlined, '/admin-dashboard'),
-  ];
+  ('Home', Icons.home_outlined, '/home'),
+  ('Dashboard utama', Icons.dashboard_outlined, '/dashboard'),
+  ('Admin Dashboard', Icons.admin_panel_settings_outlined, '/admin-dashboard'),
+  ('Login', Icons.login, '/login'),
+  ('Register', Icons.person_add_outlined, '/register'),
+];
 
-  static const _dashboardDestinations = [
-    ..._homeDestinations,
-    ('Survey', Icons.assignment_outlined, '/survey'),
-    ('Weather', Icons.wb_cloudy_outlined, '/weather'),
-    ('Emission', Icons.eco_outlined, '/emission'),
-
-  ];
+static const _dashboardDestinations = [
+  ..._homeDestinations,
+  ('Survey', Icons.assignment_outlined, '/survey'),
+  ('Weather', Icons.wb_cloudy_outlined, '/weather'),
+  ('Emission', Icons.eco_outlined, '/emission'),
+  ('Profile', Icons.person_outline, '/profile'),
+];
 
   @override
   Widget build(BuildContext context) {
