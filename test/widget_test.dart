@@ -9,10 +9,57 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:gasswatt_mobile/dashboard/dashboard.dart';
+import 'package:gasswatt_mobile/dashboard/survey.dart';
 import 'package:gasswatt_mobile/main.dart';
 import 'package:gasswatt_mobile/widgets/infocard.dart';
 
 void main() {
+  testWidgets('Survey keeps category, edit, and delete interactions', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(258, 690);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: SurveyPage()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('KRL / MRT / LRT'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(find.text('Semua jenis moda'));
+    await tester.tap(find.text('Semua jenis moda'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Motor Bensin (ICE)').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Motor Bensin (ICE)'), findsNWidgets(2));
+    expect(find.text('KRL / MRT / LRT'), findsNothing);
+
+    await tester.tap(find.text('Perangkat Listrik'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Daftar Perangkat Listrik akan ditampilkan di sini.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Transportasi'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Edit').first);
+    await tester.tap(find.text('Edit').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Transportasi'), findsOneWidget);
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Hapus').first);
+    await tester.tap(find.text('Hapus').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Hapus transportasi?'), findsOneWidget);
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('Dashboard matches reference layout at narrow width', (
     WidgetTester tester,
   ) async {
@@ -78,7 +125,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('3 moda transportasi'), findsOneWidget);
     expect(find.text('KRL / MRT / LRT'), findsOneWidget);
-    expect(find.byType(TextField), findsOneWidget);
+    expect(find.byType(DropdownButton<String?>), findsOneWidget);
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();

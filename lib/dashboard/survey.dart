@@ -10,31 +10,29 @@ class SurveyPage extends StatefulWidget {
 }
 
 class _SurveyPageState extends State<SurveyPage> {
-  static const _green = Color(0xFF168B61);
-  static const _darkGreen = Color(0xFF073F31);
+  static const _green = Color(0xFF198754);
+  static const _darkGreen = Color(0xFF0E4D2D);
+  static const _mintCard = Color(0xFFF3F9F4);
+  static const _softGreenButton = Color(0xFFE6F3EA);
+  static const _orangeDelete = Color(0xFFFA4800);
 
-  final _searchController = TextEditingController();
   final List<_TransportEntry> _entries = [
     _TransportEntry(transportMode: 'krl_mrt_lrt', dailyDistanceKm: 30),
     _TransportEntry(transportMode: 'motor_ice', dailyDistanceKm: 4),
     _TransportEntry(transportMode: 'walk_bike', dailyDistanceKm: 1),
   ];
 
-  String _searchQuery = '';
+  String? _selectedTransportMode;
   int _selectedCategory = 1;
 
   List<_TransportEntry> get _filteredEntries {
-    if (_searchQuery.isEmpty) return _entries;
-    return _entries.where((entry) {
-      final label = TransportationSurvey.transportChoices[entry.transportMode]!;
-      return label.toLowerCase().contains(_searchQuery.toLowerCase());
-    }).toList();
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
+    return _entries
+        .where(
+          (entry) =>
+              _selectedTransportMode == null ||
+              entry.transportMode == _selectedTransportMode,
+        )
+        .toList();
   }
 
   @override
@@ -43,50 +41,49 @@ class _SurveyPageState extends State<SurveyPage> {
       appBar: AppBar(
         title: const Text(
           'Survey Inventaris',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
         backgroundColor: _green,
         foregroundColor: Colors.white,
         elevation: 0,
       ),
       drawer: const LeftDrawer(showFeatures: true),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFB7E8B4), Color(0xFFF2F8F1)],
-          ),
-        ),
-        child: Column(
-          children: [
-            const _SurveyIdentityHeader(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: _SurveySearchField(
-                controller: _searchController,
-                onChanged: (value) => setState(() => _searchQuery = value),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = constraints.maxWidth < 360;
+          return Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFE4F6E8), Color(0xFFC5EBC9)],
               ),
             ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 14 : 20,
+                vertical: 20,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const _SurveyIdentityHeader(),
+                  const SizedBox(height: 20),
                   const Text(
                     'Halo, Hannah! 👋',
                     style: TextStyle(
                       color: _green,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   const Text(
-                    'Mari isi survey kebiasaan sehari-harimu.',
+                    'Mari isi survey kebiasaan\nsehari-harimu.',
                     style: TextStyle(
-                      color: _darkGreen,
-                      fontSize: 20,
-                      height: 1.08,
+                      color: Color(0xFF1F2D24),
+                      fontSize: 22,
+                      height: 1.2,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
@@ -94,105 +91,126 @@ class _SurveyPageState extends State<SurveyPage> {
                   const Text(
                     'Pilih dan isi kebiasaan sehari-hari yang biasa kamu lakukan',
                     style: TextStyle(
-                      color: Color(0xFF668275),
-                      fontSize: 12,
-                      height: 1.25,
-                      fontWeight: FontWeight.w600,
+                      color: Colors.black54,
+                      fontSize: 12.5,
+                      height: 1.35,
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 20),
                   _SurveyCategoryTabs(
                     selectedIndex: _selectedCategory,
                     onSelected: (index) =>
                         setState(() => _selectedCategory = index),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 18),
                   if (_selectedCategory == 1)
-                    _transportationContent()
+                    _transportationContent(compact: compact)
                   else
-                    _categoryPlaceholder(_selectedCategory),
+                    _categoryPlaceholder(_selectedCategory, compact: compact),
+                  const SizedBox(height: 20),
                 ],
               ),
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
 
-  Widget _transportationContent() {
+  Widget _transportationContent({required bool compact}) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(compact ? 14 : 20),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FCF9),
-        borderRadius: BorderRadius.circular(22),
+        color: _mintCard,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0D000000),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Text('🚌', style: TextStyle(fontSize: 18)),
-              const SizedBox(width: 7),
-              const Expanded(
-                child: Text(
-                  'Transportasi',
-                  style: TextStyle(
-                    color: _darkGreen,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
-              Text(
-                '${_entries.length} moda transportasi',
-                style: const TextStyle(
-                  color: Color(0xFF668275),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
+              const Text('🚃', style: TextStyle(fontSize: 28)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Transportasi',
+                      style: TextStyle(
+                        color: Color(0xFF1F2D24),
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    Text(
+                      '${_entries.length} moda transportasi',
+                      style: const TextStyle(
+                        color: Colors.black54,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 18),
           SizedBox(
             width: double.infinity,
-            height: 38,
-            child: FilledButton.icon(
+            child: ElevatedButton.icon(
               onPressed: () => _showEntryDialog(),
-              icon: const Icon(Icons.add, size: 17),
+              icon: const Icon(Icons.add, color: Colors.white, size: 18),
               label: const Text(
                 'Tambah Transportasi',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13.5,
+                ),
               ),
-              style: FilledButton.styleFrom(
+              style: ElevatedButton.styleFrom(
                 backgroundColor: _green,
-                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(vertical: 13),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 18),
+          _TransportModeFilter(
+            selectedMode: _selectedTransportMode,
+            onChanged: (mode) => setState(() => _selectedTransportMode = mode),
+          ),
+          const SizedBox(height: 18),
           if (_filteredEntries.isEmpty)
             const Padding(
-              padding: EdgeInsets.symmetric(vertical: 20),
+              padding: EdgeInsets.symmetric(vertical: 24),
               child: Center(
                 child: Text(
                   'Transportasi tidak ditemukan.',
-                  style: TextStyle(color: Color(0xFF668275), fontSize: 12),
+                  style: TextStyle(color: Colors.black54, fontSize: 12),
                 ),
               ),
             )
           else
             ..._filteredEntries.map(
               (entry) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: 14),
                 child: _TransportEntryCard(
                   entry: entry,
                   onEdit: () => _showEntryDialog(entry: entry),
                   onDelete: () => _deleteEntry(entry),
+                  compact: compact,
                 ),
               ),
             ),
@@ -201,7 +219,7 @@ class _SurveyPageState extends State<SurveyPage> {
     );
   }
 
-  Widget _categoryPlaceholder(int index) {
+  Widget _categoryPlaceholder(int index, {required bool compact}) {
     const categories = ['Perangkat Listrik', 'Transportasi', 'Barang Reusable'];
     const categoryIcons = [
       Icons.electrical_services_outlined,
@@ -209,22 +227,29 @@ class _SurveyPageState extends State<SurveyPage> {
       Icons.recycling,
     ];
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(compact ? 16 : 20),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FCF9),
-        borderRadius: BorderRadius.circular(22),
+        color: _mintCard,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0D000000),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         children: [
-          Icon(categoryIcons[index], color: _green, size: 22),
-          const SizedBox(width: 10),
+          Icon(categoryIcons[index], color: _green, size: 28),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               'Daftar ${categories[index]} akan ditampilkan di sini.',
               style: const TextStyle(
-                color: Color(0xFF668275),
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+                color: Color(0xFF1F2D24),
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -244,8 +269,16 @@ class _SurveyPageState extends State<SurveyPage> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
           title: Text(
             entry == null ? 'Tambah Transportasi' : 'Edit Transportasi',
+            style: const TextStyle(
+              color: _darkGreen,
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+            ),
           ),
           content: Form(
             key: formKey,
@@ -254,6 +287,7 @@ class _SurveyPageState extends State<SurveyPage> {
               children: [
                 DropdownButtonFormField<String>(
                   initialValue: selectedMode,
+                  isExpanded: true,
                   decoration: const InputDecoration(
                     labelText: 'Moda transportasi',
                   ),
@@ -296,10 +330,15 @@ class _SurveyPageState extends State<SurveyPage> {
           ),
           actions: [
             TextButton(
+              style: TextButton.styleFrom(foregroundColor: _green),
               onPressed: () => Navigator.pop(context),
               child: const Text('Batal'),
             ),
             FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: _green,
+                foregroundColor: Colors.white,
+              ),
               onPressed: () {
                 if (!formKey.currentState!.validate()) return;
                 final distance = double.parse(
@@ -337,18 +376,30 @@ class _SurveyPageState extends State<SurveyPage> {
     final shouldDelete = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Hapus transportasi?'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Text(
+          'Hapus transportasi?',
+          style: TextStyle(
+            color: _darkGreen,
+            fontSize: 20,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
         content: Text(
           'Data ${TransportationSurvey.transportChoices[entry.transportMode]} '
           'akan dihapus dari daftar ini.',
         ),
         actions: [
           TextButton(
+            style: TextButton.styleFrom(foregroundColor: _green),
             onPressed: () => Navigator.pop(context, false),
             child: const Text('Batal'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.deepOrange),
+            style: FilledButton.styleFrom(
+              backgroundColor: _orangeDelete,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Hapus'),
           ),
@@ -367,44 +418,80 @@ class _SurveyIdentityHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: const Color(0xFFD8EFD1),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      child: const Row(
+    return SizedBox(
+      width: double.infinity,
+      child: Row(
         children: [
-          Icon(Icons.eco, color: Color(0xFF168B61), size: 22),
-          SizedBox(width: 5),
-          Text(
-            'GassWatt',
-            style: TextStyle(
-              color: Color(0xFF073F31),
-              fontSize: 13,
-              fontWeight: FontWeight.w900,
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: const BoxDecoration(
+                      color: _SurveyPageState._green,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.eco_outlined,
+                      color: Colors.white,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Text(
+                    'GassWatt',
+                    style: TextStyle(
+                      color: _SurveyPageState._darkGreen,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-          Spacer(),
-          CircleAvatar(
-            radius: 13,
-            backgroundColor: Color(0xFFB7E9CD),
-            child: Icon(Icons.person, color: Color(0xFF168B61), size: 17),
-          ),
-          SizedBox(width: 7),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Nama User',
-                style: TextStyle(
-                  color: Color(0xFF073F31),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CircleAvatar(
+                    radius: 20,
+                    backgroundColor: Color(0xFFD8E1D9),
+                    child: Icon(
+                      Icons.person,
+                      color: _SurveyPageState._green,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Nama User',
+                        style: TextStyle(
+                          color: _SurveyPageState._darkGreen,
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        'hannah@ui.ac.id',
+                        style: TextStyle(fontSize: 11, color: Colors.black54),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              Text(
-                'nama@ui.ac.id',
-                style: TextStyle(color: Color(0xFF607D6C), fontSize: 8),
-              ),
-            ],
+            ),
           ),
         ],
       ),
@@ -412,37 +499,52 @@ class _SurveyIdentityHeader extends StatelessWidget {
   }
 }
 
-class _SurveySearchField extends StatelessWidget {
-  const _SurveySearchField({required this.controller, required this.onChanged});
+class _TransportModeFilter extends StatelessWidget {
+  const _TransportModeFilter({
+    required this.selectedMode,
+    required this.onChanged,
+  });
 
-  final TextEditingController controller;
-  final ValueChanged<String> onChanged;
+  final String? selectedMode;
+  final ValueChanged<String?> onChanged;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 36,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F8EA),
-        borderRadius: BorderRadius.circular(24),
+        color: Colors.white,
+        border: Border.all(color: const Color(0xB2CFE1D4)),
+        borderRadius: BorderRadius.circular(12),
       ),
-      child: TextField(
-        controller: controller,
-        onChanged: onChanged,
-        textAlignVertical: TextAlignVertical.center,
-        style: const TextStyle(fontSize: 11),
-        decoration: const InputDecoration(
-          border: InputBorder.none,
-          hintText: 'Search',
-          hintStyle: TextStyle(
-            color: Color(0xFF668275),
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String?>(
+          value: selectedMode,
+          isExpanded: true,
+          icon: const Icon(
+            Icons.keyboard_arrow_down,
+            color: Color(0xFF133C2B),
+            size: 18,
           ),
-          prefixIcon: Icon(Icons.search, color: Color(0xFFA8BCA9), size: 17),
-          prefixIconConstraints: BoxConstraints(minWidth: 25, minHeight: 36),
-          isDense: true,
+          style: const TextStyle(
+            color: Color(0xFF133C2B),
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+          ),
+          items: [
+            const DropdownMenuItem<String?>(
+              value: null,
+              child: Text('Semua jenis moda'),
+            ),
+            ...TransportationSurvey.transportChoices.entries.map(
+              (choice) => DropdownMenuItem<String?>(
+                value: choice.key,
+                child: Text(choice.value),
+              ),
+            ),
+          ],
+          onChanged: onChanged,
         ),
       ),
     );
@@ -471,52 +573,54 @@ class _SurveyCategoryTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: List.generate(_categories.length, (index) {
-        final selected = index == selectedIndex;
-        return Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(
-              right: index == _categories.length - 1 ? 0 : 5,
-            ),
-            child: SizedBox(
-              height: 34,
-              child: FilledButton(
-                onPressed: () => onSelected(index),
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  backgroundColor: selected
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: List.generate(_categories.length, (index) {
+          final selected = index == selectedIndex;
+          return Expanded(
+            child: GestureDetector(
+              onTap: () => onSelected(index),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                constraints: const BoxConstraints(minHeight: 62),
+                padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 5),
+                decoration: BoxDecoration(
+                  color: selected
                       ? _SurveyPageState._green
-                      : const Color(0xFFDFF1DE),
-                  foregroundColor: selected
-                      ? Colors.white
-                      : const Color(0xFF315D48),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(11),
-                  ),
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(16),
                 ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(_categoryIcons[index], size: 12),
-                      const SizedBox(width: 3),
-                      Text(
-                        _categories[index],
-                        style: const TextStyle(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w800,
-                        ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      _categoryIcons[index],
+                      size: 16,
+                      color: selected ? Colors.white : Colors.black54,
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      _categories[index],
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 10,
+                        height: 1.1,
+                        fontWeight: FontWeight.bold,
+                        color: selected ? Colors.white : Colors.black54,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ),
-        );
-      }),
+          );
+        }),
+      ),
     );
   }
 }
@@ -540,21 +644,30 @@ class _TransportEntryCard extends StatelessWidget {
     required this.entry,
     required this.onEdit,
     required this.onDelete,
+    required this.compact,
   });
 
   final _TransportEntry entry;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final label = TransportationSurvey.transportChoices[entry.transportMode]!;
     return Container(
-      padding: const EdgeInsets.all(9),
+      padding: EdgeInsets.all(compact ? 12 : 16),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: const Color(0xFFE5EEE7)),
-        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x05000000),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -562,12 +675,12 @@ class _TransportEntryCard extends StatelessWidget {
           Text(
             label,
             style: const TextStyle(
-              color: Color(0xFF153C2E),
-              fontSize: 12,
+              color: Color(0xFF1F2D24),
+              fontSize: 15,
               fontWeight: FontWeight.w900,
             ),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
@@ -578,28 +691,31 @@ class _TransportEntryCard extends StatelessWidget {
               ),
               Expanded(
                 child: _EntryMetric(
-                  label: 'Emisi (kg CO₂e)',
+                  label: 'Emisi (kg CO₂/Km)',
                   value: entry.dailyEmission.toStringAsFixed(2),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 7),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 10),
+            child: Divider(height: 1, color: Colors.black12),
+          ),
           Row(
             children: [
               Expanded(
                 child: _EntryActionButton(
                   label: 'Edit',
-                  color: const Color(0xFFE8F4EC),
-                  foreground: const Color(0xFF167B59),
+                  color: _SurveyPageState._softGreenButton,
+                  foreground: _SurveyPageState._green,
                   onPressed: onEdit,
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 12),
               Expanded(
                 child: _EntryActionButton(
                   label: 'Hapus',
-                  color: Colors.deepOrange,
+                  color: _SurveyPageState._orangeDelete,
                   foreground: Colors.white,
                   onPressed: onDelete,
                 ),
@@ -625,17 +741,14 @@ class _EntryMetric extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: Color(0xFF668275),
-            fontSize: 8,
-            fontWeight: FontWeight.w600,
-          ),
+          style: const TextStyle(color: Colors.black54, fontSize: 10.5),
         ),
+        const SizedBox(height: 4),
         Text(
           value,
           style: const TextStyle(
-            color: Color(0xFF153C2E),
-            fontSize: 11,
+            color: Color(0xFF1F2D24),
+            fontSize: 18,
             fontWeight: FontWeight.w900,
           ),
         ),
@@ -660,18 +773,20 @@ class _EntryActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 30,
+      height: 44,
       child: FilledButton(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
-          padding: EdgeInsets.zero,
+          padding: const EdgeInsets.symmetric(vertical: 11),
           backgroundColor: color,
           foregroundColor: foreground,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
         child: Text(
           label,
-          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800),
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
         ),
       ),
     );
