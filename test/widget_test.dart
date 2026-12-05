@@ -8,10 +8,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:gasswatt_mobile/dashboard/dashboard.dart';
 import 'package:gasswatt_mobile/main.dart';
 import 'package:gasswatt_mobile/widgets/infocard.dart';
 
 void main() {
+  testWidgets('Dashboard matches reference layout at narrow width', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(258, 690);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: DashboardPage()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('4.8 kWh'), findsOneWidget);
+    expect(find.text('Daily Energy Use'), findsOneWidget);
+    expect(find.text('Rekomendasi\nHari Ini'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
     await tester.pumpWidget(const MyApp());
@@ -48,8 +66,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Dashboard'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
-    expect(find.byType(InfoCard), findsNWidgets(2));
-    expect(find.byType(Card), findsNWidgets(4));
+    expect(find.text('4.8 kWh'), findsOneWidget);
+    expect(find.text('Daily Energy Use'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();

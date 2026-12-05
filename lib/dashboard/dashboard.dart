@@ -1,114 +1,613 @@
 import 'package:flutter/material.dart';
-import 'package:gasswatt_mobile/widgets/infocard.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
-import 'package:gasswatt_mobile/widgets/search_widget.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
 
+  static const _primaryGreen = Color(0xFF198754);
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Dashboard')),
+      appBar: AppBar(
+        backgroundColor: _primaryGreen,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        title: const Text(
+          'Dashboard',
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        ),
+      ),
       drawer: const LeftDrawer(showFeatures: true),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            const SearchWidget(),
-            const SizedBox(height: 16),
-            Expanded(
-              child: ListView(
-                children: const [
-                  Text(
-                    'Mari kita lihat dampak baikmu hari ini',
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = constraints.maxWidth < 320;
+          final horizontalPadding = compact ? 14.0 : 20.0;
+          return Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFE4F6E8), Color(0xFFC5EBC9)],
+              ),
+            ),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: horizontalPadding,
+                vertical: compact ? 14 : 20,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const _DashboardHeader(),
+                  const SizedBox(height: 20),
+                  const _DashboardSearchBar(),
+                  const SizedBox(height: 22),
+                  const _DashboardGreeting(),
+                  const SizedBox(height: 20),
+                  _TodayUsageCard(compact: compact),
+                  const SizedBox(height: 16),
+                  _WeeklyTargetCard(compact: compact),
+                  const SizedBox(height: 16),
+                  _DailyEnergyChartCard(compact: compact),
+                  const SizedBox(height: 16),
+                  const _RecommendationCard(),
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _DashboardHeader extends StatelessWidget {
+  const _DashboardHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: Row(
+        children: [
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: const BoxDecoration(
+                      color: _DashboardColors.primaryGreen,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.eco_outlined,
+                      color: Colors.white,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Text(
+                    'GassWatt',
                     style: TextStyle(
-                      color: Color(0xFF133C2B),
-                      fontSize: 28,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  SizedBox(height: 16),
-                  InfoCard(
-                    icon: Icons.cloud_outlined,
-                    title: 'Pemakaian Hari Ini',
-                    description: '0,12 kWh',
-                  ),
-                  SizedBox(height: 12),
-                  InfoCard(
-                    icon: Icons.eco_outlined,
-                    title: 'Target pengurangan Minggu Ini',
-                    description: '32,76 kg CO₂e',
-                  ),
-                  SizedBox(height: 12),
-                  Card(
-                    color:  Color(0xFFF9FCF9),
-                    elevation: 0,
-                    margin: EdgeInsets.zero,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(36)),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Daily energy use',
-                            style: TextStyle(
-                              color: Color(0xFF073F31),
-                              fontSize: 24,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          SizedBox(height: 8),
-                          Text(
-                            'this week',
-                            style: TextStyle(
-                              color: Color(0xFF7D9689),
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          SizedBox(height: 200),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 12),
-                  Card(
-                    color:  Color(0xFFF9FCF9),
-                    elevation: 0,
-                    margin: EdgeInsets.zero,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(36)),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(Icons.lightbulb_outline, size: 40, color:  Color.fromARGB(255, 239, 136, 0)),
-                          SizedBox(height: 8),
-                          Text(
-                            'Rekomendasi hari ini',
-                            style: TextStyle(
-                              color: Color(0xFF073F31),
-                              fontSize: 24,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          SizedBox(height: 200),
-                        ],
-                      ),
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
+                      color: _DashboardColors.darkGreen,
                     ),
                   ),
                 ],
               ),
             ),
-          ],
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CircleAvatar(
+                    radius: 20,
+                    backgroundColor: Color(0xFFD8E1D9),
+                    child: Icon(
+                      Icons.person,
+                      color: _DashboardColors.primaryGreen,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Nama User',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                          color: _DashboardColors.darkGreen,
+                        ),
+                      ),
+                      Text(
+                        'hannah@ui.ac.id',
+                        style: TextStyle(fontSize: 11, color: Colors.black54),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DashboardSearchBar extends StatelessWidget {
+  const _DashboardSearchBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: _DashboardColors.mintCard,
+        borderRadius: BorderRadius.circular(30),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A000000),
+            blurRadius: 8,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: const TextField(
+        decoration: InputDecoration(
+          hintText: 'Search',
+          hintStyle: TextStyle(
+            color: Colors.black45,
+            fontWeight: FontWeight.w600,
+          ),
+          prefixIcon: Icon(Icons.search, color: Colors.black38),
+          border: InputBorder.none,
+          contentPadding: EdgeInsets.symmetric(vertical: 14),
         ),
       ),
     );
   }
+}
+
+class _DashboardGreeting extends StatelessWidget {
+  const _DashboardGreeting();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Halo, Hannah! 👋',
+          style: TextStyle(
+            color: _DashboardColors.primaryGreen,
+            fontWeight: FontWeight.bold,
+            fontSize: 14,
+          ),
+        ),
+        SizedBox(height: 6),
+        Text(
+          'Mari lihat dampak baikmu\nhari ini.',
+          style: TextStyle(
+            color: Color(0xFF1F2D24),
+            fontWeight: FontWeight.w900,
+            fontSize: 22,
+            height: 1.2,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TodayUsageCard extends StatelessWidget {
+  const _TodayUsageCard({required this.compact});
+
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(compact ? 14 : 20),
+      decoration: BoxDecoration(
+        color: _DashboardColors.mintCard,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: _DashboardColors.cardShadow,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: compact ? 50 : 58,
+            height: compact ? 50 : 58,
+            decoration: const BoxDecoration(
+              color: Color(0xFFC6EBC9),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.bolt_outlined,
+              color: _DashboardColors.primaryGreen,
+              size: compact ? 30 : 34,
+            ),
+          ),
+          SizedBox(width: compact ? 12 : 18),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Pemakaian hari ini',
+                  style: TextStyle(
+                    color: Colors.black54,
+                    fontSize: compact ? 11 : 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    '4.8 kWh',
+                    style: TextStyle(
+                      color: _DashboardColors.darkGreen,
+                      fontSize: compact ? 24 : 28,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WeeklyTargetCard extends StatelessWidget {
+  const _WeeklyTargetCard({required this.compact});
+
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 12 : 16,
+        vertical: compact ? 14 : 18,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.95),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: _DashboardColors.cardShadow,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 5,
+            child: Row(
+              children: [
+                Container(
+                  width: compact ? 34 : 42,
+                  height: compact ? 34 : 42,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFFF3CD),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.track_changes,
+                    color: Colors.orangeAccent,
+                    size: compact ? 19 : 22,
+                  ),
+                ),
+                SizedBox(width: compact ? 6 : 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Target Pengurangan\nMinggu Ini',
+                        style: TextStyle(
+                          fontSize: compact ? 9 : 10.5,
+                          color: Colors.black54,
+                          height: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: const [
+                            Text(
+                              '0.0',
+                              style: TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.black87,
+                              ),
+                            ),
+                            SizedBox(width: 4),
+                            Text(
+                              'kg CO₂e',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            width: 1,
+            height: 58,
+            margin: EdgeInsets.symmetric(horizontal: compact ? 8 : 10),
+            color: Colors.black12,
+          ),
+          Expanded(
+            flex: 4,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Progress',
+                  style: TextStyle(
+                    fontSize: compact ? 9 : 11,
+                    color: Colors.black54,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: const [
+                      Text(
+                        '0.0%',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      SizedBox(width: 4),
+                      Text(
+                        'dari 10.0%',
+                        style: TextStyle(fontSize: 9, color: Colors.black54),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 6),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE3F4E7),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Text(
+                      'On Progress',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: _DashboardColors.primaryGreen,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DailyEnergyChartCard extends StatelessWidget {
+  const _DailyEnergyChartCard({required this.compact});
+
+  final bool compact;
+
+  static const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  static const _barHeights = [65.0, 90.0, 45.0, 62.0, 95.0, 24.0, 60.0];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(compact ? 14 : 20),
+      decoration: BoxDecoration(
+        color: _DashboardColors.mintCard,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: _DashboardColors.cardShadow,
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: const [
+              Expanded(
+                child: Text(
+                  'Daily Energy Use',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1F2D24),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              SizedBox(width: 8),
+              Text(
+                'This week',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: _DashboardColors.primaryGreen,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: compact ? 16 : 24),
+          SizedBox(
+            height: 125,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: List.generate(_days.length, (index) {
+                final highlight = index == _days.length - 1;
+                return Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Container(
+                      width: compact ? 17 : 24,
+                      height: _barHeights[index],
+                      decoration: BoxDecoration(
+                        color: highlight
+                            ? _DashboardColors.limeBar
+                            : _DashboardColors.primaryGreen,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      _days[index],
+                      style: TextStyle(
+                        fontSize: compact ? 9 : 11,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black87,
+                      ),
+                    ),
+                  ],
+                );
+              }),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RecommendationCard extends StatelessWidget {
+  const _RecommendationCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xFFCDE5D2).withValues(alpha: 0.75),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.black12, width: 0.8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              CircleAvatar(
+                radius: 23,
+                backgroundColor: Colors.white,
+                child: Icon(
+                  Icons.lightbulb_outline,
+                  color: Colors.orange,
+                  size: 26,
+                ),
+              ),
+              SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  'Rekomendasi\nHari Ini',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF1F2D24),
+                    height: 1.2,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const _RecommendationItem(
+            'Matikan AC selama 1 jam untuk menghemat hingga 0.7 kWh.',
+          ),
+          const SizedBox(height: 10),
+          const _RecommendationItem(
+            'Matikan AC selama 1 jam untuk menghemat hingga 0.7 kWh.',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RecommendationItem extends StatelessWidget {
+  const _RecommendationItem(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF136840),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          height: 1.3,
+        ),
+      ),
+    );
+  }
+}
+
+class _DashboardColors {
+  static const primaryGreen = Color(0xFF198754);
+  static const darkGreen = Color(0xFF0E4D2D);
+  static const mintCard = Color(0xFFF3F9F4);
+  static const limeBar = Color(0xFF9CD365);
+
+  static const cardShadow = [
+    BoxShadow(color: Color(0x0D000000), blurRadius: 10, offset: Offset(0, 4)),
+  ];
 }
