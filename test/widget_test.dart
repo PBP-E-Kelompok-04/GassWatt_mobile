@@ -58,7 +58,8 @@ void main() {
     expect(find.text('Emission'), findsOneWidget);
     await tester.tap(find.text('Survey'));
     await tester.pumpAndSettle();
-    expect(find.text('Survey akan tersedia nanti.'), findsOneWidget);
+    expect(find.text('3 moda transportasi'), findsOneWidget);
+    expect(find.text('KRL / MRT / LRT'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
 
     await tester.tap(find.byTooltip('Open navigation menu'));
