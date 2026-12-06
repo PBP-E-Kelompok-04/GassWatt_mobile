@@ -22,18 +22,28 @@ class TransportationApiClient {
 
   final http.Client _client;
   final String baseUrl;
-  final String tempToken = ''; // placeholder token (rahasia)
+  final String tempToken =
+      '5ee6cd7ae961921e16bcce5c15c57d6bc7113ffa'; // placeholder token (rahasia)
 
   Uri _uri(String path) => Uri.parse('$baseUrl$path');
 
-  Future<List<TransportationSurvey>> getTransportationss() async {
+  Map<String, String> _headers({String? token}) => {
+    'Accept': 'application/json',
+    'Content-Type': 'application/json; charset=UTF-8',
+    'Authorization': 'Token ${token ?? tempToken}',
+  };
+
+  TransportationSurvey _surveyFromResponse(http.Response response) {
+    _ensureSuccess(response);
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    final data = decoded['data'] as Map<String, dynamic>;
+    return TransportationSurvey.fromJson(data);
+  }
+
+  Future<List<TransportationSurvey>> getTransportations() async {
     final response = await _client.get(
       _uri('/api/v1/transportations/'),
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json; charset=UTF-8',
-        'Authorization': 'Token $tempToken',
-      },
+      headers: _headers(),
     );
     _ensureSuccess(response);
 
@@ -47,18 +57,34 @@ class TransportationApiClient {
         .toList();
   }
 
-  Future<void> createTransportations(
+  Future<TransportationSurvey> createTransportation(
     TransportationSurvey transportation, {
     required String token,
   }) async {
     final response = await _client.post(
       _uri('/api/v1/transportations/'),
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json; charset=UTF-8',
-        'Authorization': 'Token $token',
-      },
+      headers: _headers(token: token),
       body: jsonEncode(transportation.toJson()),
+    );
+    return _surveyFromResponse(response);
+  }
+
+  Future<TransportationSurvey> updateTransportation(
+    String id,
+    TransportationSurvey transportation,
+  ) async {
+    final response = await _client.put(
+      _uri('/api/v1/transportations/$id/'),
+      headers: _headers(),
+      body: jsonEncode(transportation.toJson()),
+    );
+    return _surveyFromResponse(response);
+  }
+
+  Future<void> deleteTransportation(String id) async {
+    final response = await _client.delete(
+      _uri('/api/v1/transportations/$id/'),
+      headers: _headers(),
     );
     _ensureSuccess(response);
   }

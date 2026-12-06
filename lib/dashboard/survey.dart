@@ -20,12 +20,12 @@ class _SurveyPageState extends State<SurveyPage> {
   static const _orangeDelete = Color(0xFFFA4800);
 
   late final TransportationApiClient _transportationApiClient;
-  final List<_TransportEntry> _entries = [];
+  final List<TransportationSurvey> _entries = [];
 
   String? _selectedTransportMode;
   int _selectedCategory = 1;
   bool _isLoadingTransportations = true;
-  bool _isCreatingTransportation = false;
+  bool _isSavingTransportation = false;
   bool _isEntryDialogOpen = false;
   String? _transportationsError;
 
@@ -44,19 +44,12 @@ class _SurveyPageState extends State<SurveyPage> {
 
     try {
       final transportations = await _transportationApiClient
-          .getTransportationss();
+          .getTransportations();
       if (!mounted) return;
       setState(() {
         _entries
           ..clear()
-          ..addAll(
-            transportations.map(
-              (transportation) => _TransportEntry(
-                transportMode: transportation.transportMode,
-                dailyDistanceKm: transportation.dailyDistanceKm,
-              ),
-            ),
-          );
+          ..addAll(transportations);
         _isLoadingTransportations = false;
       });
     } catch (error) {
@@ -68,7 +61,7 @@ class _SurveyPageState extends State<SurveyPage> {
     }
   }
 
-  List<_TransportEntry> get _filteredEntries {
+  List<TransportationSurvey> get _filteredEntries {
     return _entries
         .where(
           (entry) =>
@@ -209,10 +202,10 @@ class _SurveyPageState extends State<SurveyPage> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: _isCreatingTransportation || _isEntryDialogOpen
+              onPressed: _isSavingTransportation || _isEntryDialogOpen
                   ? null
                   : () => _showEntryDialog(),
-              icon: _isCreatingTransportation
+              icon: _isSavingTransportation
                   ? const SizedBox(
                       width: 18,
                       height: 18,
@@ -223,7 +216,7 @@ class _SurveyPageState extends State<SurveyPage> {
                     )
                   : const Icon(Icons.add, color: Colors.white, size: 18),
               label: Text(
-                _isCreatingTransportation
+                _isSavingTransportation
                     ? 'Menyimpan...'
                     : 'Tambah Transportasi',
                 style: TextStyle(
@@ -284,7 +277,7 @@ class _SurveyPageState extends State<SurveyPage> {
             ..._filteredEntries.map(
               (entry) => Padding(
                 padding: const EdgeInsets.only(bottom: 14),
-                child: _TransportEntryCard(
+                child: _TransportationSurveyCard(
                   entry: entry,
                   onEdit: () => _showEntryDialog(entry: entry),
                   onDelete: () => _deleteEntry(entry),
@@ -336,23 +329,23 @@ class _SurveyPageState extends State<SurveyPage> {
     );
   }
 
-  Future<void> _showEntryDialog({_TransportEntry? entry}) async {
-    if (_isEntryDialogOpen || _isCreatingTransportation) return;
+  Future<void> _showEntryDialog({TransportationSurvey? entry}) async {
+    if (_isEntryDialogOpen || _isSavingTransportation) return;
     setState(() => _isEntryDialogOpen = true);
 
     final distanceController = TextEditingController(
       text: entry?.dailyDistanceKm.toString() ?? '',
     );
     final navigator = Navigator.of(context, rootNavigator: true);
-    final route = DialogRoute<_TransportEntry>(
+    final route = DialogRoute<TransportationSurvey>(
       context: context,
-      builder: (_) => _TransportEntryDialog(
+      builder: (_) => _TransportationSurveyDialog(
         entry: entry,
         distanceController: distanceController,
       ),
     );
 
-    _TransportEntry? dialogResult;
+    TransportationSurvey? dialogResult;
     try {
       dialogResult = await navigator.push(route);
       await route.completed;
@@ -366,47 +359,70 @@ class _SurveyPageState extends State<SurveyPage> {
     final result = dialogResult;
     if (result == null || !mounted) return;
 
-    if (entry == null) {
-      await _createTransportation(result);
-      return;
-    }
-
-    setState(() {
-      final index = _entries.indexOf(entry);
-      if (index != -1) _entries[index] = result;
-    });
+    await _saveTransportation(result, existingEntry: entry);
   }
 
-  Future<void> _createTransportation(_TransportEntry entry) async {
-    setState(() => _isCreatingTransportation = true);
+  Future<void> _saveTransportation(
+    TransportationSurvey formSurvey, {
+    TransportationSurvey? existingEntry,
+  }) async {
+    setState(() => _isSavingTransportation = true);
     try {
-      await _transportationApiClient.createTransportations(
-        TransportationSurvey(
-          transportMode: entry.transportMode,
-          dailyDistanceKm: entry.dailyDistanceKm,
-        ),
-        token: _transportationApiClient.tempToken,
-      );
+      late final TransportationSurvey saved;
+      if (existingEntry == null) {
+        saved = await _transportationApiClient.createTransportation(
+          formSurvey,
+          token: _transportationApiClient.tempToken,
+        );
+      } else {
+        final id = existingEntry.id;
+        if (id == null) {
+          throw StateError('ID transportasi tidak tersedia untuk diperbarui.');
+        }
+        saved = await _transportationApiClient.updateTransportation(
+          id,
+          formSurvey,
+        );
+      }
       if (!mounted) return;
+
       setState(() {
-        _entries.add(entry);
+        if (existingEntry == null) {
+          _entries.insert(0, saved);
+        } else {
+          final index = _entries.indexOf(existingEntry);
+          if (index != -1) {
+            _entries[index] = saved;
+          }
+        }
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Transportasi berhasil ditambahkan.')),
+        SnackBar(
+          content: Text(
+            existingEntry == null
+                ? 'Data transportasi berhasil ditambahkan.'
+                : 'Data transportasi berhasil diperbarui.',
+          ),
+        ),
       );
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal menambahkan transportasi: $error')),
+        SnackBar(
+          backgroundColor: Colors.red,
+          content: Text('Gagal menyimpan data: $error'),
+        ),
       );
     } finally {
       if (mounted) {
-        setState(() => _isCreatingTransportation = false);
+        setState(() => _isSavingTransportation = false);
       }
     }
   }
 
-  Future<void> _deleteEntry(_TransportEntry entry) async {
+  Future<void> _deleteEntry(TransportationSurvey entry) async {
+    if (_isSavingTransportation || _isEntryDialogOpen) return;
+
     final shouldDelete = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -441,26 +457,54 @@ class _SurveyPageState extends State<SurveyPage> {
       ),
     );
 
-    if (shouldDelete == true && mounted) {
+    if (shouldDelete != true || !mounted) return;
+
+    final id = entry.id;
+    if (id == null) {
       setState(() => _entries.remove(entry));
+      return;
+    }
+
+    setState(() => _isSavingTransportation = true);
+    try {
+      await _transportationApiClient.deleteTransportation(id);
+      if (!mounted) return;
+      setState(() => _entries.remove(entry));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Data transportasi berhasil dihapus.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.red,
+          content: Text('Gagal menghapus data: $error'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSavingTransportation = false);
+      }
     }
   }
 }
 
-class _TransportEntryDialog extends StatefulWidget {
-  const _TransportEntryDialog({
+class _TransportationSurveyDialog extends StatefulWidget {
+  const _TransportationSurveyDialog({
     required this.entry,
     required this.distanceController,
   });
 
-  final _TransportEntry? entry;
+  final TransportationSurvey? entry;
   final TextEditingController distanceController;
 
   @override
-  State<_TransportEntryDialog> createState() => _TransportEntryDialogState();
+  State<_TransportationSurveyDialog> createState() =>
+      _TransportationSurveyDialogState();
 }
 
-class _TransportEntryDialogState extends State<_TransportEntryDialog> {
+class _TransportationSurveyDialogState
+    extends State<_TransportationSurveyDialog> {
   final _formKey = GlobalKey<FormState>();
   late String _selectedMode;
 
@@ -546,9 +590,12 @@ class _TransportEntryDialogState extends State<_TransportEntryDialog> {
             );
             Navigator.pop(
               context,
-              _TransportEntry(
+              TransportationSurvey(
+                id: widget.entry?.id,
+                user: widget.entry?.user,
                 transportMode: _selectedMode,
                 dailyDistanceKm: distance,
+                notes: widget.entry?.notes,
               ),
             );
           },
@@ -771,29 +818,15 @@ class _SurveyCategoryTabs extends StatelessWidget {
   }
 }
 
-class _TransportEntry {
-  const _TransportEntry({
-    required this.transportMode,
-    required this.dailyDistanceKm,
-  });
-
-  final String transportMode;
-  final double dailyDistanceKm;
-
-  double get dailyEmission =>
-      dailyDistanceKm *
-      (TransportationSurvey.emissionFactors[transportMode] ?? 0);
-}
-
-class _TransportEntryCard extends StatelessWidget {
-  const _TransportEntryCard({
+class _TransportationSurveyCard extends StatelessWidget {
+  const _TransportationSurveyCard({
     required this.entry,
     required this.onEdit,
     required this.onDelete,
     required this.compact,
   });
 
-  final _TransportEntry entry;
+  final TransportationSurvey entry;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final bool compact;
@@ -838,7 +871,7 @@ class _TransportEntryCard extends StatelessWidget {
               Expanded(
                 child: _EntryMetric(
                   label: 'Emisi (kg CO₂/Km)',
-                  value: entry.dailyEmission.toStringAsFixed(2),
+                  value: entry.dailyEmissionCo2.toStringAsFixed(2),
                 ),
               ),
             ],
