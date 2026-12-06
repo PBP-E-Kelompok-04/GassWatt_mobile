@@ -22,33 +22,36 @@ class TransportationApiClient {
 
   final http.Client _client;
   final String baseUrl;
+  final String tempToken = ''; // placeholder token (rahasia)
 
   Uri _uri(String path) => Uri.parse('$baseUrl$path');
 
   Future<List<TransportationSurvey>> getTransportationss() async {
     final response = await _client.get(
       _uri('/api/v1/transportations/'),
-      headers: const {'Accept': 'application/json'},
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Authorization': 'Token $tempToken',
+      },
     );
     _ensureSuccess(response);
 
-    final decoded = jsonDecode(response.body) as List<dynamic>;
-    return decoded
-        .map((item) => TransportationSurvey.fromJson(item as Map<String, dynamic>))
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    final dataList = decoded['data'] as List<dynamic>;
+
+    return dataList
+        .map(
+          (item) => TransportationSurvey.fromJson(item as Map<String, dynamic>),
+        )
         .toList();
   }
 
-  Future<TransportationSurvey> createTransportations(
+  Future<void> createTransportations(
     TransportationSurvey transportation, {
     required String token,
   }) async {
-    // TODO: Send HTTP POST to /api/v1/projects/ with:
-    // - headers: Accept, Content-Type (application/json; charset=UTF-8),
-    //   and Authorization ('Token $token')
-    // - body: jsonEncode(project.toJson())
-    // Call _ensureSuccess(response), decode the JSON object, and return Project.fromJson(...)
-    // throw UnimplementedError();
-        final response = await _client.post(
+    final response = await _client.post(
       _uri('/api/v1/transportations/'),
       headers: {
         'Accept': 'application/json',
@@ -58,9 +61,6 @@ class TransportationApiClient {
       body: jsonEncode(transportation.toJson()),
     );
     _ensureSuccess(response);
-
-    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-    return TransportationSurvey.fromJson(decoded);
   }
 
   void _ensureSuccess(http.Response response) {
