@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:gasswatt_mobile/services/emission_api_client.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
 
 class _EmissionColors {
@@ -11,8 +12,166 @@ class _EmissionColors {
   static const textDark = Color(0xFF1F2D24);
 }
 
-class EmissionPage extends StatelessWidget {
-  const EmissionPage({super.key});
+class _EmissionDataNotice extends StatelessWidget {
+  const _EmissionDataNotice({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF1F0),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(
+        message,
+        style: const TextStyle(color: Color(0xFF9B1C1C), fontSize: 13),
+      ),
+    );
+  }
+}
+
+class EmissionPage extends StatefulWidget {
+  const EmissionPage({super.key, this.apiClient});
+
+  final EmissionApiClient? apiClient;
+
+  @override
+  State<EmissionPage> createState() => _EmissionPageState();
+}
+
+class _EmissionPageState extends State<EmissionPage> {
+  static const _requiredDashboardFields = [
+    'today_emission',
+    'co2_saved',
+    'eco_score',
+    'transport_emission_today',
+    'electricity_emission_today',
+    'reusable_emission_saved_today',
+    'trees_saved',
+    'avoided_km',
+  ];
+
+  late final EmissionApiClient _apiClient;
+
+  Map<String, dynamic>? emissionData;
+  String? emissionError;
+  Map<String, dynamic>? emissionChart;
+  String? emissionChartError;
+
+  @override
+  void initState() {
+    super.initState();
+    _apiClient = widget.apiClient ?? EmissionApiClient();
+    _loadDashboardAndChart();
+  }
+
+  Future<void> _loadDashboardAndChart() async {
+    await _loadEmissionData();
+    await _loadEmissionChart();
+  }
+
+  Future<void> _loadEmissionData() async {
+    try {
+      final data = await _apiClient.getEmissionDashboard();
+      if (!mounted) return;
+      setState(() {
+        emissionData = data;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        emissionError = error is ApiException
+            ? 'Gagal memuat dashboard (HTTP ${error.statusCode}).'
+            : 'Gagal memuat dashboard: $error';
+      });
+    }
+  }
+
+  Future<void> _loadEmissionChart() async {
+    try {
+      final data = await _apiClient.getEmissionChart();
+      if (!mounted) return;
+      setState(() {
+        emissionChart = data;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        emissionChartError = error is ApiException
+            ? 'Gagal memuat grafik (HTTP ${error.statusCode}).'
+            : 'Gagal memuat grafik: $error';
+      });
+    }
+  }
+
+  Map<String, dynamic> get _dashboardData {
+    final response = emissionData;
+    if (response == null) return const <String, dynamic>{};
+
+    final data = response['data'];
+    return data is Map<String, dynamic> ? data : response;
+  }
+
+  List<String> get _missingDashboardFields => _requiredDashboardFields
+      .where((field) => !_dashboardData.containsKey(field))
+      .toList();
+
+  num _numberFromData(String key) {
+    final value = _dashboardData[key];
+    if (value is num) return value;
+    if (value is String) return num.tryParse(value) ?? 0;
+    return 0;
+  }
+
+  double get todayEmission => _numberFromData('today_emission').toDouble();
+  double get total7Days => _numberFromData('total_7days_emission').toDouble();
+  double get co2Saved => _numberFromData('co2_saved').toDouble();
+  int get ecoScore => _numberFromData('eco_score').toInt();
+  int get treesSaved => _numberFromData('trees_saved').toInt();
+  double get avoidedKm => _numberFromData('avoided_km').toDouble();
+  double get transportToday =>
+      _numberFromData('transport_emission_today').toDouble();
+  double get electricityToday =>
+      _numberFromData('electricity_emission_today').toDouble();
+  double get reusableSavedToday =>
+      _numberFromData('reusable_emission_saved_today').toDouble();
+
+  Map<String, dynamic> get _chartResponseData {
+    final response = emissionChart;
+    if (response == null) return const <String, dynamic>{};
+
+    final data = response['data'];
+    return data is Map<String, dynamic> ? data : response;
+  }
+
+  List<String> get chartLabels {
+    final labels = _chartResponseData['labels'];
+    if (labels is! List) return const [];
+    return labels.map((label) => label.toString()).toList();
+  }
+
+  List<double> get chartValues {
+    final datasets = _chartResponseData['datasets'];
+    if (datasets is! List || datasets.isEmpty) return const [];
+
+    final firstDataset = datasets.first;
+    if (firstDataset is! Map<String, dynamic>) return const [];
+
+    final values = firstDataset['data'];
+    if (values is! List) return const [];
+
+    return values.map(_chartNumber).toList();
+  }
+
+  double _chartNumber(Object? value) {
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value) ?? 0;
+    return 0;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,87 +217,115 @@ class EmissionPage extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: compact ? 14 : 18),
-                  _TodayEmissionCard(compact: compact),
-                  SizedBox(height: compact ? 12 : 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _MetricCard(
-                          icon: Icons.eco_outlined,
-                          title: 'CO₂ berhasil\ndihemat',
-                          value: '48.6 Kg',
-                          compact: compact,
-                        ),
-                      ),
-                      SizedBox(width: compact ? 10 : 14),
-                      Expanded(
-                        child: _MetricCard(
-                          icon: Icons.speed_outlined,
-                          title: 'Eco Score',
-                          value: '82/100',
-                          compact: compact,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: compact ? 12 : 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _MetricCard(
-                          icon: Icons.local_shipping_outlined,
-                          title: 'Emisi Transportasi',
-                          value: '48.6 Kg CO₂e/\nhari',
-                          compact: compact,
-                        ),
-                      ),
-                      SizedBox(width: compact ? 10 : 14),
-                      Expanded(
-                        child: _MetricCard(
-                          icon: Icons.bolt_outlined,
-                          title: 'Emisi Perangkat\nListrik',
-                          value: '48.6 Kg CO₂e/\nhari',
-                          compact: compact,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: compact ? 12 : 14),
-                  _AvoidedEmissionCard(compact: compact),
-                  SizedBox(height: compact ? 20 : 24),
-                  Text(
-                    'Kamu telah Berhemat Setara\ndengan...',
-                    style: TextStyle(
-                      color: _EmissionColors.textDark,
-                      fontSize: compact ? 17 : 19,
-                      height: 1.2,
-                      fontWeight: FontWeight.w900,
+                  if (emissionData == null && emissionError == null)
+                    const Center(child: CircularProgressIndicator())
+                  else if (emissionError != null)
+                    _EmissionDataNotice(message: emissionError!)
+                  else if (_missingDashboardFields.isNotEmpty)
+                    _EmissionDataNotice(
+                      message:
+                          'Field dashboard tidak ditemukan: '
+                          '${_missingDashboardFields.join(', ')}. '
+                          'Field yang diterima: ${_dashboardData.keys.join(', ')}',
+                    )
+                  else ...[
+                    _TodayEmissionCard(
+                      compact: compact,
+                      emission: todayEmission,
                     ),
-                  ),
-                  SizedBox(height: compact ? 12 : 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _SavingCard(
-                          icon: Icons.park_outlined,
-                          title: 'Diserap setara',
-                          value: '12 Pohon',
-                          compact: compact,
+                    SizedBox(height: compact ? 12 : 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _MetricCard(
+                            icon: Icons.eco_outlined,
+                            title: 'CO₂ berhasil\ndihemat',
+                            value: '${co2Saved.toStringAsFixed(2)} Kg',
+                            compact: compact,
+                          ),
                         ),
-                      ),
-                      SizedBox(width: compact ? 10 : 14),
-                      Expanded(
-                        child: _SavingCard(
-                          icon: Icons.local_shipping_outlined,
-                          title: 'Perjalanan dihindari',
-                          value: '84 Km',
-                          compact: compact,
+                        SizedBox(width: compact ? 10 : 14),
+                        Expanded(
+                          child: _MetricCard(
+                            icon: Icons.speed_outlined,
+                            title: 'Eco Score',
+                            value: '$ecoScore/100',
+                            compact: compact,
+                          ),
                         ),
+                      ],
+                    ),
+                    SizedBox(height: compact ? 12 : 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _MetricCard(
+                            icon: Icons.local_shipping_outlined,
+                            title: 'Emisi Transportasi',
+                            value:
+                                '${transportToday.toStringAsFixed(2)} Kg CO₂e/\nhari',
+                            compact: compact,
+                          ),
+                        ),
+                        SizedBox(width: compact ? 10 : 14),
+                        Expanded(
+                          child: _MetricCard(
+                            icon: Icons.bolt_outlined,
+                            title: 'Emisi Perangkat\nListrik',
+                            value:
+                                '${electricityToday.toStringAsFixed(2)} Kg CO₂e/\nhari',
+                            compact: compact,
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: compact ? 12 : 14),
+                    _AvoidedEmissionCard(
+                      compact: compact,
+                      emission: reusableSavedToday,
+                    ),
+                    SizedBox(height: compact ? 20 : 24),
+                    Text(
+                      'Kamu telah Berhemat Setara\ndengan...',
+                      style: TextStyle(
+                        color: _EmissionColors.textDark,
+                        fontSize: compact ? 17 : 19,
+                        height: 1.2,
+                        fontWeight: FontWeight.w900,
                       ),
-                    ],
-                  ),
+                    ),
+                    SizedBox(height: compact ? 12 : 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _SavingCard(
+                            icon: Icons.park_outlined,
+                            title: 'Diserap setara',
+                            value: '$treesSaved Pohon',
+                            compact: compact,
+                          ),
+                        ),
+                        SizedBox(width: compact ? 10 : 14),
+                        Expanded(
+                          child: _SavingCard(
+                            icon: Icons.local_shipping_outlined,
+                            title: 'Perjalanan dihindari',
+                            value: '${avoidedKm.toStringAsFixed(2)} Km',
+                            compact: compact,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                   SizedBox(height: compact ? 14 : 18),
-                  _DailyCarbonChartCard(compact: compact),
+                  _DailyCarbonChartCard(
+                    compact: compact,
+                    labels: chartLabels,
+                    values: chartValues,
+                    isLoading:
+                        emissionChart == null && emissionChartError == null,
+                    error: emissionChartError,
+                  ),
                   const SizedBox(height: 20),
                 ],
               ),
@@ -243,9 +430,10 @@ class _EmissionHeader extends StatelessWidget {
 }
 
 class _TodayEmissionCard extends StatelessWidget {
-  const _TodayEmissionCard({required this.compact});
+  const _TodayEmissionCard({required this.compact, required this.emission});
 
   final bool compact;
+  final double emission;
 
   @override
   Widget build(BuildContext context) {
@@ -269,11 +457,11 @@ class _TodayEmissionCard extends StatelessWidget {
         children: [
           _IconBubble(icon: Icons.cloud_outlined, size: compact ? 52 : 60),
           SizedBox(width: compact ? 12 : 16),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'Emisi Hari Ini',
                   style: TextStyle(
                     color: Color(0xFF5D796A),
@@ -282,7 +470,7 @@ class _TodayEmissionCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '48.6 Kg',
+                  '${emission.toStringAsFixed(2)} Kg',
                   style: TextStyle(
                     color: _EmissionColors.darkGreen,
                     fontSize: 26,
@@ -370,9 +558,10 @@ class _MetricCard extends StatelessWidget {
 }
 
 class _AvoidedEmissionCard extends StatelessWidget {
-  const _AvoidedEmissionCard({required this.compact});
+  const _AvoidedEmissionCard({required this.compact, required this.emission});
 
   final bool compact;
+  final double emission;
 
   @override
   Widget build(BuildContext context) {
@@ -411,9 +600,9 @@ class _AvoidedEmissionCard extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                SizedBox(height: 2),
+                const SizedBox(height: 2),
                 Text(
-                  '0.01 Kg CO₂e/hari',
+                  '${emission.toStringAsFixed(2)} Kg CO₂e/hari',
                   style: TextStyle(
                     color: _EmissionColors.darkGreen,
                     fontSize: compact ? 15 : 18,
@@ -514,24 +703,36 @@ class _IconBubble extends StatelessWidget {
 }
 
 class _DailyCarbonChartCard extends StatelessWidget {
-  const _DailyCarbonChartCard({required this.compact});
+  const _DailyCarbonChartCard({
+    required this.compact,
+    required this.labels,
+    required this.values,
+    required this.isLoading,
+    this.error,
+  });
 
   final bool compact;
-
-  static const labels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-  static const values = [0.2, 0.18, 0.35, 0.8, 1.15, 1.05, 1.4];
+  final List<String> labels;
+  final List<double> values;
+  final bool isLoading;
+  final String? error;
 
   @override
   Widget build(BuildContext context) {
+    final hasData = values.isNotEmpty;
+    final chartLabels = List.generate(
+      values.length,
+      (index) => index < labels.length ? labels[index] : '${index + 1}',
+    );
     final spots = List.generate(
       values.length,
       (index) => FlSpot(index.toDouble(), values[index]),
     );
-    final highestValue = values.reduce(math.max);
-    final maxY = highestValue <= 1.4
+    final highestValue = hasData ? values.reduce(math.max) : 0.0;
+    final maxY = !hasData || highestValue <= 1.4
         ? 1.6
         : ((highestValue / 0.2).ceil() * 0.2) + 0.2;
-    final maxX = (values.length - 1).toDouble();
+    final maxX = hasData ? (values.length - 1).toDouble() : 0.0;
 
     return Container(
       padding: EdgeInsets.fromLTRB(
@@ -574,61 +775,79 @@ class _DailyCarbonChartCard extends StatelessWidget {
           const SizedBox(height: 10),
           SizedBox(
             height: compact ? 120 : 150,
-            child: LineChart(
-              LineChartData(
-                minX: 0,
-                maxX: maxX,
-                minY: 0,
-                maxY: maxY,
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  horizontalInterval: maxY / 4,
-                  getDrawingHorizontalLine: (_) =>
-                      const FlLine(color: Color(0xFFE7F0E9), strokeWidth: 1),
-                ),
-                borderData: FlBorderData(show: false),
-                titlesData: const FlTitlesData(show: false),
-                lineTouchData: LineTouchData(
-                  touchTooltipData: LineTouchTooltipData(
-                    getTooltipColor: (_) => _EmissionColors.darkGreen,
-                    getTooltipItems: (touchedSpots) => touchedSpots.map((spot) {
-                      final index = spot.x.round();
-                      final label = labels[index];
-                      return LineTooltipItem(
-                        '$label\n${spot.y.toStringAsFixed(2)} kg CO₂e',
-                        const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
+            child: hasData
+                ? LineChart(
+                    LineChartData(
+                      minX: 0,
+                      maxX: maxX,
+                      minY: 0,
+                      maxY: maxY,
+                      gridData: FlGridData(
+                        show: true,
+                        drawVerticalLine: false,
+                        horizontalInterval: maxY / 4,
+                        getDrawingHorizontalLine: (_) => const FlLine(
+                          color: Color(0xFFE7F0E9),
+                          strokeWidth: 1,
                         ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-                lineBarsData: [
-                  LineChartBarData(
-                    spots: spots,
-                    isCurved: true,
-                    curveSmoothness: 0.25,
-                    color: _EmissionColors.primaryGreen,
-                    barWidth: 1.5,
-                    isStrokeCapRound: true,
-                    dotData: FlDotData(
-                      show: true,
-                      getDotPainter: (spot, percent, barData, index) {
-                        return FlDotCirclePainter(
-                          radius: 2.5,
+                      ),
+                      borderData: FlBorderData(show: false),
+                      titlesData: const FlTitlesData(show: false),
+                      lineTouchData: LineTouchData(
+                        touchTooltipData: LineTouchTooltipData(
+                          getTooltipColor: (_) => _EmissionColors.darkGreen,
+                          getTooltipItems: (touchedSpots) => touchedSpots.map((
+                            spot,
+                          ) {
+                            final index = spot.x.round();
+                            final label = chartLabels[index];
+                            return LineTooltipItem(
+                              '$label\n${spot.y.toStringAsFixed(3)} kg CO₂e',
+                              const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                      lineBarsData: [
+                        LineChartBarData(
+                          spots: spots,
+                          isCurved: true,
+                          curveSmoothness: 0.25,
                           color: _EmissionColors.primaryGreen,
-                          strokeWidth: 0,
-                        );
-                      },
+                          barWidth: 1.5,
+                          isStrokeCapRound: true,
+                          dotData: FlDotData(
+                            show: true,
+                            getDotPainter: (spot, percent, barData, index) {
+                              return FlDotCirclePainter(
+                                radius: 2.5,
+                                color: _EmissionColors.primaryGreen,
+                                strokeWidth: 0,
+                              );
+                            },
+                          ),
+                          belowBarData: BarAreaData(show: false),
+                        ),
+                      ],
                     ),
-                    belowBarData: BarAreaData(show: false),
+                  )
+                : Center(
+                    child: Text(
+                      error ??
+                          (isLoading
+                              ? 'Memuat data grafik...'
+                              : 'Data grafik belum tersedia'),
+                      style: const TextStyle(
+                        color: Color(0xFF647B6F),
+                        fontSize: 12,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
-                ],
-              ),
-            ),
           ),
         ],
       ),
