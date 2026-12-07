@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
+import 'package:gasswatt_mobile/widgets/gradient_background.dart';
 
 class FaqItem {
   const FaqItem({
@@ -78,19 +79,25 @@ class _FaqPageState extends State<FaqPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('FAQ')),
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        title: const Text('FAQ'),
+        backgroundColor: Colors.transparent,
+      ),
       drawer: const LeftDrawer(),
-      body: Padding(
+      body: GradientBackground(
+        child: SafeArea(
+          child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Pertanyaan yang sering diajukan',
+              'Frequently Asked Question',
               style: TextStyle(
-                color: Color(0xFF133C2B),
-                fontSize: 28,
-                fontWeight: FontWeight.w800,
+                color: Color(0xFF1A8A5A),
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 16),
@@ -136,6 +143,8 @@ class _FaqPageState extends State<FaqPage> {
           ],
         ),
       ),
+        ),
+      ),
     );
   }
 }
@@ -148,34 +157,35 @@ class _FaqCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: const Color(0xFFF9FCF9),
+      color: Colors.white,
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(36)),
+        borderRadius: BorderRadius.all(Radius.circular(24)),
       ),
       clipBehavior: Clip.antiAlias,
       child: ExpansionTile(
         shape: const Border(),
         collapsedShape: const Border(),
-        tilePadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-        childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 0),
+        childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         title: Text(
           item.question,
           style: const TextStyle(
-            color: Color(0xFF073F31),
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
+            color: Color(0xFF111111),
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
           ),
         ),
         children: [
           Text(
             item.answer,
             style: const TextStyle(
-              color: Color(0xFF7D9689),
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
+              color: Color(0xFF4A5A51),
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              height: 1.6,
             ),
           ),
         ],
