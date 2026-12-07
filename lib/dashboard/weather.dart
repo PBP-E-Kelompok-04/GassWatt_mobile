@@ -1,6 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
+
+import 'package:gasswatt_mobile/services/weather_api_client.dart';
+
+import 'package:gasswatt_mobile/models/saved_location.dart';
+
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
-import 'package:gasswatt_mobile/widgets/search_widget.dart';
+import 'package:gasswatt_mobile/widgets/current_weather_card.dart';
+import 'package:gasswatt_mobile/widgets/weather_location_card.dart';
+import 'package:gasswatt_mobile/widgets/weather_recommendation_card.dart';
+import 'package:gasswatt_mobile/widgets/weather_details.dart';
 
 class WeatherPage extends StatefulWidget {
   const WeatherPage({super.key});
@@ -10,17 +19,31 @@ class WeatherPage extends StatefulWidget {
 }
 
 class _WeatherPageState extends State<WeatherPage> {
-  static const darkGreen = Color.fromARGB(255, 19, 60, 43);
-  static const lightGreen = Color.fromARGB(255, 216, 234, 207);
-  String selectedCategory = 'Energi';
-  String searchQuery = '';
+  static const String token = String.fromEnvironment('WEATHER_TEST_TOKEN');
+  final WeatherApiClient api = WeatherApiClient();
   final TextEditingController locationController = TextEditingController();
 
-  final Map<String, List<String>> recommendations = const {
-    'Energi': ['Pilih lokasi untuk mendapatkan rekomendasi ramah lingkungan.'],
-    'Mobilitas': ['Pilih lokasi untuk mendapatkan rekomendasi ramah lingkungan.'],
-    'Lainnya': ['Pilih lokasi untuk mendapatkan rekomendasi ramah lingkungan.'],
-  };
+  SavedLocation? selectedLocation;
+  List<SavedLocation> searchResults = [];
+  List<SavedLocation> savedLocations = [];
+  Map<String, dynamic>? weatherData;
+
+  String selectedCategory = 'Energi';
+  final List<String> categories = const ['Energi', 'Mobilitas', 'Lainnya'];
+
+  bool isSearch = false;
+  bool hasSearch = false;
+  bool isLoadingWeather = false;
+  bool isSavingLocation = false;
+  bool isLoadingGPS = false;
+  bool get isBusy => isSearch || isLoadingWeather || isSavingLocation || isLoadingGPS;
+  String? error;
+
+  @override
+  void initState() {
+    super.initState();
+    loadSavedLocations(loadActive: true);
+  }
 
   @override
   void dispose() {
@@ -28,331 +51,462 @@ class _WeatherPageState extends State<WeatherPage> {
     super.dispose();
   }
 
+  void clearSearch() {
+    setState(() {
+      searchResults = [];
+      isSearch = false;
+      hasSearch = false;
+      error = null;
+    });
+  }
+
+  Future<void> searchLocations(String q) async {
+    q = q.trim();
+    clearSearch();
+
+    setState(() => isSearch = true);
+
+    try {
+      final results = await api.searchLocations(q, token: token);
+      if (!mounted) return;
+      setState(() {
+        searchResults = results;
+        hasSearch = true;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        error = 'Gagal mencari lokasi (${e.statusCode}): ${e.message}';
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => error = 'Gagal mencari lokasi: $e');
+    } finally {
+      if (mounted) {
+        setState(() => isSearch = false);
+      }
+    }
+  }
+
+  Future<void> selectLocation(SavedLocation location) async {
+    clearSearch();
+    locationController.text = location.name;
+    setState(() => selectedLocation = location);
+    await loadWeather();
+  }
+
+  Future<void> loadWeather() async {
+    final location = selectedLocation;
+    if (location == null) return;
+    setState(() {
+      isLoadingWeather = true;
+      weatherData = null;
+      error = null;
+    });
+
+    try {
+      final data = await api.getWeather(
+        location.latitude,
+        location.longitude,
+        token: token,
+      );
+      if (!mounted) return;
+      setState(() => weatherData = data);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        error = 'Gagal mengambil cuaca (${e.statusCode}): ${e.message}';
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => error = 'Gagal mengambil cuaca: $e');
+    } finally {
+      if (mounted) {
+        setState(() => isLoadingWeather = false);
+      }
+    }
+  }
+
+  Future<void> loadSavedLocations({bool loadActive = false}) async {
+    try {
+      final results = await api.getSavedLocations(token: token);
+
+      if (!mounted) return;
+      setState(() => savedLocations = results);
+
+      if (loadActive && selectedLocation == null) {
+        for (final location in savedLocations) {
+          if (location.isActive) {
+            await selectLocation(location);
+            break;
+          }
+        }
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal mengambil lokasi: $e')),
+      );
+    }
+  }
+
+  Future<void> saveLocation() async {
+    final location = selectedLocation;
+    if (location == null || isSavingLocation) return;
+
+    setState(() => isSavingLocation = true);
+
+    try {
+      final saved = await api.saveLocation(location, token: token);
+
+      if (!mounted) return;
+      await loadSavedLocations();
+
+      if (!mounted) return;
+      if (selectedLocation == location) {
+        setState(() => selectedLocation = saved);
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Lokasi berhasil disimpan.')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal menyimpan lokasi: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => isSavingLocation = false);
+      }
+    }
+  }
+
+  Future<void> activateLocation(SavedLocation location) async {
+    final id = location.id;
+
+    if (id == null || isSavingLocation) return;
+
+    setState(() => isSavingLocation = true);
+
+    try {
+      final activated = await api.activateLocation(id, token: token);
+
+      if (!mounted) return;
+
+      await selectLocation(activated);
+
+      if (!mounted) return;
+
+      await loadSavedLocations();
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal mengaktifkan lokasi: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => isSavingLocation = false);
+      }
+    }
+  }
+
+  Future<void> updateLocation(SavedLocation location) async {
+    final id = location.id;
+
+    if (id == null || isSavingLocation) return;
+
+    final _formKey = GlobalKey<FormState>();
+    String name = location.name;
+
+    final newName = await showDialog<String>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Ubah Nama Lokasi'),
+          content: Form(
+            key: _formKey,
+            child: TextFormField(
+              initialValue: location.name,
+              onChanged: (value) {
+                name = value;
+              },
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Nama lokasi tidak boleh kosong.';
+                }
+                return null;
+              },
+              decoration: const InputDecoration(
+                labelText: 'Nama Lokasi',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ),   
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: const Text('Batal'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                if (_formKey.currentState!.validate()) {
+                  Navigator.pop(context, name.trim());
+                }
+              },
+              child: const Text('Simpan'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!mounted || newName == null || isSavingLocation) return;
+
+    setState(() => isSavingLocation = true);
+
+    try {
+      final updated = await api.updateLocation(id, newName, token: token);
+
+      if (!mounted) return;
+
+      if (selectedLocation?.id == id) {
+        setState(() {
+          selectedLocation = updated;
+          locationController.text = updated.name;
+        });
+      }
+
+      await loadSavedLocations();
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Nama lokasi berhasil diubah.')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal mengubah lokasi: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => isSavingLocation = false);
+      }
+    }
+  }
+
+  Future<void> deleteLocation(SavedLocation location) async {
+    final id = location.id;
+
+    if (id == null || isSavingLocation) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Hapus Lokasi'),
+          content: Text('Apakah kamu yakin ingin menghapus ${location.name}?'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context, false);
+              },
+              child: const Text('Batal'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context, true);
+              },
+              child: const Text(
+                'Hapus',
+                style: TextStyle(color: Colors.red),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!mounted || confirmed != true || isSavingLocation) return;
+
+    setState(() => isSavingLocation = true);
+
+    try {
+      await api.deleteLocation(id, token: token);
+
+      if (!mounted) return;
+
+      if (selectedLocation?.id == id) {
+        setState(() {
+          selectedLocation = null;
+          weatherData = null;
+          isLoadingWeather = false;
+          locationController.clear();
+        });
+      }
+
+      await loadSavedLocations();
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Lokasi berhasil dihapus.')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal menghapus lokasi: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => isSavingLocation = false);
+      }
+    }
+  }
+
+  Future<void> getCurrentLocation() async {
+    if (isBusy) return;
+    setState(() => isLoadingGPS = true);
+
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+
+      if (!serviceEnabled) {
+        throw Exception('GPS perangkat belum aktif.');
+      }
+
+      LocationPermission permission = await Geolocator.checkPermission();
+
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+
+      if (permission == LocationPermission.denied) {
+        throw Exception('Izin lokasi ditolak.');
+      }
+
+      if (permission == LocationPermission.deniedForever) {
+        throw Exception('Aktifkan izin lokasi melalui pengaturan perangkat.');
+      }
+
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+        ),
+      );
+
+      if (!mounted) return;
+
+      final location = SavedLocation(
+        name: 'Lokasi Saya (GPS)',
+        latitude: position.latitude,
+        longitude: position.longitude,
+      );
+
+      await selectLocation(location);
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => isLoadingGPS = false);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Weather'),
+        backgroundColor: const Color.fromARGB(255, 22, 137, 93),
+        foregroundColor: const Color(0xFFFFFFFF),
       ),
       drawer: const LeftDrawer(showFeatures: true),
-      backgroundColor: const Color.fromARGB(255, 242, 247, 242),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Column(
-            children: [
-              SearchWidget(onChanged: (value) {
-                setState(() {
-                  searchQuery = value;
-                });
-              }),
-
-              const SizedBox(height: 16),
-
-              Expanded(
-                child: ListView(
-                  children: [
-                    const Text(
-                      'Weather Dashboard',
-                      style: TextStyle(
-                        color: darkGreen,
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                    )),
-
-                    const SizedBox(height: 16),
-                    buildCurrentWeather(),
-                    buildLocation(),
-                    buildRecommendations(),
-                    buildWeatherDetails(),
-                  ],
-                ),
-              )
-            ],
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFE4F6E8), Color(0xFFC5EBC9)],
           ),
         ),
-      ),
-    );
-  }
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Column(
+              children: [
+                Expanded(
+                  child: ListView(
+                    children: [
+                      const Text(
+                        'Weather Dashboard',
+                        style: TextStyle(
+                          color: Color.fromARGB(255, 19, 60, 43),
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
 
-  Widget buildCurrentWeather() {
-    return WeatherCard(
-      color: lightGreen,
-      children: [
-        const WeatherTitle(title: 'Cuaca Saat Ini'),
-        const SizedBox(height: 12),
-        const Row(
-          children: [
-            Icon(Icons.location_on, color: Colors.red),
-            SizedBox(width: 6),
-            Expanded(child: Text('Belum Memilih Lokasi'))
-        ]),
+                      const SizedBox(height: 16),
+                      CurrentWeatherCard(
+                        selectedLocation: selectedLocation,
+                        weatherData: weatherData,
+                        isLoadingWeather: isLoadingWeather,
+                        error: error,
+                        loadWeather: loadWeather,
+                        isBusy: isBusy,
+                      ),
 
-        const SizedBox(height: 12),
-        const Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '--°C',
-                    style: TextStyle(
-                      fontSize: 48, 
-                      fontWeight: FontWeight.bold, 
-                      color: darkGreen
-                    ),
+                      WeatherLocationCard(
+                        locationController: locationController,
+                        searchLocations: searchLocations,
+                        clearSearch: clearSearch,
+                        isSearch: isSearch,
+                        error: error,
+                        hasSearch: hasSearch,
+                        searchResults: searchResults,
+                        selectLocation: selectLocation,
+                        selectedLocation: selectedLocation,
+                        getCurrentLocation: getCurrentLocation,
+                        saveLocation: saveLocation,
+                        savedLocations: savedLocations,
+                        activateLocation: activateLocation,
+                        updateLocation: updateLocation,
+                        deleteLocation: deleteLocation,
+                        isBusy: isBusy,
+                      ),
+
+                      WeatherRecommendationCard(
+                        weatherData: weatherData,
+                        selectedCategory: selectedCategory,
+                        categories: categories,
+                        isLoadingWeather: isLoadingWeather,
+                        onCategoryChanged: (category) {
+                          setState(() => selectedCategory = category);
+                        },
+                      ),
+
+                      WeatherDetails(weatherData: weatherData),
+                    ],
                   ),
-                  Text(
-                    'Pilih Lokasi Anda', 
-                    style: TextStyle(fontSize: 18)
-                  ),
-                ],
-              )
-            ),
-            Icon(Icons.wb_cloudy, size: 76, color: darkGreen),
-          ],
-        ),
-        TextButton.icon(
-          onPressed: null,
-          icon: const Icon(Icons.refresh),
-          label: const Text('Perbarui Cuaca'),
-        ),
-
-        const Divider(),
-        const Row(
-          children: [
-            Expanded(child: WeatherStat(icon: Icons.wb_sunny, label: 'UV Index', value: '-')),
-            Expanded(child: WeatherStat(icon: Icons.water_drop, label: 'Curah Hujan', value: '-')),
-            Expanded(child: WeatherStat(icon: Icons.umbrella, label: 'Peluang Hujan', value: '-')),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget buildLocation() {
-    return WeatherCard(
-      color: lightGreen,
-      children: [
-        const WeatherTitle(title: 'Lokasi Anda'),
-        const SizedBox(height: 12),
-        TextField(
-          controller: locationController,
-          onSubmitted: null,
-          decoration: InputDecoration(
-            hintText: 'Ketik nama Kota/daerah',
-            prefixIcon: const Icon(Icons.search),
-            suffixIcon: IconButton(
-              icon: const Icon(Icons.close),
-              onPressed: () => locationController.clear(),
-            ),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-          ),
-        ),
-
-        const SizedBox(height: 12),
-        Container(
-          height: 160,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: const Color.fromARGB(255, 188, 215, 174),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: const Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.map_outlined, size: 48, color: darkGreen)
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 12),
-        const Text('Gunakan GPS atau cari lokasi di atas.'),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            OutlinedButton(onPressed: null, child: const Text('GPS Perangkat')),
-            ElevatedButton(
-              onPressed: null,
-              style: ElevatedButton.styleFrom(backgroundColor: darkGreen, foregroundColor: Colors.white), 
-              child: const Text('Simpan Lokasi'))
-          ],
-        ),
-
-        const ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          title: Text('Lokasi Tersimpan'),
-          children: [ListTile(title: Text('Belum ada lokasi tersimpan.'))],
-        ),
-      ],
-    );
-  }
-
-  Widget buildRecommendations() {
-    final recommendation = recommendations[selectedCategory]!;
-    return WeatherCard(
-      color: lightGreen,
-      children: [
-        const WeatherTitle(title: 'Rekomendasi untukmu'),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final category in recommendations.keys)
-              ChoiceChip(
-                showCheckmark: false,
-                label: Text(category),
-                selected: selectedCategory == category,
-                selectedColor: const Color.fromARGB(255, 35, 122, 85),
-                labelStyle: TextStyle(
-                  color: selectedCategory == category
-                      ? Colors.white
-                      : Colors.black,
                 ),
-                onSelected: (selected) {
-                  if (selected) {
-                    setState(() {
-                      selectedCategory = category;
-                    });
-                  }
-                },
-              ),
-          ],
-        ),
-
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: lightGreen, 
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(recommendation[0], style: const TextStyle(fontWeight: FontWeight.bold)),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ],
-    );
-  }
-
-  Widget buildWeatherDetails() {
-    return const WeatherCard(
-      color: lightGreen,
-      children: [
-        WeatherTitle(title: 'Detail Cuaca'),
-        WeatherDetail(icon: Icons.thermostat, label: 'Suhu Udara', value: '-'),
-        WeatherDetail(icon: Icons.air, label: 'Kualitas Udara', value: '-'),
-        WeatherDetail(icon: Icons.air, label: 'Polusi NO₂', value: '-'),
-        WeatherDetail(icon: Icons.water_drop, label: 'Kelembapan', value: '-'),
-        WeatherDetail(icon: Icons.grain, label: 'Curah Hujan', value: '-'),
-        WeatherDetail(icon: Icons.umbrella, label: 'Peluang Hujan', value: '-'),
-        WeatherDetail(icon: Icons.wb_sunny, label: 'UV Index', value: '-'),
-        WeatherDetail(icon: Icons.air, label: 'Kecepatan Angin', value: '-'),
-        WeatherDetail(icon: Icons.cloud, label: 'Awan', value: '-'),
-        WeatherDetail(icon: Icons.info_outline, label: 'Weather Code', value: '-'),
-        WeatherDetail(icon: Icons.access_time, label: 'Waktu', value: '-'),
-        WeatherDetail(icon: Icons.update, label: 'Waktu Data', value: '-'),
-      ]
-    );
-  }
-}
-class WeatherCard extends StatelessWidget {
-  const WeatherCard({super.key, required this.children, this.color = const Color(0xFFF9FCF9)});
-  final List<Widget> children;
-  final Color color;
-  
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: color,
-      elevation: 0,
-      margin: const EdgeInsets.only(bottom: 16),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
       ),
-    );
-  }
-}
-
-class WeatherTitle extends StatelessWidget {
-  const WeatherTitle({super.key, required this.title});
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      title,
-      style: const TextStyle(
-        color: Color.fromARGB(255, 19, 60, 43), 
-        fontSize: 20, 
-        fontWeight: FontWeight.bold
-      ),
-    );
-  }
-}
-
-class WeatherStat extends StatelessWidget {
-  const WeatherStat({super.key, required this.icon, required this.label, required this.value});
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Icon(icon, color: const Color.fromARGB(255, 19, 60, 43)),
-        const SizedBox(height: 6),
-        Text(
-          label, 
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 12),
-        ),
-        Text(
-          value,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-      ],
-    );
-  }
-}
-
-class WeatherDetail extends StatelessWidget {
-  const WeatherDetail({super.key, required this.icon, required this.label, required this.value});
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(
-        icon, 
-        color: const Color.fromARGB(255, 19, 60, 43)
-      ),
-      title: Text(label),
-      trailing: Text(
-        value, 
-        style: const TextStyle(
-          fontWeight: FontWeight.bold
-      )),
     );
   }
 }
