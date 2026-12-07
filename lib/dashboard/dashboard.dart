@@ -1,10 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:gasswatt_mobile/services/dashboard_api_client.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
 
-class DashboardPage extends StatelessWidget {
-  const DashboardPage({super.key});
+class DashboardPage extends StatefulWidget {
+  const DashboardPage({super.key, this.apiClient});
 
+  final DashboardApiClient? apiClient;
+
+  @override
+  State<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends State<DashboardPage> {
   static const _primaryGreen = Color(0xFF198754);
+  late final DashboardApiClient _apiClient;
+  late final Future<Map<String, dynamic>> _weeklyTargetFuture;
+  late final Future<List<String>> _recommendationsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _apiClient = widget.apiClient ?? DashboardApiClient();
+    _weeklyTargetFuture = _apiClient.getWeeklyTarget();
+    _recommendationsFuture = _weeklyTargetFuture.then(
+      (_) => _apiClient.getRecommendations(),
+      onError: (Object error, StackTrace stackTrace) =>
+          _apiClient.getRecommendations(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -39,18 +63,52 @@ class DashboardPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const _DashboardHeader(),
-                  const SizedBox(height: 20),
-                  const _DashboardSearchBar(),
                   const SizedBox(height: 22),
                   const _DashboardGreeting(),
                   const SizedBox(height: 20),
-                  _TodayUsageCard(compact: compact),
+                  FutureBuilder<Map<String, dynamic>>(
+                    future: _weeklyTargetFuture,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const _DashboardRequestMessage(
+                          message: 'Memuat target mingguan...',
+                        );
+                      }
+                      if (snapshot.hasError) {
+                        return _DashboardRequestMessage(
+                          message: 'Gagal memuat target: ${snapshot.error}',
+                        );
+                      }
+                      return _WeeklyTargetCard(
+                        compact: compact,
+                        target: snapshot.data ?? const <String, dynamic>{},
+                      );
+                    },
+                  ),
                   const SizedBox(height: 16),
-                  _WeeklyTargetCard(compact: compact),
+                  _TodayUsageCard(compact: compact),
                   const SizedBox(height: 16),
                   _DailyEnergyChartCard(compact: compact),
                   const SizedBox(height: 16),
-                  const _RecommendationCard(),
+                  FutureBuilder<List<String>>(
+                    future: _recommendationsFuture,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const _DashboardRequestMessage(
+                          message: 'Memuat rekomendasi...',
+                        );
+                      }
+                      if (snapshot.hasError) {
+                        return _DashboardRequestMessage(
+                          message:
+                              'Gagal memuat rekomendasi: ${snapshot.error}',
+                        );
+                      }
+                      return _RecommendationCard(
+                        recommendations: snapshot.data ?? const [],
+                      );
+                    },
+                  ),
                   const SizedBox(height: 20),
                 ],
               ),
@@ -148,39 +206,6 @@ class _DashboardHeader extends StatelessWidget {
   }
 }
 
-class _DashboardSearchBar extends StatelessWidget {
-  const _DashboardSearchBar();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: _DashboardColors.mintCard,
-        borderRadius: BorderRadius.circular(30),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A000000),
-            blurRadius: 8,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
-      child: const TextField(
-        decoration: InputDecoration(
-          hintText: 'Search',
-          hintStyle: TextStyle(
-            color: Colors.black45,
-            fontWeight: FontWeight.w600,
-          ),
-          prefixIcon: Icon(Icons.search, color: Colors.black38),
-          border: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(vertical: 14),
-        ),
-      ),
-    );
-  }
-}
-
 class _DashboardGreeting extends StatelessWidget {
   const _DashboardGreeting();
 
@@ -208,6 +233,29 @@ class _DashboardGreeting extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _DashboardRequestMessage extends StatelessWidget {
+  const _DashboardRequestMessage({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: _DashboardColors.cardShadow,
+      ),
+      child: Text(
+        message,
+        style: const TextStyle(color: _DashboardColors.darkGreen, fontSize: 13),
+      ),
     );
   }
 }
@@ -277,12 +325,24 @@ class _TodayUsageCard extends StatelessWidget {
 }
 
 class _WeeklyTargetCard extends StatelessWidget {
-  const _WeeklyTargetCard({required this.compact});
+  const _WeeklyTargetCard({required this.compact, required this.target});
 
   final bool compact;
+  final Map<String, dynamic> target;
 
   @override
   Widget build(BuildContext context) {
+    final co2ReducedKg = _numberValue(target['co2_reduced_kg']);
+    final targetGoalPct = _numberValue(target['target_goal_pct'], fallback: 10);
+    final actualReductionPct = _numberValue(target['actual_reduction_pct']);
+    final isAchieved = target['is_achieved'] == true;
+    final hasBaseline = target['has_baseline'] == true;
+    final status = !hasBaseline
+        ? 'Belum ada baseline'
+        : isAchieved
+        ? 'Tercapai'
+        : 'On Progress';
+
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 12 : 16,
@@ -333,17 +393,17 @@ class _WeeklyTargetCard extends StatelessWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.baseline,
                           textBaseline: TextBaseline.alphabetic,
-                          children: const [
+                          children: [
                             Text(
-                              '0.0',
-                              style: TextStyle(
+                              co2ReducedKg.toStringAsFixed(1),
+                              style: const TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w900,
                                 color: Colors.black87,
                               ),
                             ),
-                            SizedBox(width: 4),
-                            Text(
+                            const SizedBox(width: 4),
+                            const Text(
                               'kg CO₂e',
                               style: TextStyle(
                                 fontSize: 10,
@@ -386,19 +446,22 @@ class _WeeklyTargetCard extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
-                    children: const [
+                    children: [
                       Text(
-                        '0.0%',
-                        style: TextStyle(
+                        '${actualReductionPct.toStringAsFixed(1)}%',
+                        style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w900,
                           color: Colors.black87,
                         ),
                       ),
-                      SizedBox(width: 4),
+                      const SizedBox(width: 4),
                       Text(
-                        'dari 10.0%',
-                        style: TextStyle(fontSize: 9, color: Colors.black54),
+                        'dari ${targetGoalPct.toStringAsFixed(1)}%',
+                        style: const TextStyle(
+                          fontSize: 9,
+                          color: Colors.black54,
+                        ),
                       ),
                     ],
                   ),
@@ -416,9 +479,9 @@ class _WeeklyTargetCard extends StatelessWidget {
                       color: const Color(0xFFE3F4E7),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Text(
-                      'On Progress',
-                      style: TextStyle(
+                    child: Text(
+                      status,
+                      style: const TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                         color: _DashboardColors.primaryGreen,
@@ -521,7 +584,9 @@ class _DailyEnergyChartCard extends StatelessWidget {
 }
 
 class _RecommendationCard extends StatelessWidget {
-  const _RecommendationCard();
+  const _RecommendationCard({required this.recommendations});
+
+  final List<String> recommendations;
 
   @override
   Widget build(BuildContext context) {
@@ -561,13 +626,14 @@ class _RecommendationCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          const _RecommendationItem(
-            'Matikan AC selama 1 jam untuk menghemat hingga 0.7 kWh.',
-          ),
-          const SizedBox(height: 10),
-          const _RecommendationItem(
-            'Matikan AC selama 1 jam untuk menghemat hingga 0.7 kWh.',
-          ),
+          if (recommendations.isEmpty)
+            const _RecommendationItem('Belum ada rekomendasi.')
+          else
+            for (var index = 0; index < recommendations.length; index++) ...[
+              _RecommendationItem(recommendations[index]),
+              if (index < recommendations.length - 1)
+                const SizedBox(height: 10),
+            ],
         ],
       ),
     );
@@ -610,4 +676,10 @@ class _DashboardColors {
   static const cardShadow = [
     BoxShadow(color: Color(0x0D000000), blurRadius: 10, offset: Offset(0, 4)),
   ];
+}
+
+double _numberValue(Object? value, {double fallback = 0}) {
+  if (value is num) return value.toDouble();
+  if (value is String) return double.tryParse(value) ?? fallback;
+  return fallback;
 }
