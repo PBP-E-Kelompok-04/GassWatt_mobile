@@ -42,8 +42,6 @@ class MyApp extends StatelessWidget {
           '/login': (context) => const LoginPage(),
           '/register': (context) => const RegisterPage(),
           '/profile': (context) => const ProfilePage(),
-          '/login': (context) => const GuestOnly(child: LoginPage()),
-          '/register': (context) => const GuestOnly(child: RegisterPage()),
         },
         home: const MyHomePage(title: 'GassWatt'),
       ),
