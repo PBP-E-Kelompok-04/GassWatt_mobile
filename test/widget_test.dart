@@ -5,13 +5,48 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 import 'package:gasswatt_mobile/dashboard/dashboard.dart';
 import 'package:gasswatt_mobile/dashboard/emission.dart';
 import 'package:gasswatt_mobile/dashboard/survey.dart';
 import 'package:gasswatt_mobile/main.dart';
+import 'package:gasswatt_mobile/widgets/infocard.dart';
+import 'package:gasswatt_mobile/services/transportation_api_client.dart';
+
+TransportationApiClient _surveyApiClient() {
+  final transportations = [
+    {'id': '1', 'transport_mode': 'krl_mrt_lrt', 'daily_distance_km': 30},
+    {'id': '2', 'transport_mode': 'motor_ice', 'daily_distance_km': 4},
+    {'id': '3', 'transport_mode': 'walk_bike', 'daily_distance_km': 1},
+  ];
+
+  return TransportationApiClient(
+    client: MockClient((request) async {
+      if (request.method == 'GET') {
+        return http.Response(
+          jsonEncode({'data': transportations}),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      if (request.method == 'POST') {
+        return http.Response(
+          jsonEncode({'message': 'Created'}),
+          201,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      return http.Response('', 405);
+    }),
+    baseUrl: 'http://localhost',
+  );
+}
 
 void main() {
   testWidgets('Survey keeps category, edit, and delete interactions', (
@@ -22,7 +57,9 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const MaterialApp(home: SurveyPage()));
+    await tester.pumpWidget(
+      MaterialApp(home: SurveyPage(apiClient: _surveyApiClient())),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('KRL / MRT / LRT'), findsOneWidget);
@@ -51,6 +88,7 @@ void main() {
     expect(find.text('Edit Transportasi'), findsOneWidget);
     await tester.tap(find.text('Batal'));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
 
     await tester.ensureVisible(find.text('Hapus').first);
     await tester.tap(find.text('Hapus').first);
@@ -58,6 +96,31 @@ void main() {
     expect(find.text('Hapus transportasi?'), findsOneWidget);
     await tester.tap(find.text('Batal'));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('Survey saves transport and safely closes the entry dialog', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(258, 690);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(home: SurveyPage(apiClient: _surveyApiClient())),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Tambah Transportasi'));
+    await tester.tap(find.text('Tambah Transportasi'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '5');
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('4 moda transportasi'), findsOneWidget);
+    expect(find.text('Transportasi berhasil ditambahkan.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Dashboard matches reference layout at narrow width', (
@@ -141,8 +204,10 @@ void main() {
     expect(find.text('Emission'), findsOneWidget);
     await tester.tap(find.text('Survey'));
     await tester.pumpAndSettle();
-    expect(find.text('3 moda transportasi'), findsOneWidget);
-    expect(find.text('KRL / MRT / LRT'), findsOneWidget);
+    expect(
+      find.textContaining('Gagal memuat data transportasi'),
+      findsOneWidget,
+    );
     expect(find.byType(DropdownButton<String?>), findsOneWidget);
 
     await tester.tap(find.byTooltip('Open navigation menu'));
