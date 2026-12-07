@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:gasswatt_mobile/services/auth_state.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
 import 'package:provider/provider.dart';
+import 'package:gasswatt_mobile/services/api_client.dart';
+import 'package:gasswatt_mobile/services/auth_state.dart';
 
 const String _userDashboardRoute = '/dashboard';
 const String _adminDashboardRoute = '/admin-dashboard';
@@ -28,22 +29,7 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  // DRF returns errors as {"field": ["msg", ...]}; flatten to first message.
-  Map<String, String> _parseErrors(dynamic errors) {
-    final result = <String, String>{};
-    if (errors is Map) {
-      errors.forEach((key, value) {
-        if (value is List && value.isNotEmpty) {
-          result[key.toString()] = value.first.toString();
-        } else if (value != null) {
-          result[key.toString()] = value.toString();
-        }
-      });
-    }
-    return result;
-  }
-
-  Future<void> _login(AuthService auth) async {
+    Future<void> _login(AuthState auth) async {
     final username = _usernameController.text.trim();
     final password = _passwordController.text;
 
@@ -65,36 +51,26 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     try {
-      final response = await auth.login(username, password);
+      await auth.login(username, password);
       if (!mounted) return;
 
-      if (response['ok'] == true) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(
-            content: Text('Selamat datang, ${auth.username ?? username}!'),
-          ));
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          content: Text('Selamat datang, ${auth.username ?? username}!'),
+        ));
 
-        // Clear the stack so Back doesn't return to the login page.
-        Navigator.pushNamedAndRemoveUntil(
-          context,
-          auth.isAdmin ? _adminDashboardRoute : _userDashboardRoute,
-          (route) => false,
-        );
-        return;
-      }
-
-      final errors = _parseErrors(response['errors']);
+      // Clear the stack so Back doesn't return to the login page.
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        auth.isAdmin ? _adminDashboardRoute : _userDashboardRoute,
+        (route) => false,
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
       setState(() {
-        _fieldErrors = {
-          for (final e in errors.entries)
-            if (e.key != 'non_field_errors' && e.key != '__all__')
-              e.key: e.value,
-        };
-        _generalError = errors['non_field_errors'] ??
-            errors['__all__'] ??
-            response['detail']?.toString() ??
-            (_fieldErrors.isEmpty ? 'Login gagal. Coba lagi.' : null);
+        _fieldErrors = e.fieldErrors;
+        _generalError = e.fieldErrors.isEmpty ? e.message : null;
       });
     } catch (e) {
       debugPrint('LOGIN ERROR: $e');
@@ -107,7 +83,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.read<AuthService>();
+    final auth = context.read<AuthState>();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Login')),

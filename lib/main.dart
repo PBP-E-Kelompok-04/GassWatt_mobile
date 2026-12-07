@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:gasswatt_mobile/admin/admin_dashboard.dart';
+import 'package:gasswatt_mobile/services/api_client.dart';
 import 'package:gasswatt_mobile/services/auth_state.dart';
+import 'package:gasswatt_mobile/services/require_auth.dart';
 import 'package:gasswatt_mobile/auth/login.dart';
 import 'package:gasswatt_mobile/auth/register.dart';
 import 'package:gasswatt_mobile/dashboard/dashboard.dart';
@@ -13,7 +15,7 @@ import 'package:provider/provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final auth = AuthService();
+  final auth = AuthState(ApiClient());
   await auth.init(); // load the saved token before the first screen
   runApp(MyApp(auth: auth));
 }
@@ -21,11 +23,11 @@ Future<void> main() async {
 class MyApp extends StatelessWidget {
   const MyApp({super.key, required this.auth});
 
-  final AuthService auth;
+  final AuthState auth;
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<AuthService>.value(
+    return ChangeNotifierProvider<AuthState>.value(
       value: auth,
       child: MaterialApp(
         title: 'GassWatt',
@@ -34,14 +36,17 @@ class MyApp extends StatelessWidget {
         ),
         routes: {
           '/home': (context) => const MyHomePage(title: 'GassWatt'),
-          '/dashboard': (context) => const DashboardPage(),
-          '/survey': (context) => const SurveyPage(),
           '/weather': (context) => const WeatherPage(),
-          '/emission': (context) => const EmissionPage(),
-          '/admin-dashboard': (context) => const AdminDashboardPage(),
           '/login': (context) => const LoginPage(),
           '/register': (context) => const RegisterPage(),
-          '/profile': (context) => const ProfilePage(),
+          '/dashboard': (context) => const RequireAuth(child: DashboardPage()),
+          '/survey': (context) => const RequireAuth(child: SurveyPage()),
+          '/emission': (context) => const RequireAuth(child: EmissionPage()),
+          '/profile': (context) => const RequireAuth(child: ProfilePage()),
+          '/admin-dashboard': (context) => const RequireAuth(
+                adminOnly: true,
+                child: AdminDashboardPage(),
+              ),
         },
         home: const MyHomePage(title: 'GassWatt'),
       ),
