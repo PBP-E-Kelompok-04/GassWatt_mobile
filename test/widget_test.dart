@@ -15,9 +15,7 @@ import 'package:http/testing.dart';
 import 'package:gasswatt_mobile/dashboard/dashboard.dart';
 import 'package:gasswatt_mobile/dashboard/survey.dart';
 import 'package:gasswatt_mobile/main.dart';
-<<<<<<< Updated upstream
 import 'package:gasswatt_mobile/widgets/infocard.dart';
-=======
 import 'package:gasswatt_mobile/services/transportation_api_client.dart';
 
 TransportationApiClient _surveyApiClient() {
@@ -48,7 +46,6 @@ TransportationApiClient _surveyApiClient() {
     baseUrl: 'http://localhost',
   );
 }
->>>>>>> Stashed changes
 
 void main() {
   testWidgets('Survey keeps category, edit, and delete interactions', (
@@ -205,8 +202,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Emission'));
     await tester.pumpAndSettle();
-    expect(find.text('Ringkasan Jejak Karbon & Dampak Kamu'), findsOneWidget);
     expect(find.byType(InfoCard), findsNWidgets(8));
+    expect(find.text('Ringkasan Jejak Karbon & Dampak Kamu'), findsOneWidget);
     expect(find.text('Jejak Karbon Harian'), findsOneWidget);
     expect(find.text('kg CO₂e selama 7 hari terakhir'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
