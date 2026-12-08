@@ -1,10 +1,72 @@
 import 'package:flutter/material.dart';
+import 'package:gasswatt_mobile/services/dashboard_api_client.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
+import 'package:gasswatt_mobile/services/auth_state.dart';
+import 'package:provider/provider.dart';
 
-class DashboardPage extends StatelessWidget {
-  const DashboardPage({super.key});
+class DashboardPage extends StatefulWidget {
+  const DashboardPage({super.key, this.apiClient});
 
+  final DashboardApiClient? apiClient;
+
+  @override
+  State<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends State<DashboardPage> {
   static const _primaryGreen = Color(0xFF198754);
+  late final DashboardApiClient _apiClient;
+  late final Future<Map<String, dynamic>> _weeklyTargetFuture;
+  late final Future<List<String>> _recommendationsFuture;
+  late final Map<String, dynamic> chartData;
+  static const String token = String.fromEnvironment('ELECTRICITY_TEST_TOKEN');
+  
+  String? error;
+  bool isLoading = false;
+  double todaykWh = 0.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _apiClient = widget.apiClient ?? DashboardApiClient();
+    final token = context.read<AuthState>().token;
+    if (token == null) {
+      throw StateError('DashboardPage requires an authenticated session.');
+    }
+    _weeklyTargetFuture = _apiClient.getWeeklyTarget(token: token);
+    _recommendationsFuture = _weeklyTargetFuture.then(
+      (_) => _apiClient.getRecommendations(token: token),
+      onError: (Object error, StackTrace stackTrace) =>
+          _apiClient.getRecommendations(token: token),
+    );
+    loadElectricityChart();
+  }
+
+  Future<void> loadElectricityChart() async {
+    setState(() {
+      isLoading = true;
+      error = null;
+    });
+
+    try {
+      final result = await _apiClient.getElectricityChart(token: token);
+      if (!mounted) return;
+      setState(() {
+        chartData = result;
+        final values = chartData['datasets'][0]['data'] as List;
+        if (values.isNotEmpty) todaykWh = (values.last as num).toDouble();
+        isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        error = e.toString();
+        isLoading = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -39,18 +101,64 @@ class DashboardPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const _DashboardHeader(),
-                  const SizedBox(height: 20),
-                  const _DashboardSearchBar(),
                   const SizedBox(height: 22),
                   const _DashboardGreeting(),
                   const SizedBox(height: 20),
-                  _TodayUsageCard(compact: compact),
+                  FutureBuilder<Map<String, dynamic>>(
+                    future: _weeklyTargetFuture,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const _DashboardRequestMessage(
+                          message: 'Memuat target mingguan...',
+                        );
+                      }
+                      if (snapshot.hasError) {
+                        return _DashboardRequestMessage(
+                          message: 'Gagal memuat target: ${snapshot.error}',
+                        );
+                      }
+                      return _WeeklyTargetCard(
+                        compact: compact,
+                        target: snapshot.data ?? const <String, dynamic>{},
+                      );
+                    },
+                  ),
                   const SizedBox(height: 16),
-                  _WeeklyTargetCard(compact: compact),
+                  _TodayUsageCard(compact: compact, todaykWh: todaykWh),
+
                   const SizedBox(height: 16),
-                  _DailyEnergyChartCard(compact: compact),
+                  if (isLoading)
+                    const Center(child: CircularProgressIndicator())
+                  else if (error != null)
+                    Column(
+                      children: [
+                        Text('Gagal memuat grafik: $error'),
+                        TextButton(onPressed: loadElectricityChart, child: const Text('Coba lagi'))
+                      ],
+                    )
+                  else
+                    _DailyEnergyChartCard(compact: compact, chartData: chartData),
+
                   const SizedBox(height: 16),
-                  const _RecommendationCard(),
+                  FutureBuilder<List<String>>(
+                    future: _recommendationsFuture,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const _DashboardRequestMessage(
+                          message: 'Memuat rekomendasi...',
+                        );
+                      }
+                      if (snapshot.hasError) {
+                        return _DashboardRequestMessage(
+                          message:
+                              'Gagal memuat rekomendasi: ${snapshot.error}',
+                        );
+                      }
+                      return _RecommendationCard(
+                        recommendations: snapshot.data ?? const [],
+                      );
+                    },
+                  ),
                   const SizedBox(height: 20),
                 ],
               ),
@@ -148,39 +256,6 @@ class _DashboardHeader extends StatelessWidget {
   }
 }
 
-class _DashboardSearchBar extends StatelessWidget {
-  const _DashboardSearchBar();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: _DashboardColors.mintCard,
-        borderRadius: BorderRadius.circular(30),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A000000),
-            blurRadius: 8,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
-      child: const TextField(
-        decoration: InputDecoration(
-          hintText: 'Search',
-          hintStyle: TextStyle(
-            color: Colors.black45,
-            fontWeight: FontWeight.w600,
-          ),
-          prefixIcon: Icon(Icons.search, color: Colors.black38),
-          border: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(vertical: 14),
-        ),
-      ),
-    );
-  }
-}
-
 class _DashboardGreeting extends StatelessWidget {
   const _DashboardGreeting();
 
@@ -212,10 +287,34 @@ class _DashboardGreeting extends StatelessWidget {
   }
 }
 
+class _DashboardRequestMessage extends StatelessWidget {
+  const _DashboardRequestMessage({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: _DashboardColors.cardShadow,
+      ),
+      child: Text(
+        message,
+        style: const TextStyle(color: _DashboardColors.darkGreen, fontSize: 13),
+      ),
+    );
+  }
+}
+
 class _TodayUsageCard extends StatelessWidget {
-  const _TodayUsageCard({required this.compact});
+  const _TodayUsageCard({required this.compact, required this.todaykWh});
 
   final bool compact;
+  final double todaykWh;
 
   @override
   Widget build(BuildContext context) {
@@ -259,7 +358,7 @@ class _TodayUsageCard extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    '4.8 kWh',
+                    '${todaykWh.toStringAsFixed(2)} kWh',
                     style: TextStyle(
                       color: _DashboardColors.darkGreen,
                       fontSize: compact ? 24 : 28,
@@ -277,12 +376,24 @@ class _TodayUsageCard extends StatelessWidget {
 }
 
 class _WeeklyTargetCard extends StatelessWidget {
-  const _WeeklyTargetCard({required this.compact});
+  const _WeeklyTargetCard({required this.compact, required this.target});
 
   final bool compact;
+  final Map<String, dynamic> target;
 
   @override
   Widget build(BuildContext context) {
+    final co2ReducedKg = _numberValue(target['co2_reduced_kg']);
+    final targetGoalPct = _numberValue(target['target_goal_pct'], fallback: 10);
+    final actualReductionPct = _numberValue(target['actual_reduction_pct']);
+    final isAchieved = target['is_achieved'] == true;
+    final hasBaseline = target['has_baseline'] == true;
+    final status = !hasBaseline
+        ? 'Belum ada baseline'
+        : isAchieved
+        ? 'Tercapai'
+        : 'On Progress';
+
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 12 : 16,
@@ -333,17 +444,17 @@ class _WeeklyTargetCard extends StatelessWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.baseline,
                           textBaseline: TextBaseline.alphabetic,
-                          children: const [
+                          children: [
                             Text(
-                              '0.0',
-                              style: TextStyle(
+                              co2ReducedKg.toStringAsFixed(1),
+                              style: const TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w900,
                                 color: Colors.black87,
                               ),
                             ),
-                            SizedBox(width: 4),
-                            Text(
+                            const SizedBox(width: 4),
+                            const Text(
                               'kg CO₂e',
                               style: TextStyle(
                                 fontSize: 10,
@@ -386,19 +497,22 @@ class _WeeklyTargetCard extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
-                    children: const [
+                    children: [
                       Text(
-                        '0.0%',
-                        style: TextStyle(
+                        '${actualReductionPct.toStringAsFixed(1)}%',
+                        style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w900,
                           color: Colors.black87,
                         ),
                       ),
-                      SizedBox(width: 4),
+                      const SizedBox(width: 4),
                       Text(
-                        'dari 10.0%',
-                        style: TextStyle(fontSize: 9, color: Colors.black54),
+                        'dari ${targetGoalPct.toStringAsFixed(1)}%',
+                        style: const TextStyle(
+                          fontSize: 9,
+                          color: Colors.black54,
+                        ),
                       ),
                     ],
                   ),
@@ -416,9 +530,9 @@ class _WeeklyTargetCard extends StatelessWidget {
                       color: const Color(0xFFE3F4E7),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Text(
-                      'On Progress',
-                      style: TextStyle(
+                    child: Text(
+                      status,
+                      style: const TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                         color: _DashboardColors.primaryGreen,
@@ -436,15 +550,23 @@ class _WeeklyTargetCard extends StatelessWidget {
 }
 
 class _DailyEnergyChartCard extends StatelessWidget {
-  const _DailyEnergyChartCard({required this.compact});
+  const _DailyEnergyChartCard({required this.compact, required this.chartData});
 
   final bool compact;
-
-  static const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  static const _barHeights = [65.0, 90.0, 45.0, 62.0, 95.0, 24.0, 60.0];
+  final Map<String, dynamic> chartData;
 
   @override
   Widget build(BuildContext context) {
+    final days = List<String>.from(chartData['labels']);
+    final values = (chartData['datasets'][0]['data'] as List).map((value) => (value as num).toDouble())
+                                                             .toList();
+    double maxValue = 0;
+
+    for (final value in values) {
+      if (value > maxValue) {
+        maxValue = value;
+      }
+    }
     return Container(
       padding: EdgeInsets.all(compact ? 14 : 20),
       decoration: BoxDecoration(
@@ -454,8 +576,8 @@ class _DailyEnergyChartCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Row(
-            children: const [
+          const Row(
+            children: [
               Expanded(
                 child: Text(
                   'Daily Energy Use',
@@ -481,35 +603,43 @@ class _DailyEnergyChartCard extends StatelessWidget {
           ),
           SizedBox(height: compact ? 16 : 24),
           SizedBox(
-            height: 125,
+            height: 150,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               crossAxisAlignment: CrossAxisAlignment.end,
-              children: List.generate(_days.length, (index) {
-                final highlight = index == _days.length - 1;
-                return Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Container(
-                      width: compact ? 17 : 24,
-                      height: _barHeights[index],
-                      decoration: BoxDecoration(
-                        color: highlight
-                            ? _DashboardColors.limeBar
-                            : _DashboardColors.primaryGreen,
-                        borderRadius: BorderRadius.circular(4),
+              children: List.generate(days.length, (index) {
+                final highlight = index == days.length - 1;
+                final barHeights = maxValue == 0 ? 0.0 : values[index] / maxValue * 100;
+                return Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Tooltip(
+                        message: '${days[index]}\n${values[index].toStringAsFixed(2)} kWh',
+                        triggerMode: TooltipTriggerMode.tap,
+                        preferBelow:  false,
+                        child: Container(
+                          width: compact ? 17 : 24,
+                          height: barHeights,
+                          decoration: BoxDecoration(
+                            color: highlight
+                                ? _DashboardColors.limeBar
+                                : _DashboardColors.primaryGreen,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      _days[index],
-                      style: TextStyle(
-                        fontSize: compact ? 9 : 11,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                      const SizedBox(height: 10),
+                      Text(
+                        days[index],
+                        style: TextStyle(
+                          fontSize: compact ? 9 : 11,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  )
                 );
               }),
             ),
@@ -521,7 +651,9 @@ class _DailyEnergyChartCard extends StatelessWidget {
 }
 
 class _RecommendationCard extends StatelessWidget {
-  const _RecommendationCard();
+  const _RecommendationCard({required this.recommendations});
+
+  final List<String> recommendations;
 
   @override
   Widget build(BuildContext context) {
@@ -561,13 +693,14 @@ class _RecommendationCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          const _RecommendationItem(
-            'Matikan AC selama 1 jam untuk menghemat hingga 0.7 kWh.',
-          ),
-          const SizedBox(height: 10),
-          const _RecommendationItem(
-            'Matikan AC selama 1 jam untuk menghemat hingga 0.7 kWh.',
-          ),
+          if (recommendations.isEmpty)
+            const _RecommendationItem('Belum ada rekomendasi.')
+          else
+            for (var index = 0; index < recommendations.length; index++) ...[
+              _RecommendationItem(recommendations[index]),
+              if (index < recommendations.length - 1)
+                const SizedBox(height: 10),
+            ],
         ],
       ),
     );
@@ -610,4 +743,10 @@ class _DashboardColors {
   static const cardShadow = [
     BoxShadow(color: Color(0x0D000000), blurRadius: 10, offset: Offset(0, 4)),
   ];
+}
+
+double _numberValue(Object? value, {double fallback = 0}) {
+  if (value is num) return value.toDouble();
+  if (value is String) return double.tryParse(value) ?? fallback;
+  return fallback;
 }

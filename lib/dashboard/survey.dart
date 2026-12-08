@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gasswatt_mobile/models/transportation.dart';
 import 'package:gasswatt_mobile/services/transportation_api_client.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
+import 'package:gasswatt_mobile/dashboard/electricity_survey.dart';
 
 class SurveyPage extends StatefulWidget {
   const SurveyPage({super.key, this.apiClient});
@@ -139,7 +140,9 @@ class _SurveyPageState extends State<SurveyPage> {
                         setState(() => _selectedCategory = index),
                   ),
                   const SizedBox(height: 18),
-                  if (_selectedCategory == 1)
+                  if (_selectedCategory == 0)
+                    ElectricityContent(compact: compact)
+                  else if (_selectedCategory == 1)
                     _transportationContent(compact: compact)
                   else
                     _categoryPlaceholder(_selectedCategory, compact: compact),

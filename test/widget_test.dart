@@ -13,10 +13,24 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import 'package:gasswatt_mobile/dashboard/dashboard.dart';
+import 'package:gasswatt_mobile/dashboard/emission.dart';
 import 'package:gasswatt_mobile/dashboard/survey.dart';
 import 'package:gasswatt_mobile/main.dart';
+<<<<<<< HEAD
+=======
+import 'package:gasswatt_mobile/services/api_client.dart';
+import 'package:gasswatt_mobile/services/auth_state.dart';
+>>>>>>> dashboard-emisi
 import 'package:gasswatt_mobile/widgets/infocard.dart';
 import 'package:gasswatt_mobile/services/transportation_api_client.dart';
+import 'package:provider/provider.dart';
+
+class _TestAuthState extends AuthState {
+  _TestAuthState() : super(ApiClient());
+
+  @override
+  String? get token => 'widget-test-token';
+}
 
 TransportationApiClient _surveyApiClient() {
   final transportations = [
@@ -130,12 +144,44 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const MaterialApp(home: DashboardPage()));
+    final auth = _TestAuthState();
+    addTearDown(auth.dispose);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthState>.value(
+        value: auth,
+        child: const MaterialApp(home: DashboardPage()),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('4.8 kWh'), findsOneWidget);
     expect(find.text('Daily Energy Use'), findsOneWidget);
     expect(find.text('Rekomendasi\nHari Ini'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Emission page fits narrow screens and keeps its chart', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(258, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final auth = _TestAuthState();
+    addTearDown(auth.dispose);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthState>.value(
+        value: auth,
+        child: const MaterialApp(home: EmissionPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Emisi Hari Ini'), findsOneWidget);
+    expect(find.text('Emisi Transportasi'), findsOneWidget);
+    expect(find.text('Jejak Karbon Harian'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -202,11 +248,19 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Emission'));
     await tester.pumpAndSettle();
+<<<<<<< HEAD
     expect(find.byType(InfoCard), findsNWidgets(8));
     expect(find.text('Ringkasan Jejak Karbon & Dampak Kamu'), findsOneWidget);
+=======
+    expect(
+      find.text('Mari Kita Lihat Ringkasan\nDampak Kamu.'),
+      findsOneWidget,
+    );
+    expect(find.text('Emisi Hari Ini'), findsOneWidget);
+>>>>>>> dashboard-emisi
     expect(find.text('Jejak Karbon Harian'), findsOneWidget);
     expect(find.text('kg CO₂e selama 7 hari terakhir'), findsOneWidget);
-    expect(find.byType(TextField), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
