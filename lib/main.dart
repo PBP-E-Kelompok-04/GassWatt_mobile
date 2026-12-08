@@ -3,6 +3,7 @@ import 'package:gasswatt_mobile/admin/admin_dashboard.dart';
 import 'package:gasswatt_mobile/services/api_client.dart';
 import 'package:gasswatt_mobile/services/auth_state.dart';
 import 'package:gasswatt_mobile/services/require_auth.dart';
+import 'package:gasswatt_mobile/services/electricity_api_client.dart';
 import 'package:gasswatt_mobile/auth/login.dart';
 import 'package:gasswatt_mobile/auth/register.dart';
 import 'package:gasswatt_mobile/dashboard/dashboard.dart';
@@ -27,8 +28,18 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<AuthState>.value(
-      value: auth,
+    return MultiProvider(
+      providers: [
+        Provider<ApiClient>(
+          create: (_) => ApiClient(),
+        ),
+        ChangeNotifierProvider<AuthState>.value(
+          value: auth,
+        ),
+        Provider<ElectricityApiClient>(
+          create: (_) => ElectricityApiClient(),
+        ),
+      ],
       child: MaterialApp(
         title: 'GassWatt',
         theme: ThemeData(
@@ -36,7 +47,7 @@ class MyApp extends StatelessWidget {
         ),
         routes: {
           '/home': (context) => const MyHomePage(title: 'GassWatt'),
-          '/weather': (context) => const WeatherPage(),
+          '/weather': (context) => const RequireAuth(child: WeatherPage()),
           '/login': (context) => const LoginPage(),
           '/register': (context) => const RegisterPage(),
           '/dashboard': (context) => const RequireAuth(child: DashboardPage()),
