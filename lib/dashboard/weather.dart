@@ -433,7 +433,7 @@ class _WeatherPageState extends State<WeatherPage> {
         backgroundColor: const Color.fromARGB(255, 22, 137, 93),
         foregroundColor: const Color(0xFFFFFFFF),
       ),
-      drawer: const LeftDrawer(showFeatures: true),
+      drawer: const LeftDrawer(),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
