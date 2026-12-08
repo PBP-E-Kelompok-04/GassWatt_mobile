@@ -12,6 +12,7 @@ import 'package:gasswatt_mobile/dashboard/survey.dart';
 import 'package:gasswatt_mobile/dashboard/weather.dart';
 import 'package:gasswatt_mobile/home_page.dart';
 import 'package:provider/provider.dart';
+import 'package:gasswatt_mobile/services/weather_api_client.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,8 +28,18 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<AuthState>.value(
-      value: auth,
+    return MultiProvider(
+      providers: [
+        Provider<ApiClient>(
+          create: (_) => ApiClient(),
+        ),
+        ChangeNotifierProvider<AuthState>.value(
+          value: auth,
+        ),
+        Provider<WeatherApiClient>(
+          create: (_) => WeatherApiClient(),
+        ),
+      ],
       child: MaterialApp(
         title: 'GassWatt',
         theme: ThemeData(
@@ -36,7 +47,7 @@ class MyApp extends StatelessWidget {
         ),
         routes: {
           '/home': (context) => const MyHomePage(title: 'GassWatt'),
-          '/weather': (context) => const WeatherPage(),
+          '/weather': (context) => const RequireAuth(child: WeatherPage()),
           '/login': (context) => const LoginPage(),
           '/register': (context) => const RegisterPage(),
           '/dashboard': (context) => const RequireAuth(child: DashboardPage()),

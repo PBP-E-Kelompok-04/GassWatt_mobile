@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:provider/provider.dart';
 
 import 'package:gasswatt_mobile/services/weather_api_client.dart';
+import 'package:gasswatt_mobile/services/auth_state.dart';
 
 import 'package:gasswatt_mobile/models/saved_location.dart';
 
@@ -19,8 +21,8 @@ class WeatherPage extends StatefulWidget {
 }
 
 class _WeatherPageState extends State<WeatherPage> {
-  static const String token = String.fromEnvironment('WEATHER_TEST_TOKEN');
-  final WeatherApiClient api = WeatherApiClient();
+  late final String token;
+  late final WeatherApiClient api;
   final TextEditingController locationController = TextEditingController();
 
   SavedLocation? selectedLocation;
@@ -42,6 +44,8 @@ class _WeatherPageState extends State<WeatherPage> {
   @override
   void initState() {
     super.initState();
+    token = context.read<AuthState>().token!;
+    api = context.read<WeatherApiClient>();
     loadSavedLocations(loadActive: true);
   }
 
