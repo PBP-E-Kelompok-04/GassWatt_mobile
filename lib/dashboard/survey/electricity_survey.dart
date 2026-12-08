@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gasswatt_mobile/models/electricity.dart';
-import 'package:gasswatt_mobile/services/electricity_api_client.dart';
+import 'package:gasswatt_mobile/services/survey_api_client/electricity_api_client.dart';
 import 'package:gasswatt_mobile/widgets/electricity_summary.dart';
 import 'package:gasswatt_mobile/widgets/electricity_device_card.dart';
 import 'package:gasswatt_mobile/widgets/electricity_form.dart';

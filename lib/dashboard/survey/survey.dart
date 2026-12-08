@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:gasswatt_mobile/services/auth_state.dart';
 import 'package:gasswatt_mobile/models/transportation.dart';
-import 'package:gasswatt_mobile/services/transportation_api_client.dart';
+import 'package:gasswatt_mobile/services/survey_api_client/transportation_api_client.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
 import 'package:gasswatt_mobile/dashboard/survey/electricity_survey.dart';
 import 'package:gasswatt_mobile/dashboard/survey/transportation_inventory.dart';
 import 'package:provider/provider.dart';
+import 'package:gasswatt_mobile/dashboard/survey/reusable_survey.dart';
 
 class SurveyPage extends StatefulWidget {
   const SurveyPage({super.key, this.apiClient});
@@ -168,6 +169,9 @@ class _SurveyPageState extends State<SurveyPage> {
                       onEdit: (entry) => _showEntryDialog(entry: entry),
                       onDelete: _deleteEntry,
                     )
+
+                  else if (_selectedCategory ==2)
+                    const ReusableSurveySection()
                   else
                     _categoryPlaceholder(_selectedCategory, compact: compact),
                   const SizedBox(height: 20),

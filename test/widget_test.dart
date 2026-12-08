@@ -22,7 +22,7 @@ import 'package:gasswatt_mobile/services/api_client.dart';
 import 'package:gasswatt_mobile/services/auth_state.dart';
 >>>>>>> dashboard-emisi
 import 'package:gasswatt_mobile/widgets/infocard.dart';
-import 'package:gasswatt_mobile/services/transportation_api_client.dart';
+import 'package:gasswatt_mobile/services/survey_api_client/transportation_api_client.dart';
 import 'package:provider/provider.dart';
 
 class _TestAuthState extends AuthState {
