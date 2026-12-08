@@ -14,7 +14,7 @@ import 'package:http/testing.dart';
 
 import 'package:gasswatt_mobile/dashboard/dashboard.dart';
 import 'package:gasswatt_mobile/dashboard/emission.dart';
-import 'package:gasswatt_mobile/dashboard/survey.dart';
+import 'package:gasswatt_mobile/dashboard/survey/survey.dart';
 import 'package:gasswatt_mobile/main.dart';
 <<<<<<< HEAD
 =======

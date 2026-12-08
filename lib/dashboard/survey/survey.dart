@@ -3,8 +3,8 @@ import 'package:gasswatt_mobile/services/auth_state.dart';
 import 'package:gasswatt_mobile/models/transportation.dart';
 import 'package:gasswatt_mobile/services/transportation_api_client.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
-import 'package:gasswatt_mobile/dashboard/electricity_survey.dart';
-import 'package:gasswatt_mobile/dashboard/transportation_inventory.dart';
+import 'package:gasswatt_mobile/dashboard/survey/electricity_survey.dart';
+import 'package:gasswatt_mobile/dashboard/survey/transportation_inventory.dart';
 import 'package:provider/provider.dart';
 
 class SurveyPage extends StatefulWidget {

@@ -8,7 +8,7 @@ import 'package:gasswatt_mobile/auth/register.dart';
 import 'package:gasswatt_mobile/dashboard/dashboard.dart';
 import 'package:gasswatt_mobile/dashboard/emission.dart';
 import 'package:gasswatt_mobile/dashboard/profile.dart';
-import 'package:gasswatt_mobile/dashboard/survey.dart';
+import 'package:gasswatt_mobile/dashboard/survey/survey.dart';
 import 'package:gasswatt_mobile/dashboard/weather.dart';
 import 'package:gasswatt_mobile/home_page.dart';
 import 'package:provider/provider.dart';
