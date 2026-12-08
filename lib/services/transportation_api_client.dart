@@ -22,15 +22,13 @@ class TransportationApiClient {
 
   final http.Client _client;
   final String baseUrl;
-  final String tempToken =
-      '5ee6cd7ae961921e16bcce5c15c57d6bc7113ffa'; // placeholder token (rahasia)
 
   Uri _uri(String path) => Uri.parse('$baseUrl$path');
 
-  Map<String, String> _headers({String? token}) => {
+  Map<String, String> _headers({required String token}) => {
     'Accept': 'application/json',
     'Content-Type': 'application/json; charset=UTF-8',
-    'Authorization': 'Token ${token ?? tempToken}',
+    'Authorization': 'Token $token',
   };
 
   TransportationSurvey _surveyFromResponse(http.Response response) {
@@ -40,10 +38,12 @@ class TransportationApiClient {
     return TransportationSurvey.fromJson(data);
   }
 
-  Future<List<TransportationSurvey>> getTransportations() async {
+  Future<List<TransportationSurvey>> getTransportations({
+    required String token,
+  }) async {
     final response = await _client.get(
       _uri('/api/v1/transportations/'),
-      headers: _headers(),
+      headers: _headers(token: token),
     );
     _ensureSuccess(response);
 
@@ -71,20 +71,24 @@ class TransportationApiClient {
 
   Future<TransportationSurvey> updateTransportation(
     String id,
-    TransportationSurvey transportation,
-  ) async {
+    TransportationSurvey transportation, {
+    required String token,
+  }) async {
     final response = await _client.put(
       _uri('/api/v1/transportations/$id/'),
-      headers: _headers(),
+      headers: _headers(token: token),
       body: jsonEncode(transportation.toJson()),
     );
     return _surveyFromResponse(response);
   }
 
-  Future<void> deleteTransportation(String id) async {
+  Future<void> deleteTransportation(
+    String id, {
+    required String token,
+  }) async {
     final response = await _client.delete(
       _uri('/api/v1/transportations/$id/'),
-      headers: _headers(),
+      headers: _headers(token: token),
     );
     _ensureSuccess(response);
   }

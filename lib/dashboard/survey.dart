@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:gasswatt_mobile/services/auth_state.dart';
 import 'package:gasswatt_mobile/models/transportation.dart';
 import 'package:gasswatt_mobile/services/transportation_api_client.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
 import 'package:gasswatt_mobile/dashboard/electricity_survey.dart';
+import 'package:provider/provider.dart';
 
 class SurveyPage extends StatefulWidget {
   const SurveyPage({super.key, this.apiClient});
@@ -21,6 +23,7 @@ class _SurveyPageState extends State<SurveyPage> {
   static const _orangeDelete = Color(0xFFFA4800);
 
   late final TransportationApiClient _transportationApiClient;
+  late final String _authToken;
   final List<TransportationSurvey> _entries = [];
 
   String? _selectedTransportMode;
@@ -34,6 +37,11 @@ class _SurveyPageState extends State<SurveyPage> {
   void initState() {
     super.initState();
     _transportationApiClient = widget.apiClient ?? TransportationApiClient();
+    final token = context.read<AuthState>().token;
+    if (token == null) {
+      throw StateError('SurveyPage requires an authenticated session.');
+    }
+    _authToken = token;
     _loadTransportations();
   }
 
@@ -45,7 +53,7 @@ class _SurveyPageState extends State<SurveyPage> {
 
     try {
       final transportations = await _transportationApiClient
-          .getTransportations();
+          .getTransportations(token: _authToken);
       if (!mounted) return;
       setState(() {
         _entries
@@ -375,7 +383,7 @@ class _SurveyPageState extends State<SurveyPage> {
       if (existingEntry == null) {
         saved = await _transportationApiClient.createTransportation(
           formSurvey,
-          token: _transportationApiClient.tempToken,
+          token: _authToken,
         );
       } else {
         final id = existingEntry.id;
@@ -385,6 +393,7 @@ class _SurveyPageState extends State<SurveyPage> {
         saved = await _transportationApiClient.updateTransportation(
           id,
           formSurvey,
+          token: _authToken,
         );
       }
       if (!mounted) return;
@@ -470,7 +479,10 @@ class _SurveyPageState extends State<SurveyPage> {
 
     setState(() => _isSavingTransportation = true);
     try {
-      await _transportationApiClient.deleteTransportation(id);
+      await _transportationApiClient.deleteTransportation(
+        id,
+        token: _authToken,
+      );
       if (!mounted) return;
       setState(() => _entries.remove(entry));
       ScaffoldMessenger.of(context).showSnackBar(
