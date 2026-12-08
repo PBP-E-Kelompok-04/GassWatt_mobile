@@ -16,12 +16,8 @@ import 'package:gasswatt_mobile/dashboard/dashboard.dart';
 import 'package:gasswatt_mobile/dashboard/emission.dart';
 import 'package:gasswatt_mobile/dashboard/survey/survey.dart';
 import 'package:gasswatt_mobile/main.dart';
-<<<<<<< HEAD
-=======
 import 'package:gasswatt_mobile/services/api_client.dart';
 import 'package:gasswatt_mobile/services/auth_state.dart';
->>>>>>> dashboard-emisi
-import 'package:gasswatt_mobile/widgets/infocard.dart';
 import 'package:gasswatt_mobile/services/survey_api_client/transportation_api_client.dart';
 import 'package:provider/provider.dart';
 
@@ -30,6 +26,16 @@ class _TestAuthState extends AuthState {
 
   @override
   String? get token => 'widget-test-token';
+
+  @override
+  bool get isLoggedIn => true;
+}
+
+Widget _testApp(Widget home, _TestAuthState auth) {
+  return ChangeNotifierProvider<AuthState>.value(
+    value: auth,
+    child: MaterialApp(home: home),
+  );
 }
 
 TransportationApiClient _surveyApiClient() {
@@ -49,8 +55,11 @@ TransportationApiClient _surveyApiClient() {
         );
       }
       if (request.method == 'POST') {
+        final data = jsonDecode(request.body) as Map<String, dynamic>;
         return http.Response(
-          jsonEncode({'message': 'Created'}),
+          jsonEncode({
+            'data': {...data, 'id': '4'},
+          }),
           201,
           headers: {'content-type': 'application/json'},
         );
@@ -70,8 +79,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    final auth = _TestAuthState();
+    addTearDown(auth.dispose);
     await tester.pumpWidget(
-      MaterialApp(home: SurveyPage(apiClient: _surveyApiClient())),
+      _testApp(SurveyPage(apiClient: _surveyApiClient()), auth),
     );
     await tester.pumpAndSettle();
 
@@ -119,8 +130,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    final auth = _TestAuthState();
+    addTearDown(auth.dispose);
     await tester.pumpWidget(
-      MaterialApp(home: SurveyPage(apiClient: _surveyApiClient())),
+      _testApp(SurveyPage(apiClient: _surveyApiClient()), auth),
     );
     await tester.pumpAndSettle();
 
@@ -187,7 +200,9 @@ void main() {
 
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+    final auth = _TestAuthState();
+    addTearDown(auth.dispose);
+    await tester.pumpWidget(MyApp(auth: auth));
 
     // Verify that our counter starts at 0.
     expect(find.text('0'), findsOneWidget);
@@ -210,7 +225,9 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const MyApp());
+    final auth = _TestAuthState();
+    addTearDown(auth.dispose);
+    await tester.pumpWidget(MyApp(auth: auth));
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
@@ -248,16 +265,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Emission'));
     await tester.pumpAndSettle();
-<<<<<<< HEAD
-    expect(find.byType(InfoCard), findsNWidgets(8));
-    expect(find.text('Ringkasan Jejak Karbon & Dampak Kamu'), findsOneWidget);
-=======
     expect(
       find.text('Mari Kita Lihat Ringkasan\nDampak Kamu.'),
       findsOneWidget,
     );
     expect(find.text('Emisi Hari Ini'), findsOneWidget);
->>>>>>> dashboard-emisi
     expect(find.text('Jejak Karbon Harian'), findsOneWidget);
     expect(find.text('kg CO₂e selama 7 hari terakhir'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
