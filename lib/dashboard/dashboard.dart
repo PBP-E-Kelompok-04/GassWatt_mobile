@@ -79,7 +79,7 @@ class _DashboardPageState extends State<DashboardPage> {
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
       ),
-      drawer: const LeftDrawer(showFeatures: true),
+      drawer: const LeftDrawer(),
       body: LayoutBuilder(
         builder: (context, constraints) {
           final compact = constraints.maxWidth < 320;
@@ -200,8 +200,7 @@ class _DashboardHeader extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   const Text(
-                    'GassWatt',
-                    style: TextStyle(
+                    'GassWatt',                    style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
                       color: _DashboardColors.darkGreen,

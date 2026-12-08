@@ -191,7 +191,7 @@ class _EmissionPageState extends State<EmissionPage> {
         foregroundColor: Colors.white,
         elevation: 0,
       ),
-      drawer: const LeftDrawer(showFeatures: true),
+      drawer: const LeftDrawer(),
       body: LayoutBuilder(
         builder: (context, constraints) {
           final compact = constraints.maxWidth < 360;
