@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:gasswatt_mobile/services/admin_service.dart';
+import 'package:gasswatt_mobile/services/auth_state.dart';
+import 'package:gasswatt_mobile/widgets/admin_charts.dart';
 import 'package:gasswatt_mobile/widgets/infocard.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
-import 'package:gasswatt_mobile/services/auth_state.dart';
 import 'package:provider/provider.dart';
 
 class AdminDashboardPage extends StatefulWidget {
@@ -20,7 +21,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   bool _isLoading = true;
   String? _errorMessage;
   int? _errorStatusCode;
-  
 
   // Data Ringkasan Dashboard
   int _totalUsers = 0;
@@ -28,6 +28,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   int _totalActiveFaq = 0;
   double _totalEmissionKg = 0.0;
 
+  // Data Chart
+  List<CategoryChartItem> _categoryItems = [];
+  List<TrendChartPoint> _trendPoints = [];
 
   @override
   void initState() {
@@ -49,11 +52,60 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       final dashboardRes = await _adminService.getDashboardSummary();
       if (!mounted) return;
 
+      // 1. Parse Donut Chart dari metrics['breakdown']
+      final breakdown = dashboardRes['breakdown'];
+      final List<CategoryChartItem> parsedCategories = [];
+      if (breakdown is Map) {
+        final trans = ((breakdown['transportation'] ?? 0) as num).toDouble();
+        final elec = ((breakdown['electricity'] ?? 0) as num).toDouble();
+        final reuse = ((breakdown['reusable'] ?? 0) as num).toDouble();
+
+        parsedCategories.addAll([
+          CategoryChartItem(
+            label: 'Transportasi',
+            value: trans,
+            color: const Color(0xFF133C2B),
+          ),
+          CategoryChartItem(
+            label: 'Listrik',
+            value: elec,
+            color: const Color(0xFF2E8B57),
+          ),
+          CategoryChartItem(
+            label: 'Barang Sekali Pakai',
+            value: reuse,
+            color: const Color(0xFF7D9689),
+          ),
+        ]);
+      }
+
+      // 2. Parse Trend Chart dari metrics['trend']
+      final rawTrend = dashboardRes['trend'];
+      final List<TrendChartPoint> parsedTrend = [];
+      if (rawTrend is List) {
+        for (final item in rawTrend) {
+          if (item is Map) {
+            parsedTrend.add(
+              TrendChartPoint(
+                label: (item['label'] ?? '').toString(),
+                value: ((item['emission'] ?? 0) as num).toDouble(),
+              ),
+            );
+          }
+        }
+      }
+
       setState(() {
         _totalUsers = dashboardRes['total_users'] ?? 0;
         _activeUsers = dashboardRes['active_users'] ?? 0;
-        _totalActiveFaq = dashboardRes['total_active_faq'] ?? 0;
-        _totalEmissionKg = (dashboardRes['total_emission_kg'] ?? 0).toDouble();
+        _totalActiveFaq =
+            dashboardRes['total_faqs'] ?? dashboardRes['total_active_faq'] ?? 0;
+        _totalEmissionKg = ((dashboardRes['total_emission_co2'] ??
+                    dashboardRes['total_emission_kg'] ??
+                    0) as num)
+            .toDouble();
+        _categoryItems = parsedCategories;
+        _trendPoints = parsedTrend;
         _isLoading = false;
       });
     } on AdminApiException catch (e) {
@@ -71,7 +123,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       });
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -173,6 +224,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                           title: 'Total FAQ Aktif',
                           description: '$_totalActiveFaq Pertanyaan',
                         ),
+                        const SizedBox(height: 16),
+                        AdminDonutChartCard(items: _categoryItems),
+                        const SizedBox(height: 16),
+                        AdminTrendChartCard(points: _trendPoints),
                         const SizedBox(height: 24),
                         const Text(
                           'Menu Pengelolaan',
