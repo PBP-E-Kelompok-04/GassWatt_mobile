@@ -1,31 +1,10 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'package:gasswatt_mobile/config.dart';
+import 'package:gasswatt_mobile/models/faq.dart';
+import 'package:gasswatt_mobile/services/faq_api_client.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
 import 'package:gasswatt_mobile/widgets/header.dart';
 import 'package:gasswatt_mobile/widgets/footer.dart';
 import 'package:gasswatt_mobile/widgets/gradient_background.dart';
-
-class FaqItem {
-  const FaqItem({
-    required this.question,
-    required this.answer,
-    required this.order,
-  });
-
-  final String question;
-  final String answer;
-  final int order;
-
-  factory FaqItem.fromJson(Map<String, dynamic> json) {
-    return FaqItem(
-      question: json['question'] as String? ?? '',
-      answer: json['answer'] as String? ?? '',
-      order: json['order'] as int? ?? 0,
-    );
-  }
-}
 
 class FaqPage extends StatefulWidget {
   const FaqPage({super.key});
@@ -35,49 +14,22 @@ class FaqPage extends StatefulWidget {
 }
 
 class _FaqPageState extends State<FaqPage> {
-  late Future<List<FaqItem>> _future;
+  final _api = FaqApiClient();
+  late Future<List<Faq>> _future;
 
   @override
   void initState() {
     super.initState();
-    _future = _fetchFaqs();
-  }
-
-  Future<List<FaqItem>> _fetchFaqs() async {
-    final response = await http
-        .get(Uri.parse('$apiBaseUrl/faq/'))
-        .timeout(const Duration(seconds: 10));
-
-    if (response.statusCode != 200) {
-      throw Exception('Server mengembalikan status ${response.statusCode}');
-    }
-
-    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-
-    // Mendukung response berupa list langsung ATAU dibungkus
-    // {"results": [...]} / {"data": [...]}.
-    List<dynamic> rawList = [];
-    if (decoded is List) {
-      rawList = decoded;
-    } else if (decoded is Map<String, dynamic>) {
-      final inner = decoded['results'] ?? decoded['data'] ?? decoded['faqs'];
-      if (inner is List) rawList = inner;
-    }
-
-    final items = rawList
-        .map((e) => FaqItem.fromJson(e as Map<String, dynamic>))
-        .toList();
-    items.sort((a, b) => a.order.compareTo(b.order));
-    return items;
+    _future = _api.getFaqs();
   }
 
   void _reload() {
     setState(() {
-      _future = _fetchFaqs();
+      _future = _api.getFaqs();
     });
   }
 
-    @override
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: appBar('FAQ'),
@@ -108,7 +60,7 @@ class _FaqPageState extends State<FaqPage> {
                 ),
                 const SizedBox(height: 16),
                 Expanded(
-                  child: FutureBuilder<List<FaqItem>>(
+                  child: FutureBuilder<List<Faq>>(
                     future: _future,
                     builder: (context, snapshot) {
                       if (snapshot.connectionState != ConnectionState.done) {
@@ -120,6 +72,7 @@ class _FaqPageState extends State<FaqPage> {
                       }
 
                       if (snapshot.hasError) {
+                        debugPrint('FAQ error: ${snapshot.error}');
                         return Center(
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
@@ -169,7 +122,7 @@ class _FaqPageState extends State<FaqPage> {
 class _FaqCard extends StatefulWidget {
   const _FaqCard({required this.item});
 
-  final FaqItem item;
+  final Faq item;
 
   @override
   State<_FaqCard> createState() => _FaqCardState();
