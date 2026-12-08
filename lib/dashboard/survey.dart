@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gasswatt_mobile/models/transportation.dart';
 import 'package:gasswatt_mobile/services/transportation_api_client.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
+import 'package:gasswatt_mobile/dashboard/reusable_survey.dart';
 
 class SurveyPage extends StatefulWidget {
   const SurveyPage({super.key, this.apiClient});
@@ -141,6 +142,8 @@ class _SurveyPageState extends State<SurveyPage> {
                   const SizedBox(height: 18),
                   if (_selectedCategory == 1)
                     _transportationContent(compact: compact)
+                  else if (_selectedCategory ==2)
+                    const ReusableSurveySection()
                   else
                     _categoryPlaceholder(_selectedCategory, compact: compact),
                   const SizedBox(height: 20),
