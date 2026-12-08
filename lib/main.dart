@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gasswatt_mobile/admin/admin_dashboard.dart';
+import 'package:gasswatt_mobile/admin/admin_faq_page.dart';
+import 'package:gasswatt_mobile/admin/admin_users_page.dart';
 import 'package:gasswatt_mobile/services/api_client.dart';
 import 'package:gasswatt_mobile/services/auth_state.dart';
 import 'package:gasswatt_mobile/services/require_auth.dart';
@@ -46,6 +48,14 @@ class MyApp extends StatelessWidget {
           '/admin-dashboard': (context) => const RequireAuth(
                 adminOnly: true,
                 child: AdminDashboardPage(),
+              ),
+          '/admin-users': (context) => const RequireAuth(
+                adminOnly: true,
+                child: AdminUsersPage(),
+              ),
+          '/admin-faq': (context) => const RequireAuth(
+                adminOnly: true,
+                child: AdminFaqPage(),
               ),
         },
         home: const MyHomePage(title: 'GassWatt'),
