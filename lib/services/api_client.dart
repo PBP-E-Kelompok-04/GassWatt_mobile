@@ -50,7 +50,7 @@ class AuthSession {
   final String? username;
 }
 
-/// HTTP client for the GassWatt Django REST API (auth endpoints only).
+/// HTTP client for the GassWatt Django REST API (auth and account endpoints).
 class ApiClient {
   ApiClient({http.Client? client, String? baseUrl})
       : _client = client ?? http.Client(),
@@ -120,6 +120,57 @@ class ApiClient {
     );
     _ensureSuccess(response);
   }
+
+  /// GET /users/me/
+  Future<Map<String, dynamic>> getMe({required String token}) async {
+    final response = await _client.get(
+      _uri('/users/me/'),
+      headers: _authHeaders(token),
+    );
+    _ensureSuccess(response);
+    final decoded = _decodeMap(response);
+    return decoded['user'] as Map<String, dynamic>;
+  }
+
+  /// PATCH /users/me/ and returns the saved username.
+  Future<String> updateUsername(
+    String username, {
+    required String token,
+  }) async {
+    final response = await _client.patch(
+      _uri('/users/me/'),
+      headers: _authHeaders(token),
+      body: jsonEncode({'username': username}),
+    );
+    _ensureSuccess(response);
+    return _decodeMap(response)['username']?.toString() ?? username;
+  }
+
+  /// PUT /users/me/password/ and returns the replacement token.
+  Future<String> changePassword(
+    String oldPassword,
+    String newPassword,
+    String confirmPassword, {
+    required String token,
+  }) async {
+    final response = await _client.put(
+      _uri('/users/me/password/'),
+      headers: _authHeaders(token),
+      body: jsonEncode({
+        'old_password': oldPassword,
+        'new_password1': newPassword,
+        'new_password2': confirmPassword,
+      }),
+    );
+    _ensureSuccess(response);
+    return _decodeMap(response)['token'] as String;
+  }
+
+  Map<String, String> _authHeaders(String token) =>
+      {..._jsonHeaders, 'Authorization': 'Token $token'};
+
+  Map<String, dynamic> _decodeMap(http.Response response) =>
+      jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
 
   void _ensureSuccess(http.Response response) {
     if (response.statusCode >= 200 && response.statusCode < 300) return;

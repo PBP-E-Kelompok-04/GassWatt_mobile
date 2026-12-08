@@ -58,6 +58,63 @@ class AuthState extends ChangeNotifier {
     }
   }
 
+  String get apiBaseUrl => _apiClient.baseUrl;
+
+  Future<Map<String, dynamic>> fetchProfile() async {
+    final user = await _authorized((token) => _apiClient.getMe(token: token));
+    final name = user['username']?.toString();
+    if (isLoggedIn && name != null && name != _username) {
+      _username = name;
+      await _persist();
+      notifyListeners();
+    }
+    return user;
+  }
+
+  Future<void> updateUsername(String username) async {
+    final saved = await _authorized(
+      (token) => _apiClient.updateUsername(username, token: token),
+    );
+    if (!isLoggedIn) return;
+    _username = saved;
+    await _persist();
+    notifyListeners();
+  }
+
+  Future<void> changePassword(
+    String oldPassword,
+    String newPassword,
+    String confirmPassword,
+  ) async {
+    final newToken = await _authorized(
+      (token) => _apiClient.changePassword(
+        oldPassword,
+        newPassword,
+        confirmPassword,
+        token: token,
+      ),
+    );
+    if (!isLoggedIn) return;
+    // The server revoked the old token, so keep the new one.
+    _token = newToken;
+    await _persist();
+    notifyListeners();
+  }
+
+  /// Runs a request with the current token and logs out locally on 401.
+  Future<T> _authorized<T>(Future<T> Function(String token) request) async {
+    final current = _token;
+    if (current == null) {
+      throw const ApiException(401, 'Sesi berakhir. Silakan login lagi.');
+    }
+    try {
+      return await request(current);
+    } on ApiException catch (e) {
+      if (e.statusCode == 401 && current == _token) handleUnauthorized();
+      rethrow;
+    }
+  }
+
   /// Call when any request fails with 401: the token is invalid or expired.
   void handleUnauthorized() {
     if (_token == null) return;
