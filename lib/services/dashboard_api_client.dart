@@ -55,6 +55,21 @@ class DashboardApiClient {
       return dataList.map((e) => e.toString()).toList();
     }
 
+    Future<Map<String, dynamic>> getElectricityChart({
+      required String token,
+    }) async {
+      final response = await _client.get(
+        _uri('/api/v1/electricity/chart/'),
+        headers: {
+          'Accept': 'application/json',
+          'Authorization': 'Token $token',
+        }
+      );
+
+      _ensureSuccess(response);
+      return jsonDecode(response.body) as Map<String, dynamic>;
+    }
+
     void _ensureSuccess(http.Response response) {
         if (response.statusCode >= 200 && response.statusCode < 300) {
         return;

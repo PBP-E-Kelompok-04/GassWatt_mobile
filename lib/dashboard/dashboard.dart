@@ -16,6 +16,12 @@ class _DashboardPageState extends State<DashboardPage> {
   late final DashboardApiClient _apiClient;
   late final Future<Map<String, dynamic>> _weeklyTargetFuture;
   late final Future<List<String>> _recommendationsFuture;
+  late final Map<String, dynamic> chartData;
+  static const String token = String.fromEnvironment('ELECTRICITY_TEST_TOKEN');
+  
+  String? error;
+  bool isLoading = false;
+  double todaykWh = 0.0;
 
   @override
   void initState() {
@@ -27,6 +33,32 @@ class _DashboardPageState extends State<DashboardPage> {
       onError: (Object error, StackTrace stackTrace) =>
           _apiClient.getRecommendations(),
     );
+    loadElectricityChart();
+  }
+
+  Future<void> loadElectricityChart() async {
+    setState(() {
+      isLoading = true;
+      error = null;
+    });
+
+    try {
+      final result = await _apiClient.getElectricityChart(token: token);
+      if (!mounted) return;
+      setState(() {
+        chartData = result;
+        final values = chartData['datasets'][0]['data'] as List;
+        if (values.isNotEmpty) todaykWh = (values.last as num).toDouble();
+        isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        error = e.toString();
+        isLoading = false;
+      });
+    }
   }
 
   @override
@@ -86,9 +118,21 @@ class _DashboardPageState extends State<DashboardPage> {
                     },
                   ),
                   const SizedBox(height: 16),
-                  _TodayUsageCard(compact: compact),
+                  _TodayUsageCard(compact: compact, todaykWh: todaykWh),
+
                   const SizedBox(height: 16),
-                  _DailyEnergyChartCard(compact: compact),
+                  if (isLoading)
+                    const Center(child: CircularProgressIndicator())
+                  else if (error != null)
+                    Column(
+                      children: [
+                        Text('Gagal memuat grafik: $error'),
+                        TextButton(onPressed: loadElectricityChart, child: const Text('Coba lagi'))
+                      ],
+                    )
+                  else
+                    _DailyEnergyChartCard(compact: compact, chartData: chartData),
+
                   const SizedBox(height: 16),
                   FutureBuilder<List<String>>(
                     future: _recommendationsFuture,
@@ -261,9 +305,10 @@ class _DashboardRequestMessage extends StatelessWidget {
 }
 
 class _TodayUsageCard extends StatelessWidget {
-  const _TodayUsageCard({required this.compact});
+  const _TodayUsageCard({required this.compact, required this.todaykWh});
 
   final bool compact;
+  final double todaykWh;
 
   @override
   Widget build(BuildContext context) {
@@ -307,7 +352,7 @@ class _TodayUsageCard extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    '4.8 kWh',
+                    '${todaykWh.toStringAsFixed(2)} kWh',
                     style: TextStyle(
                       color: _DashboardColors.darkGreen,
                       fontSize: compact ? 24 : 28,
@@ -499,15 +544,23 @@ class _WeeklyTargetCard extends StatelessWidget {
 }
 
 class _DailyEnergyChartCard extends StatelessWidget {
-  const _DailyEnergyChartCard({required this.compact});
+  const _DailyEnergyChartCard({required this.compact, required this.chartData});
 
   final bool compact;
-
-  static const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  static const _barHeights = [65.0, 90.0, 45.0, 62.0, 95.0, 24.0, 60.0];
+  final Map<String, dynamic> chartData;
 
   @override
   Widget build(BuildContext context) {
+    final days = List<String>.from(chartData['labels']);
+    final values = (chartData['datasets'][0]['data'] as List).map((value) => (value as num).toDouble())
+                                                             .toList();
+    double maxValue = 0;
+
+    for (final value in values) {
+      if (value > maxValue) {
+        maxValue = value;
+      }
+    }
     return Container(
       padding: EdgeInsets.all(compact ? 14 : 20),
       decoration: BoxDecoration(
@@ -517,8 +570,8 @@ class _DailyEnergyChartCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Row(
-            children: const [
+          const Row(
+            children: [
               Expanded(
                 child: Text(
                   'Daily Energy Use',
@@ -544,35 +597,43 @@ class _DailyEnergyChartCard extends StatelessWidget {
           ),
           SizedBox(height: compact ? 16 : 24),
           SizedBox(
-            height: 125,
+            height: 150,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               crossAxisAlignment: CrossAxisAlignment.end,
-              children: List.generate(_days.length, (index) {
-                final highlight = index == _days.length - 1;
-                return Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Container(
-                      width: compact ? 17 : 24,
-                      height: _barHeights[index],
-                      decoration: BoxDecoration(
-                        color: highlight
-                            ? _DashboardColors.limeBar
-                            : _DashboardColors.primaryGreen,
-                        borderRadius: BorderRadius.circular(4),
+              children: List.generate(days.length, (index) {
+                final highlight = index == days.length - 1;
+                final barHeights = maxValue == 0 ? 0.0 : values[index] / maxValue * 100;
+                return Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Tooltip(
+                        message: '${days[index]}\n${values[index].toStringAsFixed(2)} kWh',
+                        triggerMode: TooltipTriggerMode.tap,
+                        preferBelow:  false,
+                        child: Container(
+                          width: compact ? 17 : 24,
+                          height: barHeights,
+                          decoration: BoxDecoration(
+                            color: highlight
+                                ? _DashboardColors.limeBar
+                                : _DashboardColors.primaryGreen,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      _days[index],
-                      style: TextStyle(
-                        fontSize: compact ? 9 : 11,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                      const SizedBox(height: 10),
+                      Text(
+                        days[index],
+                        style: TextStyle(
+                          fontSize: compact ? 9 : 11,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  )
                 );
               }),
             ),
