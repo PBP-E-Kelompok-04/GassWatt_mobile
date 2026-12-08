@@ -19,7 +19,7 @@ class EmissionPage extends StatelessWidget {
         foregroundColor: Colors.white,
         elevation: 0,
       ),
-      drawer: const LeftDrawer(showFeatures: true),
+      drawer: const LeftDrawer(),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(

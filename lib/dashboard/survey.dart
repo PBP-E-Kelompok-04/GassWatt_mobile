@@ -84,7 +84,7 @@ class _SurveyPageState extends State<SurveyPage> {
         foregroundColor: Colors.white,
         elevation: 0,
       ),
-      drawer: const LeftDrawer(showFeatures: true),
+      drawer: const LeftDrawer(),
       body: LayoutBuilder(
         builder: (context, constraints) {
           final compact = constraints.maxWidth < 360;

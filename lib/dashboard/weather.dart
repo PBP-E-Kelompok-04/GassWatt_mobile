@@ -9,7 +9,7 @@ class WeatherPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Weather')),
-      drawer: const LeftDrawer(showFeatures: true),
+      drawer: const LeftDrawer(),
       body: const Padding(
         padding: EdgeInsets.all(16),
         child: Column(

@@ -17,7 +17,7 @@ class DashboardPage extends StatelessWidget {
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
       ),
-      drawer: const LeftDrawer(showFeatures: true),
+      drawer: const LeftDrawer(),
       body: LayoutBuilder(
         builder: (context, constraints) {
           final compact = constraints.maxWidth < 320;
