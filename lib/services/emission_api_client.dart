@@ -21,18 +21,18 @@ class EmissionApiClient {
 
     final http.Client _client;
     final String baseUrl;
-    final String tempToken =
-        '5ee6cd7ae961921e16bcce5c15c57d6bc7113ffa'; // placeholder token (rahasia)
 
     Uri _uri(String path) => Uri.parse('$baseUrl$path');
 
-    Map<String, String> _headers({String? token}) => {
+    Map<String, String> _headers({required String token}) => {
         'Accept': 'application/json',
         'Content-Type': 'application/json; charset=UTF-8',
-        'Authorization': 'Token ${token ?? tempToken}',
+        'Authorization': 'Token $token',
     };
 
-    Future<Map<String, dynamic>> getEmissionDashboard({String? token}) async {
+    Future<Map<String, dynamic>> getEmissionDashboard({
+      required String token,
+    }) async {
         final response = await _client.get(
         _uri('/api/v1/emissions/dashboard/'),
         headers: _headers(token: token),
@@ -42,7 +42,9 @@ class EmissionApiClient {
         return jsonDecode(response.body) as Map<String, dynamic>;
     }
 
-    Future<Map<String, dynamic>> getEmissionChart({String? token}) async {
+    Future<Map<String, dynamic>> getEmissionChart({
+      required String token,
+    }) async {
         final response = await _client.get(
             _uri('/api/v1/emissions/chart/'),
             headers: _headers(token: token),

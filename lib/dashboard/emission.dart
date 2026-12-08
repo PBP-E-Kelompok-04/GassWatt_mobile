@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:gasswatt_mobile/services/auth_state.dart';
 import 'package:gasswatt_mobile/services/emission_api_client.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
+import 'package:provider/provider.dart';
 
 class _EmissionColors {
   static const primaryGreen = Color(0xFF198754);
@@ -66,17 +68,21 @@ class _EmissionPageState extends State<EmissionPage> {
   void initState() {
     super.initState();
     _apiClient = widget.apiClient ?? EmissionApiClient();
-    _loadDashboardAndChart();
+    final token = context.read<AuthState>().token;
+    if (token == null) {
+      throw StateError('EmissionPage requires an authenticated session.');
+    }
+    _loadDashboardAndChart(token);
   }
 
-  Future<void> _loadDashboardAndChart() async {
-    await _loadEmissionData();
-    await _loadEmissionChart();
+  Future<void> _loadDashboardAndChart(String token) async {
+    await _loadEmissionData(token);
+    await _loadEmissionChart(token);
   }
 
-  Future<void> _loadEmissionData() async {
+  Future<void> _loadEmissionData(String token) async {
     try {
-      final data = await _apiClient.getEmissionDashboard();
+      final data = await _apiClient.getEmissionDashboard(token: token);
       if (!mounted) return;
       setState(() {
         emissionData = data;
@@ -91,9 +97,9 @@ class _EmissionPageState extends State<EmissionPage> {
     }
   }
 
-  Future<void> _loadEmissionChart() async {
+  Future<void> _loadEmissionChart(String token) async {
     try {
-      final data = await _apiClient.getEmissionChart();
+      final data = await _apiClient.getEmissionChart(token: token);
       if (!mounted) return;
       setState(() {
         emissionChart = data;

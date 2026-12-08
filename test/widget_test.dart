@@ -16,8 +16,18 @@ import 'package:gasswatt_mobile/dashboard/dashboard.dart';
 import 'package:gasswatt_mobile/dashboard/emission.dart';
 import 'package:gasswatt_mobile/dashboard/survey.dart';
 import 'package:gasswatt_mobile/main.dart';
+import 'package:gasswatt_mobile/services/api_client.dart';
+import 'package:gasswatt_mobile/services/auth_state.dart';
 import 'package:gasswatt_mobile/widgets/infocard.dart';
 import 'package:gasswatt_mobile/services/transportation_api_client.dart';
+import 'package:provider/provider.dart';
+
+class _TestAuthState extends AuthState {
+  _TestAuthState() : super(ApiClient());
+
+  @override
+  String? get token => 'widget-test-token';
+}
 
 TransportationApiClient _surveyApiClient() {
   final transportations = [
@@ -131,7 +141,14 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const MaterialApp(home: DashboardPage()));
+    final auth = _TestAuthState();
+    addTearDown(auth.dispose);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthState>.value(
+        value: auth,
+        child: const MaterialApp(home: DashboardPage()),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('4.8 kWh'), findsOneWidget);
@@ -148,7 +165,14 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const MaterialApp(home: EmissionPage()));
+    final auth = _TestAuthState();
+    addTearDown(auth.dispose);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthState>.value(
+        value: auth,
+        child: const MaterialApp(home: EmissionPage()),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Emisi Hari Ini'), findsOneWidget);
