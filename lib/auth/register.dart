@@ -89,7 +89,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Register')),
-      drawer: const LeftDrawer(showFeatures: false),
+      drawer: const LeftDrawer(),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: ListView(

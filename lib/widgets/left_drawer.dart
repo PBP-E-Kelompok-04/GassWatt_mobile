@@ -3,9 +3,7 @@ import 'package:gasswatt_mobile/services/auth_state.dart';
 import 'package:provider/provider.dart';
 
 class LeftDrawer extends StatelessWidget {
-  const LeftDrawer({super.key, this.showFeatures = false});
-
-  final bool showFeatures;
+  const LeftDrawer({super.key});
 
   static const _guestDestinations = [
     ('Home', Icons.home_outlined, '/home'),

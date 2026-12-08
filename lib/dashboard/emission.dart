@@ -62,7 +62,7 @@ class EmissionPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Emission')),
-      drawer: const LeftDrawer(showFeatures: true),
+      drawer: const LeftDrawer(),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
