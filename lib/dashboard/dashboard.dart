@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:gasswatt_mobile/services/dashboard_api_client.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
+import 'package:gasswatt_mobile/services/auth_state.dart';
+import 'package:provider/provider.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key, this.apiClient});
@@ -27,11 +29,15 @@ class _DashboardPageState extends State<DashboardPage> {
   void initState() {
     super.initState();
     _apiClient = widget.apiClient ?? DashboardApiClient();
-    _weeklyTargetFuture = _apiClient.getWeeklyTarget();
+    final token = context.read<AuthState>().token;
+    if (token == null) {
+      throw StateError('DashboardPage requires an authenticated session.');
+    }
+    _weeklyTargetFuture = _apiClient.getWeeklyTarget(token: token);
     _recommendationsFuture = _weeklyTargetFuture.then(
-      (_) => _apiClient.getRecommendations(),
+      (_) => _apiClient.getRecommendations(token: token),
       onError: (Object error, StackTrace stackTrace) =>
-          _apiClient.getRecommendations(),
+          _apiClient.getRecommendations(token: token),
     );
     loadElectricityChart();
   }

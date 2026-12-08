@@ -21,18 +21,18 @@ class DashboardApiClient {
 
     final http.Client _client;
     final String baseUrl;
-    final String tempToken =
-        '5ee6cd7ae961921e16bcce5c15c57d6bc7113ffa'; // placeholder token (rahasia)
 
     Uri _uri(String path) => Uri.parse('$baseUrl$path');
 
-    Map<String, String> _headers({String? token}) => {
+    Map<String, String> _headers({required String token}) => {
         'Accept': 'application/json',
         'Content-Type': 'application/json; charset=UTF-8',
-        'Authorization': 'Token ${token ?? tempToken}',
+        'Authorization': 'Token $token',
     };
 
-    Future<Map<String, dynamic>> getWeeklyTarget({String? token}) async {
+    Future<Map<String, dynamic>> getWeeklyTarget({
+      required String token,
+    }) async {
       final response = await _client.get(
       _uri('/api/v1/targets/weekly/'),
       headers: _headers(token: token),
@@ -43,7 +43,9 @@ class DashboardApiClient {
     return decoded['data'] as Map<String, dynamic>;
     }
 
-    Future<List<String>> getRecommendations({String? token}) async {
+    Future<List<String>> getRecommendations({
+      required String token,
+    }) async {
       final response = await _client.get(
           _uri('/api/v1/recommendations/'),
           headers: _headers(token: token),
