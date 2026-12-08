@@ -1,10 +1,8 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:gasswatt_mobile/config.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
+import 'package:gasswatt_mobile/services/api_client.dart';
+import 'package:gasswatt_mobile/services/auth_state.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -32,22 +30,7 @@ class _RegisterPageState extends State<RegisterPage> {
     super.dispose();
   }
 
-  // DRF returns errors as {"field": ["msg", ...]}; flatten to first message.
-  Map<String, String> _parseErrors(dynamic errors) {
-    final result = <String, String>{};
-    if (errors is Map) {
-      errors.forEach((key, value) {
-        if (value is List && value.isNotEmpty) {
-          result[key.toString()] = value.first.toString();
-        } else if (value != null) {
-          result[key.toString()] = value.toString();
-        }
-      });
-    }
-    return result;
-  }
-
-  Future<void> _register(CookieRequest request) async {
+    Future<void> _register(AuthState auth) async {
     final username = _usernameController.text.trim();
     final email = _emailController.text.trim();
     final password1 = _password1Controller.text;
@@ -76,43 +59,23 @@ class _RegisterPageState extends State<RegisterPage> {
     });
 
     try {
-      final response = await request.postJson(
-        '$apiUrl/users/',
-        jsonEncode({
-          'username': username,
-          'email': email,
-          'password': password1,
-          'confirm_password': password2,
-        }),
-      );
+      await auth.register(username, email, password1, password2);
       if (!mounted) return;
 
-      if (response is Map && response['ok'] == true) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(
-            content: Text(
-              response['message']?.toString() ??
-                  'Akun telah dibuat. Anda bisa login.',
-            ),
-          ));
-        Navigator.pushReplacementNamed(context, '/login');
-        return;
-      }
-
-      final errors = response is Map ? _parseErrors(response['errors']) : {};
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(
+          content: Text('Akun telah dibuat. Anda bisa login.'),
+        ));
+      Navigator.pushReplacementNamed(context, '/login');
+    } on ApiException catch (e) {
+      if (!mounted) return;
       setState(() {
-        _fieldErrors = {
-          for (final e in errors.entries)
-            if (e.key != 'non_field_errors' && e.key != '__all__')
-              e.key: e.value,
-        };
-        _generalError = errors['non_field_errors'] ??
-            errors['__all__'] ??
-            (response is Map ? response['detail']?.toString() : null) ??
-            (_fieldErrors.isEmpty ? 'Pendaftaran gagal. Coba lagi.' : null);
+        _fieldErrors = e.fieldErrors;
+        _generalError = e.fieldErrors.isEmpty ? e.message : null;
       });
     } catch (e) {
+      debugPrint('REGISTER ERROR: $e');
       if (!mounted) return;
       setState(() => _generalError = 'Tidak dapat terhubung ke server.');
     } finally {
@@ -122,7 +85,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
-    final request = context.watch<CookieRequest>();
+    final auth = context.read<AuthState>();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Register')),
@@ -204,7 +167,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       controller: _password2Controller,
                       enabled: !_isLoading,
                       obscureText: true,
-                      onSubmitted: (_) => _register(request),
+                      onSubmitted: (_) => _register(auth),
                       decoration: InputDecoration(
                         labelText: 'Konfirmasi Password',
                         border: const OutlineInputBorder(),
@@ -217,7 +180,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         backgroundColor: const Color(0xFF073F31),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
-                      onPressed: _isLoading ? null : () => _register(request),
+                      onPressed: _isLoading ? null : () => _register(auth),
                       child: _isLoading
                           ? const SizedBox(
                               height: 20,
