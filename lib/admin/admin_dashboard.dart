@@ -25,11 +25,14 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   int _totalUsers = 0;
   int _activeUsers = 0;
   int _totalActiveFaq = 0;
+  int _todayActivities = 0;
+  int _userLocations = 0;
   double _totalEmissionKg = 0.0;
 
   // Data Chart
   List<CategoryChartItem> _categoryItems = [];
-  List<TrendChartPoint> _trendPoints = [];
+  List<TrendChartPoint> _dailyTrendPoints = [];
+  List<TrendChartPoint> _monthlyTrendPoints = [];
 
   @override
   void initState() {
@@ -50,6 +53,30 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     try {
       final dashboardRes = await _adminService.getDashboardSummary();
       if (!mounted) return;
+
+      // parse daily_trend dan monthly_trend
+      List<TrendChartPoint> parseTrendList(dynamic rawList) {
+        final result = <TrendChartPoint>[];
+        if (rawList is List) {
+          for (final item in rawList) {
+            if (item is Map) {
+              result.add(
+                TrendChartPoint(
+                  label: (item['label'] ?? '').toString(),
+                  value: ((item['value'] ?? item['emission'] ?? 0) as num)
+                      .toDouble(),
+                ),
+              );
+            }
+          }
+        }
+        return result;
+      }
+
+      final parsedDailyTrend = parseTrendList(
+        dashboardRes['daily_trend'] ?? dashboardRes['trend'],
+      );
+      final parsedMonthlyTrend = parseTrendList(dashboardRes['monthly_trend']);
 
       // 1. Parse Donut Chart dari metrics['breakdown']
       final breakdown = dashboardRes['breakdown'];
@@ -99,6 +126,12 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         _activeUsers = dashboardRes['active_users'] ?? 0;
         _totalActiveFaq =
             dashboardRes['total_faqs'] ?? dashboardRes['total_active_faq'] ?? 0;
+        _todayActivities =
+            dashboardRes['today_activities'] ??
+            dashboardRes['total_aktivitas_today'] ??
+            0;
+        _userLocations =
+            dashboardRes['user_locations'] ?? dashboardRes['total_lokasi'] ?? 0;
         _totalEmissionKg =
             ((dashboardRes['total_emission_co2'] ??
                         dashboardRes['total_emission_kg'] ??
@@ -106,7 +139,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                     as num)
                 .toDouble();
         _categoryItems = parsedCategories;
-        _trendPoints = parsedTrend;
+        _dailyTrendPoints = parsedDailyTrend;
+        _monthlyTrendPoints = parsedMonthlyTrend;
         _isLoading = false;
       });
     } on AdminApiException catch (e) {
@@ -298,14 +332,30 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                       ),
                       const SizedBox(height: 12),
                       _buildUnifiedMetricCard(
+                        icon: Icons.bolt_outlined,
+                        title: 'Aktivitas Hari Ini',
+                        value: '$_todayActivities Aktivitas',
+                      ),
+                      const SizedBox(height: 12),
+                      _buildUnifiedMetricCard(
+                        icon: Icons.location_on_outlined,
+                        title: 'Lokasi Pengguna',
+                        value: '$_userLocations Kota',
+                      ),
+                      const SizedBox(height: 12),
+                      _buildUnifiedMetricCard(
                         icon: Icons.help_outline,
                         title: 'Total FAQ Aktif',
                         value: '$_totalActiveFaq Pertanyaan',
                       ),
                       const SizedBox(height: 16),
                       AdminDonutChartCard(items: _categoryItems),
-                      const SizedBox(height: 16),
-                      AdminTrendChartCard(points: _trendPoints),
+                      const SizedBox(height: 24),
+                      AdminTrendChartCard(
+                        dailyPoints: _dailyTrendPoints,
+                        monthlyPoints: _monthlyTrendPoints,
+                        year: DateTime.now().year,
+                      ),
                       const SizedBox(height: 24),
                       const Text(
                         'Menu Pengelolaan',
