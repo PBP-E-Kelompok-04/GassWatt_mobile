@@ -20,6 +20,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
   String? _errorMessage;
   String _searchQuery = '';
   String _statusFilter = 'all'; // 'all', 'active', 'inactive'
+  String _sortBy = 'newest';
   List<JsonMap> _users = [];
 
   @override
@@ -121,7 +122,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
   }
 
   List<JsonMap> get _filteredUsers {
-    return _users.where((u) {
+    final result = _users.where((u) {
       final username = (u['username'] ?? '').toString().toLowerCase();
       final fullName = (u['full_name'] ?? '').toString().toLowerCase();
       final email = (u['email'] ?? '').toString().toLowerCase();
@@ -141,6 +142,29 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
 
       return matchesQuery && matchesStatus;
     }).toList();
+
+    double getEmission(JsonMap user) =>
+        ((user['total_emission'] ?? user['total_emisi'] ?? 0) as num)
+            .toDouble();
+
+    String getName(JsonMap user) =>
+        (user['full_name'] ?? user['nama'] ?? user['username'] ?? '')
+            .toString()
+            .toLowerCase();
+
+    switch (_sortBy) {
+      case 'emission_desc':
+        result.sort((a, b) => getEmission(b).compareTo(getEmission(a)));
+      case 'emission_asc':
+        result.sort((a, b) => getEmission(a).compareTo(getEmission(b)));
+      case 'name_asc':
+        result.sort((a, b) => getName(a).compareTo(getName(b)));
+      case 'newest':
+      default:
+        break;
+    }
+
+    return result;
   }
 
   String _formatEmission(dynamic rawValue) {
@@ -329,11 +353,71 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                                   ),
                                 );
 
+                                final sortDropdown = Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(24),
+                                    border: Border.all(
+                                      color: const Color(0xFFDCE8E0),
+                                    ),
+                                  ),
+                                  child: DropdownButtonHideUnderline(
+                                    child: DropdownButton<String>(
+                                      value: _sortBy,
+                                      icon: const Icon(
+                                        Icons.sort_rounded,
+                                        color: Color(0xFF0E452B),
+                                        size: 20,
+                                      ),
+                                      style: const TextStyle(
+                                        color: Color(0xFF0E452B),
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                      items: const [
+                                        DropdownMenuItem(
+                                          value: 'newest',
+                                          child: Text('Terbaru'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'emission_desc',
+                                          child: Text('Emisi Tertinggi'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'emission_asc',
+                                          child: Text('Emisi Terendah'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'name_asc',
+                                          child: Text('Nama (A–Z)'),
+                                        ),
+                                      ],
+                                      onChanged: (val) {
+                                        if (val != null) {
+                                          setState(() => _sortBy = val);
+                                        }
+                                      },
+                                    ),
+                                  ),
+                                );
                                 if (isWide) {
                                   return Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
-                                    children: [searchField, statusDropdown],
+                                    children: [
+                                      searchField,
+                                      Wrap(
+                                        spacing: 10,
+                                        children: [
+                                          sortDropdown,
+                                          statusDropdown,
+                                        ],
+                                      ),
+                                    ],
                                   );
                                 }
                                 return Column(
@@ -341,7 +425,11 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                                   children: [
                                     searchField,
                                     const SizedBox(height: 12),
-                                    statusDropdown,
+                                    Wrap(
+                                      spacing: 10,
+                                      runSpacing: 10,
+                                      children: [sortDropdown, statusDropdown],
+                                    ),
                                   ],
                                 );
                               },
