@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -31,134 +31,140 @@ class AdminDonutChartCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = items.fold<double>(0, (sum, item) => sum + item.value);
 
-    return Card(
-      color: const Color(0xFFF9FCF9),
-      elevation: 0,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Row(
-              children: [
-                Icon(
-                  Icons.donut_large_outlined,
-                  color: Color(0xFF073F31),
-                  size: 26,
-                ),
-                SizedBox(width: 8),
-                Text(
-                  'Proporsi Emisi Kategori',
-                  style: TextStyle(
-                    color: Color(0xFF073F31),
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'Distribusi kontribusi emisi karbon dari seluruh aktivitas pengguna.',
-              style: TextStyle(
-                color: Color(0xFF7D9689),
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7FBF7),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: const Color(0xFFB4E8CD), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF073F31).withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(
+                Icons.donut_large_outlined,
+                color: Color(0xFF073F31),
+                size: 26,
               ),
+              SizedBox(width: 8),
+              Text(
+                'Proporsi Emisi Kategori',
+                style: TextStyle(
+                  color: Color(0xFF073F31),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Distribusi kontribusi emisi karbon dari seluruh aktivitas pengguna.',
+            style: TextStyle(
+              color: Color(0xFF7D9689),
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
             ),
-            const SizedBox(height: 20),
-            if (total <= 0)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Center(
-                  child: Text(
-                    'Belum ada data emisi per kategori.',
-                    style: TextStyle(color: Color(0xFF7D9689)),
+          ),
+          const SizedBox(height: 20),
+          if (total <= 0)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Center(
+                child: Text(
+                  'Belum ada data emisi per kategori.',
+                  style: TextStyle(color: Color(0xFF7D9689)),
+                ),
+              ),
+            )
+          else
+            Row(
+              children: [
+                SizedBox(
+                  width: 140,
+                  height: 140,
+                  child: CustomPaint(
+                    painter: _DonutPainter(items: items, total: total),
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'Total',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF7D9689),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            '${total.toStringAsFixed(1)} kg',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Color(0xFF133C2B),
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-              )
-            else
-              Row(
-                children: [
-                  SizedBox(
-                    width: 140,
-                    height: 140,
-                    child: CustomPaint(
-                      painter: _DonutPainter(items: items, total: total),
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
+                const SizedBox(width: 20),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: items.map((item) {
+                      final pct = total > 0 ? (item.value / total) * 100 : 0;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Row(
                           children: [
-                            const Text(
-                              'Total',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Color(0xFF7D9689),
-                                fontWeight: FontWeight.w600,
+                            Container(
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                color: item.color,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                item.label,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF133C2B),
+                                ),
                               ),
                             ),
                             Text(
-                              '${total.toStringAsFixed(1)} kg',
+                              '${pct.toStringAsFixed(1)}%',
                               style: const TextStyle(
-                                fontSize: 14,
-                                color: Color(0xFF133C2B),
-                                fontWeight: FontWeight.w800,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF7D9689),
                               ),
                             ),
                           ],
                         ),
-                      ),
-                    ),
+                      );
+                    }).toList(),
                   ),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: items.map((item) {
-                        final pct = total > 0 ? (item.value / total) * 100 : 0;
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 12,
-                                height: 12,
-                                decoration: BoxDecoration(
-                                  color: item.color,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  item.label,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF133C2B),
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                '${pct.toStringAsFixed(1)}%',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF7D9689),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                ],
-              ),
-          ],
-        ),
+                ),
+              ],
+            ),
+        ],
       ),
     );
   }
@@ -203,117 +209,271 @@ class _DonutPainter extends CustomPainter {
       oldDelegate.items != items || oldDelegate.total != total;
 }
 
-/// 2. TREND CHART: Tren Emisi Keseluruhan (Area Line Chart)
-class AdminTrendChartCard extends StatelessWidget {
-  final List<TrendChartPoint> points;
+/// 2. TREND CHART: Statistik Tren Pengguna & Aktivitas (Interactive Smooth Curve)
+class AdminTrendChartCard extends StatefulWidget {
+  final List<TrendChartPoint> dailyPoints;
+  final List<TrendChartPoint> monthlyPoints;
+  final int year;
 
-  const AdminTrendChartCard({super.key, required this.points});
+  const AdminTrendChartCard({
+    super.key,
+    required this.dailyPoints,
+    required this.monthlyPoints,
+    this.year = 2026,
+  });
+
+  @override
+  State<AdminTrendChartCard> createState() => _AdminTrendChartCardState();
+}
+
+class _AdminTrendChartCardState extends State<AdminTrendChartCard> {
+  String _selectedMode = 'daily';
+  int? _touchedIndex;
+
+  List<TrendChartPoint> get _activePoints =>
+      _selectedMode == 'daily' ? widget.dailyPoints : widget.monthlyPoints;
 
   @override
   Widget build(BuildContext context) {
-    final hasData = points.any((p) => p.value > 0);
+    final points = _activePoints;
+    final rawMax = points.isEmpty
+        ? 0.0
+        : points.map((e) => e.value).reduce(math.max);
+    final int yMax = rawMax <= 0 ? 4 : rawMax.ceil();
 
-    return Card(
-      color: const Color(0xFFF9FCF9),
-      elevation: 0,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Row(
-              children: [
-                Icon(
-                  Icons.show_chart_rounded,
-                  color: Color(0xFF073F31),
-                  size: 26,
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7FBF7),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: const Color(0xFFB4E8CD), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF073F31).withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Statistik Tren Pengguna & Aktivitas',
+                      style: TextStyle(
+                        color: Color(0xFF073F31),
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      'Pertumbuhan pengguna aktif dan pencatatan emisi',
+                      style: TextStyle(
+                        color: Color(0xFF7D9689),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(width: 8),
-                Text(
-                  'Tren Emisi Keseluruhan',
-                  style: TextStyle(
-                    color: Color(0xFF073F31),
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 2,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFFD0DDD6)),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: _selectedMode,
+                    isDense: true,
+                    icon: const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: Color(0xFF073F31),
+                      size: 18,
+                    ),
+                    style: const TextStyle(
+                      color: Color(0xFF073F31),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    items: [
+                      const DropdownMenuItem(
+                        value: 'daily',
+                        child: Text('7 Hari Terakhir'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'monthly',
+                        child: Text('Tahun ${widget.year} (Bulanan)'),
+                      ),
+                    ],
+                    onChanged: (val) {
+                      if (val != null) {
+                        setState(() {
+                          _selectedMode = val;
+                          _touchedIndex = null;
+                        });
+                      }
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 22),
+          if (points.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 28),
+              child: Center(
+                child: Text(
+                  'Belum ada riwayat tren untuk ditampilkan.',
+                  style: TextStyle(color: Color(0xFF7D9689)),
+                ),
+              ),
+            )
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  height: 180,
+                  width: 24,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: List.generate(5, (i) {
+                      final val = (yMax * (4 - i) / 4).round();
+                      return Text(
+                        '$val',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF7D9689),
+                        ),
+                      );
+                    }),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    children: [
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          void updateIndex(Offset localPos) {
+                            if (points.isEmpty) return;
+                            if (points.length == 1) {
+                              if (_touchedIndex != 0) {
+                                setState(() => _touchedIndex = 0);
+                              }
+                              return;
+                            }
+                            final step =
+                                constraints.maxWidth / (points.length - 1);
+                            final idx = (localPos.dx / step).round().clamp(
+                              0,
+                              points.length - 1,
+                            );
+                            if (_touchedIndex != idx) {
+                              setState(() => _touchedIndex = idx);
+                            }
+                          }
+
+                          return MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            onHover: (event) =>
+                                updateIndex(event.localPosition),
+                            onExit: (_) => setState(() => _touchedIndex = null),
+                            child: GestureDetector(
+                              onTapDown: (d) => updateIndex(d.localPosition),
+                              onHorizontalDragUpdate: (d) =>
+                                  updateIndex(d.localPosition),
+                              child: SizedBox(
+                                height: 180,
+                                width: double.infinity,
+                                child: CustomPaint(
+                                  painter: _SmoothTrendPainter(
+                                    points: points,
+                                    yMax: yMax.toDouble(),
+                                    touchedIndex: _touchedIndex,
+                                    metricPrefix: _selectedMode == 'daily'
+                                        ? 'Aktivitas Harian'
+                                        : 'Pengguna Aktif',
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: points
+                            .map(
+                              (p) => Expanded(
+                                child: Text(
+                                  p.label,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF7D9689),
+                                  ),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 4),
-            const Text(
-              'Grafik perkembangan total emisi karbon tercatat (kg CO₂e).',
-              style: TextStyle(
-                color: Color(0xFF7D9689),
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 20),
-            if (points.isEmpty || !hasData)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 28),
-                child: Center(
-                  child: Text(
-                    'Belum ada riwayat tren emisi untuk ditampilkan.',
-                    style: TextStyle(color: Color(0xFF7D9689)),
-                  ),
-                ),
-              )
-            else ...[
-              SizedBox(
-                height: 170,
-                width: double.infinity,
-                child: CustomPaint(painter: _TrendLinePainter(points: points)),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: points
-                    .map(
-                      (p) => Expanded(
-                        child: Text(
-                          p.label,
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF7D9689),
-                          ),
-                        ),
-                      ),
-                    )
-                    .toList(),
-              ),
-            ],
-          ],
-        ),
+        ],
       ),
     );
   }
 }
 
-class _TrendLinePainter extends CustomPainter {
+class _SmoothTrendPainter extends CustomPainter {
   final List<TrendChartPoint> points;
+  final double yMax;
+  final int? touchedIndex;
+  final String metricPrefix;
 
-  _TrendLinePainter({required this.points});
+  _SmoothTrendPainter({
+    required this.points,
+    required this.yMax,
+    required this.metricPrefix,
+    this.touchedIndex,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
     if (points.isEmpty) return;
 
-    final maxVal = points.map((e) => e.value).reduce(math.max);
-    final safeMax = maxVal <= 0 ? 1.0 : maxVal * 1.15;
-
     final gridPaint = Paint()
-      ..color = const Color(0xFFDCE8E0)
+      ..color = const Color(0xFFE3ECE6)
       ..strokeWidth = 1;
 
-    for (int i = 0; i <= 3; i++) {
-      final y = size.height * (i / 3);
+    for (int i = 0; i <= 4; i++) {
+      final y = size.height * (i / 4);
       canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
     }
 
@@ -324,17 +484,22 @@ class _TrendLinePainter extends CustomPainter {
     final offsets = <Offset>[];
     for (int i = 0; i < points.length; i++) {
       final x = points.length == 1 ? size.width / 2 : i * stepX;
-      final normalizedY = points[i].value / safeMax;
-      final y = size.height - (normalizedY * (size.height - 16)) - 8;
+      final ratio = (points[i].value / yMax).clamp(0.0, 1.0);
+      final y = size.height - (ratio * (size.height - 12)) - 6;
       offsets.add(Offset(x, y));
     }
 
-    final areaPath = Path()..moveTo(offsets.first.dx, size.height);
-    for (final pt in offsets) {
-      areaPath.lineTo(pt.dx, pt.dy);
+    final linePath = Path()..moveTo(offsets.first.dx, offsets.first.dy);
+    for (int i = 0; i < offsets.length - 1; i++) {
+      final p0 = offsets[i];
+      final p1 = offsets[i + 1];
+      final midX = (p0.dx + p1.dx) / 2;
+      linePath.cubicTo(midX, p0.dy, midX, p1.dy, p1.dx, p1.dy);
     }
-    areaPath
+
+    final areaPath = Path.from(linePath)
       ..lineTo(offsets.last.dx, size.height)
+      ..lineTo(offsets.first.dx, size.height)
       ..close();
 
     final areaPaint = Paint()
@@ -342,40 +507,176 @@ class _TrendLinePainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          const Color(0xFF1F7A54).withValues(alpha: 0.28),
-          const Color(0xFF1F7A54).withValues(alpha: 0.02),
+          const Color(0xFF10A828).withValues(alpha: 0.22),
+          const Color(0xFF10A828).withValues(alpha: 0.01),
         ],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
 
     canvas.drawPath(areaPath, areaPaint);
 
-    final linePath = Path()..moveTo(offsets.first.dx, offsets.first.dy);
-    for (int i = 1; i < offsets.length; i++) {
-      linePath.lineTo(offsets[i].dx, offsets[i].dy);
-    }
-
     final linePaint = Paint()
-      ..color = const Color(0xFF133C2B)
-      ..strokeWidth = 3
+      ..color = const Color(0xFF10A828)
+      ..strokeWidth = 2.8
       ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
+      ..strokeCap = StrokeCap.round;
 
     canvas.drawPath(linePath, linePaint);
 
-    final dotFill = Paint()..color = const Color(0xFF133C2B);
+    final dotFill = Paint()..color = const Color(0xFF10A828);
     final dotBorder = Paint()
       ..color = Colors.white
       ..strokeWidth = 2
       ..style = PaintingStyle.stroke;
 
-    for (final pt in offsets) {
-      canvas.drawCircle(pt, 4.5, dotFill);
-      canvas.drawCircle(pt, 4.5, dotBorder);
+    for (int i = 0; i < offsets.length; i++) {
+      final radius = touchedIndex == i ? 6.0 : 4.0;
+      canvas.drawCircle(offsets[i], radius, dotFill);
+      canvas.drawCircle(offsets[i], radius, dotBorder);
+    }
+
+    // Gambar Floating Tooltip gelap saat titik disentuh / di-hover
+    if (touchedIndex != null &&
+        touchedIndex! >= 0 &&
+        touchedIndex! < points.length) {
+      _drawFloatingTooltip(
+        canvas,
+        size,
+        offsets[touchedIndex!],
+        points[touchedIndex!],
+      );
     }
   }
 
+  void _drawFloatingTooltip(
+    Canvas canvas,
+    Size size,
+    Offset anchor,
+    TrendChartPoint point,
+  ) {
+    final titlePainter = TextPainter(
+      text: TextSpan(
+        text: point.label,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+
+    final valuePainter = TextPainter(
+      text: TextSpan(
+        text: '$metricPrefix: ${point.value.toInt()}',
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+
+    const padH = 12.0;
+    const padV = 9.0;
+    const swatchSize = 11.0;
+    const swatchGap = 7.0;
+    const rowGap = 5.0;
+    const arrowSize = 6.0;
+
+    final secondRowWidth = swatchSize + swatchGap + valuePainter.width;
+    final boxWidth = math.max(titlePainter.width, secondRowWidth) + (padH * 2);
+    final boxHeight =
+        titlePainter.height + rowGap + valuePainter.height + (padV * 2);
+
+    // Posisi default: di sebelah kiri titik (seperti Nov), atau di bawah titik jika di pojok kanan atas (seperti Rab (9))
+    final bool placeBelow =
+        anchor.dy < boxHeight + 14 && anchor.dx > size.width * 0.55;
+
+    double boxLeft;
+    double boxTop;
+
+    if (placeBelow) {
+      boxLeft = (anchor.dx - boxWidth + 14).clamp(0.0, size.width - boxWidth);
+      boxTop = (anchor.dy + 12).clamp(0.0, size.height - boxHeight);
+    } else if (anchor.dx > boxWidth + 20) {
+      boxLeft = anchor.dx - boxWidth - 12;
+      boxTop = (anchor.dy - boxHeight / 2).clamp(0.0, size.height - boxHeight);
+    } else {
+      boxLeft = (anchor.dx + 12).clamp(0.0, size.width - boxWidth);
+      boxTop = (anchor.dy - boxHeight / 2).clamp(0.0, size.height - boxHeight);
+    }
+
+    final boxRect = Rect.fromLTWH(boxLeft, boxTop, boxWidth, boxHeight);
+    final rrect = RRect.fromRectAndRadius(boxRect, const Radius.circular(8));
+
+    final shadowPaint = Paint()
+      ..color = Colors.black.withValues(alpha: 0.22)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+    canvas.drawRRect(rrect.shift(const Offset(0, 2)), shadowPaint);
+
+    final bgPaint = Paint()..color = const Color(0xFF2B2B2B);
+    canvas.drawRRect(rrect, bgPaint);
+
+    // Segitiga panah kecil menunjuk ke titik data
+    final arrowPath = Path();
+    if (placeBelow) {
+      final tipX = anchor.dx.clamp(boxLeft + 10, boxLeft + boxWidth - 10);
+      arrowPath
+        ..moveTo(tipX, boxTop - arrowSize)
+        ..lineTo(tipX - arrowSize, boxTop)
+        ..lineTo(tipX + arrowSize, boxTop)
+        ..close();
+    } else if (boxLeft < anchor.dx) {
+      final tipY = anchor.dy.clamp(boxTop + 10, boxTop + boxHeight - 10);
+      arrowPath
+        ..moveTo(boxLeft + boxWidth + arrowSize, tipY)
+        ..lineTo(boxLeft + boxWidth, tipY - arrowSize)
+        ..lineTo(boxLeft + boxWidth, tipY + arrowSize)
+        ..close();
+    } else {
+      final tipY = anchor.dy.clamp(boxTop + 10, boxTop + boxHeight - 10);
+      arrowPath
+        ..moveTo(boxLeft - arrowSize, tipY)
+        ..lineTo(boxLeft, tipY - arrowSize)
+        ..lineTo(boxLeft, tipY + arrowSize)
+        ..close();
+    }
+    canvas.drawPath(arrowPath, bgPaint);
+
+    // Teks judul (mis. "Rab (9)" atau "Nov")
+    final titleOffset = Offset(boxLeft + padH, boxTop + padV);
+    titlePainter.paint(canvas, titleOffset);
+
+    // Kotak legend hijau ber-border putih + teks metrik
+    final secondRowTop = titleOffset.dy + titlePainter.height + rowGap;
+    final swatchTop = secondRowTop + (valuePainter.height - swatchSize) / 2;
+    final swatchRect = Rect.fromLTWH(
+      boxLeft + padH,
+      swatchTop,
+      swatchSize,
+      swatchSize,
+    );
+
+    canvas.drawRect(swatchRect, Paint()..color = const Color(0xFF10A828));
+    canvas.drawRect(
+      swatchRect,
+      Paint()
+        ..color = Colors.white
+        ..strokeWidth = 1.2
+        ..style = PaintingStyle.stroke,
+    );
+
+    valuePainter.paint(
+      canvas,
+      Offset(swatchRect.right + swatchGap, secondRowTop),
+    );
+  }
+
   @override
-  bool shouldRepaint(covariant _TrendLinePainter oldDelegate) =>
-      oldDelegate.points != points;
+  bool shouldRepaint(covariant _SmoothTrendPainter oldDelegate) =>
+      oldDelegate.points != points ||
+      oldDelegate.yMax != yMax ||
+      oldDelegate.touchedIndex != touchedIndex ||
+      oldDelegate.metricPrefix != metricPrefix;
 }

@@ -43,11 +43,13 @@ class AuthSession {
     required this.token,
     required this.isAdmin,
     this.username,
+    this.pfp,
   });
 
   final String token;
   final bool isAdmin;
   final String? username;
+  final String? pfp;
 }
 
 /// HTTP client for the GassWatt Django REST API (auth and account endpoints).
@@ -88,6 +90,7 @@ class ApiClient {
     return AuthSession(
       token: token,
       username: user is Map ? user['username']?.toString() : null,
+      pfp: user is Map ? user['pfp']?.toString() : null,
       isAdmin:
           (user is Map &&
               (user['is_staff'] == true || user['is_superuser'] == true)) ||
@@ -165,6 +168,35 @@ class ApiClient {
     );
     _ensureSuccess(response);
     return _decodeMap(response)['token'] as String;
+  }
+
+  /// PATCH /users/me/ (multipart) and returns the new avatar URL.
+  Future<String?> uploadAvatar(
+    List<int> bytes,
+    String filename, {
+    required String token,
+  }) async {
+    final request = http.MultipartRequest('PATCH', _uri('/users/me/'))
+      ..headers['Accept'] = 'application/json'
+      ..headers['Authorization'] = 'Token $token'
+      ..files.add(
+        http.MultipartFile.fromBytes('pfp', bytes, filename: filename),
+      );
+
+    final streamed = await _client.send(request);
+    final response = await http.Response.fromStream(streamed);
+    _ensureSuccess(response);
+    return _decodeMap(response)['url']?.toString();
+  }
+
+  /// DELETE /users/me/ with password confirmation.
+  Future<void> deleteAccount(String password, {required String token}) async {
+    final response = await _client.delete(
+      _uri('/users/me/'),
+      headers: _authHeaders(token),
+      body: jsonEncode({'password': password}),
+    );
+    _ensureSuccess(response);
   }
 
   Map<String, String> _authHeaders(String token) => {

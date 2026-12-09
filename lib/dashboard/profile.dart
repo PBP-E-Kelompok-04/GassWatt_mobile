@@ -4,6 +4,7 @@ import 'package:gasswatt_mobile/services/auth_state.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
 import 'package:gasswatt_mobile/services/require_auth.dart';
 import 'package:gasswatt_mobile/widgets/search_widget.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 class ProfilePage extends StatelessWidget {
@@ -36,6 +37,9 @@ class _ProfileViewState extends State<_ProfileView> {
   String? _loadError;
   bool _isSavingUsername = false;
   bool _isSavingPassword = false;
+  final _picker = ImagePicker();
+  bool _isUploadingAvatar = false;
+  bool _isDeletingAccount = false;
 
   @override
   void initState() {
@@ -153,6 +157,65 @@ class _ProfileViewState extends State<_ProfileView> {
     }
   }
 
+  // PATCH /users/me/ (pfp)
+  Future<void> _pickAndUploadAvatar() async {
+    if (_isUploadingAvatar) return;
+
+    final picked = await _picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1024,
+      imageQuality: 85,
+    );
+    if (picked == null || !mounted) return;
+
+    setState(() => _isUploadingAvatar = true);
+    final auth = context.read<AuthState>();
+
+    try {
+      final bytes = await picked.readAsBytes();
+      final newUrl = await auth.updateAvatar(bytes, picked.name);
+      if (!mounted) return;
+
+      if (newUrl != null && newUrl.isNotEmpty) {
+        setState(() {
+          _avatarUrl = Uri.parse(auth.apiBaseUrl).resolve(newUrl).toString();
+        });
+      }
+      _showMessage('Foto profil berhasil diubah.');
+    } catch (e) {
+      _showMessage(_errorMessage(e), isError: true);
+    } finally {
+      if (mounted) setState(() => _isUploadingAvatar = false);
+    }
+  }
+
+  // DELETE /users/me/
+  Future<void> _confirmAndDeleteAccount() async {
+    if (_isDeletingAccount) return;
+
+    final password = await showDialog<String>(
+      context: context,
+      builder: (_) => const _DeleteAccountDialog(),
+    );
+
+    if (password == null || !mounted) return;
+    if (password.isEmpty) {
+      _showMessage('Password wajib diisi untuk menghapus akun.', isError: true);
+      return;
+    }
+
+    FocusScope.of(context).unfocus();
+    setState(() => _isDeletingAccount = true);
+
+    try {
+      await context.read<AuthState>().deleteAccount(password);
+    } catch (e) {
+      _showMessage(_errorMessage(e), isError: true);
+    } finally {
+      if (mounted) setState(() => _isDeletingAccount = false);
+    }
+  }
+
   // ---------- UI ----------
 
   void _showMessage(String message, {bool isError = false}) {
@@ -222,16 +285,49 @@ class _ProfileViewState extends State<_ProfileView> {
         _buildCard(
           child: Row(
             children: [
-              CircleAvatar(
-                radius: 30,
-                backgroundColor: const Color(0xFF073F31),
-                backgroundImage: _avatarUrl == null
-                    ? null
-                    : NetworkImage(_avatarUrl!),
-                child: _avatarUrl == null
-                    ? const Icon(Icons.person, color: Colors.white, size: 32)
-                    : null,
+              GestureDetector(
+                onTap: _isUploadingAvatar ? null : _pickAndUploadAvatar,
+                child: Stack(
+                  alignment: Alignment.bottomRight,
+                  children: [
+                    CircleAvatar(
+                      radius: 30,
+                      backgroundColor: const Color(0xFF073F31),
+                      backgroundImage: _avatarUrl == null
+                          ? null
+                          : NetworkImage(_avatarUrl!),
+                      child: _isUploadingAvatar
+                          ? const SizedBox.square(
+                              dimension: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : (_avatarUrl == null
+                                ? const Icon(
+                                    Icons.person,
+                                    color: Colors.white,
+                                    size: 32,
+                                  )
+                                : null),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF133C2B),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.camera_alt,
+                        color: Colors.white,
+                        size: 14,
+                      ),
+                    ),
+                  ],
+                ),
               ),
+
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -311,6 +407,54 @@ class _ProfileViewState extends State<_ProfileView> {
             ],
           ),
         ),
+        const SizedBox(height: 12),
+
+        // Delete Account Card
+        Card(
+          color: const Color(0xFFFFF5F5),
+          elevation: 0,
+          margin: EdgeInsets.zero,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(36)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Hapus Akun',
+                  style: TextStyle(
+                    color: Colors.red,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Menghapus akun akan menghapus seluruh riwayat survei dan profil Anda secara permanen.',
+                  style: TextStyle(color: Color(0xFF7D5A5A), fontSize: 14),
+                ),
+                const SizedBox(height: 12),
+                FilledButton(
+                  style: FilledButton.styleFrom(backgroundColor: Colors.red),
+                  onPressed: _isDeletingAccount
+                      ? null
+                      : _confirmAndDeleteAccount,
+                  child: _isDeletingAccount
+                      ? const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Hapus Akun'),
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -363,6 +507,63 @@ class _ProfileViewState extends State<_ProfileView> {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           : Text(label),
+    );
+  }
+}
+
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog();
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text(
+        'Hapus Akun?',
+        style: TextStyle(color: Colors.red, fontWeight: FontWeight.w800),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Tindakan ini permanen dan semua data emisi Anda akan dihapus. Masukkan password untuk konfirmasi:',
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _passwordController,
+            obscureText: true,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'Password',
+              border: OutlineInputBorder(),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: Colors.red),
+          onPressed: () => Navigator.pop(context, _passwordController.text),
+          child: const Text('Hapus Permanen'),
+        ),
+      ],
     );
   }
 }

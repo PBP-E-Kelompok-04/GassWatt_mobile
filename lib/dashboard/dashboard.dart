@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gasswatt_mobile/services/dashboard_api_client.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
 import 'package:gasswatt_mobile/services/auth_state.dart';
+import 'package:gasswatt_mobile/widgets/dashboard/dashboard_header.dart';
 import 'package:provider/provider.dart';
 
 class DashboardPage extends StatefulWidget {
@@ -70,6 +71,7 @@ class _DashboardPageState extends State<DashboardPage> {
 
   @override
   Widget build(BuildContext context) {
+    final username = context.watch<AuthState>().username ?? 'Pengguna';
     return Scaffold(
       appBar: AppBar(
         backgroundColor: _primaryGreen,
@@ -101,9 +103,9 @@ class _DashboardPageState extends State<DashboardPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const _DashboardHeader(),
+                  const DashboardHeader(),
                   const SizedBox(height: 22),
-                  const _DashboardGreeting(),
+                  _DashboardGreeting(username: username),
                   const SizedBox(height: 20),
                   FutureBuilder<Map<String, dynamic>>(
                     future: _weeklyTargetFuture,
@@ -177,110 +179,26 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 }
 
-class _DashboardHeader extends StatelessWidget {
-  const _DashboardHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: Row(
-        children: [
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: const BoxDecoration(
-                      color: _DashboardColors.primaryGreen,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.eco_outlined,
-                      color: Colors.white,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  const Text(
-                    'GassWatt',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w900,
-                      color: _DashboardColors.darkGreen,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerRight,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const CircleAvatar(
-                    radius: 20,
-                    backgroundColor: Color(0xFFD8E1D9),
-                    child: Icon(
-                      Icons.person,
-                      color: _DashboardColors.primaryGreen,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Nama User',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                          color: _DashboardColors.darkGreen,
-                        ),
-                      ),
-                      Text(
-                        'hannah@ui.ac.id',
-                        style: TextStyle(fontSize: 11, color: Colors.black54),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _DashboardGreeting extends StatelessWidget {
-  const _DashboardGreeting();
+  const _DashboardGreeting({required this.username});
+
+  final String username;
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Halo, Hannah! 👋',
-          style: TextStyle(
+          'Halo, $username! 👋',
+          style: const TextStyle(
             color: _DashboardColors.primaryGreen,
             fontWeight: FontWeight.bold,
             fontSize: 14,
           ),
         ),
         SizedBox(height: 6),
-        Text(
+        const Text(
           'Mari lihat dampak baikmu\nhari ini.',
           style: TextStyle(
             color: Color(0xFF1F2D24),

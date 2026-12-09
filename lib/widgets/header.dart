@@ -95,6 +95,10 @@ class PageHeader extends StatelessWidget {
           );
 
           if (compact) {
+            if (userName == null) {
+              return brand;
+            }
+
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

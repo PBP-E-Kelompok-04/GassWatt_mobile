@@ -9,7 +9,7 @@ import 'package:gasswatt_mobile/widgets/weather_widgets/current_weather_card.dar
 import 'package:gasswatt_mobile/widgets/weather_widgets/weather_location_card.dart';
 import 'package:gasswatt_mobile/widgets/weather_widgets/weather_recommendation_card.dart';
 import 'package:gasswatt_mobile/widgets/weather_widgets/weather_details.dart';
-import 'package:gasswatt_mobile/widgets/dashboard_header.dart';
+import 'package:gasswatt_mobile/widgets/dashboard/dashboard_header.dart';
 import 'package:gasswatt_mobile/widgets/dashboard_greeting.dart';
 
 class WeatherPage extends StatefulWidget {
@@ -425,7 +425,6 @@ class _WeatherPageState extends State<WeatherPage> {
   Widget build(BuildContext context) {
     final user = context.watch<AuthState>();
     final username = user.username ?? 'Hannah';
-    final email = 'hannah@ui.ac.id';
     return Scaffold(
       appBar: AppBar(
         title: const Text('Weather'),
@@ -449,7 +448,7 @@ class _WeatherPageState extends State<WeatherPage> {
                 Expanded(
                   child: ListView(
                     children: [
-                      DashboardHeader(username: username, email: email),
+                      const DashboardHeader(),
                       const SizedBox(height: 22),
                       DashboardGreeting(
                         username: username,

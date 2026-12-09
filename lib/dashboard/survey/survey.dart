@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gasswatt_mobile/services/auth_state.dart';
 import 'package:gasswatt_mobile/models/transportation.dart';
 import 'package:gasswatt_mobile/services/survey_api_client/transportation_api_client.dart';
+import 'package:gasswatt_mobile/widgets/dashboard/dashboard_header.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
 import 'package:gasswatt_mobile/dashboard/survey/electricity_survey.dart';
 import 'package:gasswatt_mobile/dashboard/survey/transportation_inventory.dart';
@@ -84,6 +85,7 @@ class _SurveyPageState extends State<SurveyPage> {
 
   @override
   Widget build(BuildContext context) {
+    final username = context.watch<AuthState>().username ?? 'Pengguna';
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -114,11 +116,11 @@ class _SurveyPageState extends State<SurveyPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const _SurveyIdentityHeader(),
+                  const DashboardHeader(),
                   const SizedBox(height: 20),
-                  const Text(
-                    'Halo, Hannah! 👋',
-                    style: TextStyle(
+                  Text(
+                    'Halo, $username! 👋',
+                    style: const TextStyle(
                       color: _green,
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -499,92 +501,6 @@ class _TransportationSurveyDialogState
           child: const Text('Simpan'),
         ),
       ],
-    );
-  }
-}
-
-class _SurveyIdentityHeader extends StatelessWidget {
-  const _SurveyIdentityHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: Row(
-        children: [
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: const BoxDecoration(
-                      color: _SurveyPageState._green,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.eco_outlined,
-                      color: Colors.white,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  const Text(
-                    'GassWatt',
-                    style: TextStyle(
-                      color: _SurveyPageState._darkGreen,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerRight,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const CircleAvatar(
-                    radius: 20,
-                    backgroundColor: Color(0xFFD8E1D9),
-                    child: Icon(
-                      Icons.person,
-                      color: _SurveyPageState._green,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Nama User',
-                        style: TextStyle(
-                          color: _SurveyPageState._darkGreen,
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        'hannah@ui.ac.id',
-                        style: TextStyle(fontSize: 11, color: Colors.black54),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

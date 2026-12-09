@@ -60,6 +60,7 @@ Aplikasi mobile **GassWatt** berkomunikasi dengan server aplikasi web Django yan
 | `/api/v1/users/me/` | `GET`, `PATCH`, `DELETE` | Melihat, memperbarui sebagian data profil, atau menghapus akun pengguna yang sedang login. |
 | `/api/v1/users/me/password/` | `PUT` | Mengubah kata sandi akun pengguna yang sedang login. |
 | `/api/v1/validate-field/` | `POST` | Memvalidasi ketersediaan atau format kolom input (seperti username atau email) secara real-time. |
+| `/api/v1/electricity/chart//` | `GET` | Mengambil data 7 hari terakhir penggunaan listrik untuk tabel. |
 
 
 ---
@@ -73,8 +74,8 @@ Aplikasi mobile **GassWatt** berkomunikasi dengan server aplikasi web Django yan
 | :--- | :---: | :--- |
 | **Fernando Hazel** | 2506587195 | **Autentikasi & Profil Pengguna:** Implementasi halaman login, registrasi, logout menggunakan `pbp_django_auth`, serta manajemen dan tampilan profil pengguna. |
 | **Sofie Daniella Ang** | 2506619562 | **Portal & Profil Admin:** Implementasi tampilan profil admin, pengelolaan daftar pengguna, manajemen konten FAQ, serta statistik penggunaan aplikasi. |
-| **Yohana Louisa Saragih** | 2506584205 | **Halaman Publik & Survei Inventaris:** Implementasi tampilan *Landing/Home*, *About Us*, daftar *FAQ*, serta form dan integrasi API survei inventarisasi listrik dan barang guna ulang (*reusable items*). |
-| **Arya Dwipa Wicaksana** | 2506623111 | **Fitur Cuaca & Rekomendasi:** Integrasi tampilan cuaca *real-time* berdasarkan lokasi pengguna (pencarian lokasi & koordinat GPS dari Open-Meteo API) serta rekomendasi aktivitas berbasis cuaca. |
+| **Yohana Louisa Saragih** | 2506584205 | **Halaman Publik & Survei Inventaris:** Implementasi tampilan *Landing/Home*, *About Us*, daftar *FAQ*, serta form dan integrasi API survei inventarisasi barang guna ulang (*reusable items*). |
+| **Arya Dwipa Wicaksana** | 2506623111 | **Fitur Cuaca & Rekomendasi:** Integrasi survei inventarisasi listrik, tampilan cuaca *real-time* berdasarkan lokasi pengguna (pencarian lokasi & koordinat GPS dari Open-Meteo API) serta rekomendasi aktivitas berbasis cuaca. |
 | **Suruuri Isya Alfaruq** | 2506548080 | **Dashboard Utama, Grafik & Survei Transportasi:** Implementasi ringkasan perhitungan emisi & *eco-score*, rekomendasi berbasis emisi, grafik tren emisi, kartu ringkasan pada Dashboard utama, serta modul survei inventarisasi transportasi. |
 
 ---
