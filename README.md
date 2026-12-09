@@ -39,6 +39,28 @@ Aplikasi mobile **GassWatt** berkomunikasi dengan server aplikasi web Django yan
 | `/api/v1/targets/weekly/` | `GET` | Mengambil progres pengurangan emisi minggu ini dibanding minggu lalu (`co2_reduced_kg`, persentase target/aktual, dan status tercapai). |
 | `/api/v1/transportations/` | `GET`, `HEAD`, `POST` | `GET` mengambil daftar survei transportasi. `POST` menambah survei baru (`transport_mode`, `daily_distance_km`, `notes`), lalu server menghitung emisi dan menyinkronkan log (`201 Created`). |
 | `/api/v1/transportations/<survey_id>/` | `GET`, `PUT`, `PATCH`, `DELETE` | Membaca, mengubah penuh (`PUT`), mengubah sebagian (`PATCH`), atau menghapus (`DELETE`) satu survei milik pengguna berdasarkan UUID, lalu menyinkronkan ulang log emisi. |
+| `/api/v1/weather/search/` | `GET` | Mencari lokasi melalui Open-Meteo Geocoding API, lalu mengembalikan daftar lokasinya. |
+| `/api/v1/weather/current/` | `GET` | Mengambil data cuaca berdasarkan lokasi dan memberikan rekomendasi berdasarkan kondisi cuaca. |
+| `/api/v1/weather/locations/` | `GET`, `HEAD`, `POST` | `GET` untuk mengambil daftar lokasi yang sudah tersimpan dan `POST` untuk mengupdate nama lokasi jika koordinatnya sama, lalu menjadikannya lokasi yang aktif. |
+| `/api/v1/weather/locations/<location_id>/` | `GET`, `HEAD`, `PUT`, `PATCH`, `DELETE` | `GET` untuk mengambil detai lokasi, `PUT` atau `PATCH` untuk mengubah nama lokasi, dan `DELETE` untuk menghapus lokasi berdasarkan ID. |
+| `/api/v1/weather/locations/<location_id>/activate/` | `GET`, `POST` | `GET` untuk mengambil detail lokasi dan `POST` untuk mengaktifkan atau menonaktifkan lokasi berdasarkan ID. |
+| `/api/v1/admin/dashboard/` | `GET` | Mengambil ringkasan statistik keseluruhan untuk Admin Portal (total pengguna, pengguna aktif, total FAQ aktif, dan total emisi CO₂e). |
+| `/api/v1/admin/users/` | `GET` | Mengambil daftar seluruh pengguna terdaftar beserta role dan status aktifnya untuk halaman Kelola Pengguna. |
+| `/api/v1/admin/users/<user_id>/` | `DELETE` | Menghapus akun pengguna tertentu berdasarkan ID (dengan validasi agar admin tidak dapat menghapus akunnya sendiri). |
+| `/api/v1/admin/faq/` | `GET`, `POST` | `GET` mengambil seluruh daftar FAQ (aktif maupun nonaktif). `POST` menambahkan pertanyaan FAQ baru (`question`, `answer`) oleh admin (`201 Created`). |
+| `/api/v1/admin/faq/<faq_id>/` | `GET`, `PUT`, `PATCH`, `DELETE` | Membaca detail, memperbarui penuh (`PUT`), memperbarui sebagian (`PATCH`), atau menghapus (`DELETE`) entri FAQ berdasarkan ID. |  
+| `/api/v1/electricity/` | `GET`, `HEAD`, `POST` | Mengambil daftar survei listrik atau menambahkan survei baru. Server menghitung konsumsi listrik dan estimasi emisi CO₂, lalu menyinkronkan log emisi. |  
+| `/api/v1/electricity/<survey_id>/` | `GET`, `PUT`, `PATCH`, `DELETE` | Melihat, memperbarui, atau menghapus survei listrik milik pengguna berdasarkan UUID, lalu menyinkronkan log emisi. |  
+| `/api/v1/reusable/` | `GET`, `HEAD`, `POST` | Mengambil daftar atau menambahkan survei barang pakai ulang. Server menghitung estimasi emisi CO₂ dan menyinkronkan log emisi. |  
+| `/api/v1/reusable/<survey_id>/` | `GET`, `PUT`, `PATCH`, `DELETE` | Melihat, memperbarui, atau menghapus survei reusable milik pengguna berdasarkan UUID, lalu menyinkronkan log emisi. |  
+| `/api/v1/faq/` | `GET`, `POST` | Mengambil daftar FAQ aktif atau menambahkan FAQ baru melalui admin. |  
+| `/api/v1/faq/<faq_id>/` | `GET`, `PUT`, `PATCH`, `DELETE` | Melihat detail, memperbarui, atau menghapus FAQ berdasarkan ID. Pengelolaan hanya dapat dilakukan oleh admin. |  
+| `/api/v1/sessions/` | `POST`, `DELETE` | Membuat sesi baru (login pengguna) atau menghapus sesi aktif (logout). |
+| `/api/v1/users/` | `POST` | Mendaftarkan akun pengguna baru (registrasi). |
+| `/api/v1/users/me/` | `GET`, `PATCH`, `DELETE` | Melihat, memperbarui sebagian data profil, atau menghapus akun pengguna yang sedang login. |
+| `/api/v1/users/me/password/` | `PUT` | Mengubah kata sandi akun pengguna yang sedang login. |
+| `/api/v1/validate-field/` | `POST` | Memvalidasi ketersediaan atau format kolom input (seperti username atau email) secara real-time. |
+
 
 ---
 

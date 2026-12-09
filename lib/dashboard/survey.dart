@@ -9,7 +9,7 @@ class SurveyPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Survey')),
-      drawer: const LeftDrawer(showFeatures: true),
+      drawer: const LeftDrawer(),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
