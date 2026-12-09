@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gasswatt_mobile/config.dart';
-import 'package:gasswatt_mobile/widgets/weather_widgets.dart';
+import 'package:gasswatt_mobile/widgets/weather_widgets/weather_widgets.dart';
 
 class WeatherRecommendationCard extends StatelessWidget {
   const WeatherRecommendationCard({

@@ -3,16 +3,19 @@ import 'package:gasswatt_mobile/admin/admin_dashboard.dart';
 import 'package:gasswatt_mobile/services/api_client.dart';
 import 'package:gasswatt_mobile/services/auth_state.dart';
 import 'package:gasswatt_mobile/services/require_auth.dart';
+import 'package:gasswatt_mobile/services/weather_api_client.dart';
+import 'package:gasswatt_mobile/services/survey_api_client/electricity_api_client.dart';
 import 'package:gasswatt_mobile/auth/login.dart';
 import 'package:gasswatt_mobile/auth/register.dart';
 import 'package:gasswatt_mobile/dashboard/dashboard.dart';
 import 'package:gasswatt_mobile/dashboard/emission.dart';
 import 'package:gasswatt_mobile/dashboard/profile.dart';
-import 'package:gasswatt_mobile/dashboard/survey.dart';
+import 'package:gasswatt_mobile/dashboard/survey/survey.dart';
 import 'package:gasswatt_mobile/dashboard/weather.dart';
+import 'package:gasswatt_mobile/public/about.dart';
+import 'package:gasswatt_mobile/public/faq.dart';
 import 'package:gasswatt_mobile/home_page.dart';
 import 'package:provider/provider.dart';
-import 'package:gasswatt_mobile/services/weather_api_client.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,14 +42,17 @@ class MyApp extends StatelessWidget {
         Provider<WeatherApiClient>(
           create: (_) => WeatherApiClient(),
         ),
+        Provider<ElectricityApiClient>(
+          create: (_) => ElectricityApiClient(),
+        ),
       ],
       child: MaterialApp(
         title: 'GassWatt',
-        theme: ThemeData(
-          colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-        ),
+        theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
         routes: {
           '/home': (context) => const MyHomePage(title: 'GassWatt'),
+          '/about': (context) => const AboutPage(),
+          '/faq': (context) => const FaqPage(),
           '/weather': (context) => const RequireAuth(child: WeatherPage()),
           '/login': (context) => const LoginPage(),
           '/register': (context) => const RegisterPage(),
@@ -54,10 +60,8 @@ class MyApp extends StatelessWidget {
           '/survey': (context) => const RequireAuth(child: SurveyPage()),
           '/emission': (context) => const RequireAuth(child: EmissionPage()),
           '/profile': (context) => const RequireAuth(child: ProfilePage()),
-          '/admin-dashboard': (context) => const RequireAuth(
-                adminOnly: true,
-                child: AdminDashboardPage(),
-              ),
+          '/admin-dashboard': (context) =>
+              const RequireAuth(adminOnly: true, child: AdminDashboardPage()),
         },
         home: const MyHomePage(title: 'GassWatt'),
       ),

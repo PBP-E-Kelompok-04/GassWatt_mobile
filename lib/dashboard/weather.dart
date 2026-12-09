@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
-
 import 'package:gasswatt_mobile/services/weather_api_client.dart';
 import 'package:gasswatt_mobile/services/auth_state.dart';
-
 import 'package:gasswatt_mobile/models/saved_location.dart';
-
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
-import 'package:gasswatt_mobile/widgets/current_weather_card.dart';
-import 'package:gasswatt_mobile/widgets/weather_location_card.dart';
-import 'package:gasswatt_mobile/widgets/weather_recommendation_card.dart';
-import 'package:gasswatt_mobile/widgets/weather_details.dart';
+import 'package:gasswatt_mobile/widgets/weather_widgets/current_weather_card.dart';
+import 'package:gasswatt_mobile/widgets/weather_widgets/weather_location_card.dart';
+import 'package:gasswatt_mobile/widgets/weather_widgets/weather_recommendation_card.dart';
+import 'package:gasswatt_mobile/widgets/weather_widgets/weather_details.dart';
+import 'package:gasswatt_mobile/widgets/dashboard_header.dart';
+import 'package:gasswatt_mobile/widgets/dashboard_greeting.dart';
 
 class WeatherPage extends StatefulWidget {
   const WeatherPage({super.key});
@@ -431,6 +430,9 @@ class _WeatherPageState extends State<WeatherPage> {
 
   @override
   Widget build(BuildContext context) {
+    final user = context.watch<AuthState>();
+    final username = user.username ?? 'Hannah';
+    final email = 'hannah@ui.ac.id';
     return Scaffold(
       appBar: AppBar(
         title: const Text('Weather'),
@@ -448,22 +450,16 @@ class _WeatherPageState extends State<WeatherPage> {
         ),
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(20),
             child: Column(
               children: [
                 Expanded(
                   child: ListView(
                     children: [
-                      const Text(
-                        'Weather Dashboard',
-                        style: TextStyle(
-                          color: Color.fromARGB(255, 19, 60, 43),
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-
-                      const SizedBox(height: 16),
+                      DashboardHeader(username: username, email: email,),
+                      const SizedBox(height: 22),
+                      DashboardGreeting(username: username, text: 'Mari lihat cuaca dan rekomendasimu hari ini!'),
+                      const SizedBox(height: 22),
                       CurrentWeatherCard(
                         selectedLocation: selectedLocation,
                         weatherData: weatherData,
