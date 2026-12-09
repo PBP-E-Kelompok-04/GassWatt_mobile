@@ -20,6 +20,8 @@ class LeftDrawer extends StatelessWidget {
     ('Survey', Icons.assignment_outlined, '/survey'),
     ('Weather', Icons.wb_cloudy_outlined, '/weather'),
     ('Emission', Icons.eco_outlined, '/emission'),
+    ('About Us', Icons.info_outlined, '/about'),
+    ('FAQ', Icons.help_outlined, '/faq'),
     ('Profile', Icons.person_outline, '/profile'),
   ];
 
