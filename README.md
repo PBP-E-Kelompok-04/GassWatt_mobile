@@ -178,6 +178,9 @@ Isi tabel berikut sesuai penggunaan AI yang benar-benar dilakukan dalam pengemba
 | 1 | foto profil header | Gemini & Github Co-Pilot | cara mengambil gambar profil dari hasil return api_client |
 | 2 | Inventarisasi Survey | Gemini & Github Co-Pilot | cara filter widgets-widgets yang sesuai |
 | 3 | dashboard, survey transport, emisi | Gemini & Github Co-Pilot | Cara menampilkan widgets spinning dan pesan error lainnya berdasarkan status code |
+| 4 | Reusable Survey | Gemini & Chat GPT | Membantu integrasi API dan filter data |
+| 5 | FAQ | Gemini & Chat GPT | Membantu implementasi pengelolaan tampilan daftar FAQ |
+| 6 | Home & About | Gemini & Chat GPT | Membantu penyusunan layout dan konsistensi design halaman |
 
 ## Referensi
 
