@@ -184,6 +184,7 @@ Isi tabel berikut sesuai penggunaan AI yang benar-benar dilakukan dalam pengemba
 | 7 | Login & Registration | Claude | Membantu membangun boilerplate dari contoh tutorial dan tugas serta guards sesuai untuk user login |
 | 8 | Weather | Gemini | Membantu dalam implementasi pengambilan lokasi melalui GPS dan menampilkan map berdasarkan lokasi aktif. |
 | 9 | Diagram batang listrik | Gemini | Membantu dalam mengimplementasikan widget diagram. |
+| 10 | assets/images/logo | Gemini & Github Co-pilot | Membantu dalam implementasi penggunaan logo.png pada widgets menggantikan icons.eco_outlined. |
 
 ## Referensi
 

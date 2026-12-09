@@ -75,11 +75,13 @@ class MyHomePage extends StatelessWidget {
                 const SizedBox(height: 22),
                 FilledButton.icon(
                   onPressed: () {
-                    final loggedIn = context.read<AuthState>().isLoggedIn;
-                    Navigator.pushNamed(
-                      context,
-                      loggedIn ? '/dashboard' : '/login',
-                    );
+                    final auth = context.read<AuthState>();
+                    final destination = !auth.isLoggedIn
+                        ? '/login'
+                        : auth.isAdmin
+                        ? '/admin-dashboard'
+                        : '/dashboard';
+                    Navigator.pushNamed(context, destination);
                   },
                   icon: const Icon(Icons.arrow_forward_rounded, size: 18),
                   label: const Text('Mulai Sekarang'),

@@ -37,18 +37,11 @@ class PageHeader extends StatelessWidget {
           final brand = Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
+              Image.asset(
+                'assets/images/logo.png',
                 width: 44,
                 height: 44,
-                decoration: const BoxDecoration(
-                  color: _green,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.eco_outlined,
-                  color: Colors.white,
-                  size: 24,
-                ),
+                fit: BoxFit.contain,
               ),
               const SizedBox(width: 10),
               Text(

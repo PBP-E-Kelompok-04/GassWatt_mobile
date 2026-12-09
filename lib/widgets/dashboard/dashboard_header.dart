@@ -82,17 +82,11 @@ class _DashboardHeaderContent extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    padding: EdgeInsets.all(compact ? 6 : 8),
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF198754),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.eco_outlined,
-                      color: Colors.white,
-                      size: compact ? 20 : 22,
-                    ),
+                  Image.asset(
+                    'assets/images/logo.png',
+                    width: compact ? 32 : 38,
+                    height: compact ? 32 : 38,
+                    fit: BoxFit.contain,
                   ),
                   SizedBox(width: compact ? 7 : 10),
                   Text(

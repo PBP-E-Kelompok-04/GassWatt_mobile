@@ -23,6 +23,15 @@ void main() {
     );
 
     expect(find.text('GassWatt'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate((widget) {
+        if (widget is! Image) return false;
+        final image = widget.image;
+        return image is AssetImage &&
+            image.assetName == 'assets/images/logo.png';
+      }),
+      findsOneWidget,
+    );
     expect(find.text('Sign in'), findsNothing);
     expect(find.text('Sign up'), findsNothing);
     expect(tester.takeException(), isNull);
