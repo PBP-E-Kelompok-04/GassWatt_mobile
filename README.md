@@ -181,6 +181,7 @@ Isi tabel berikut sesuai penggunaan AI yang benar-benar dilakukan dalam pengemba
 | 4 | Reusable Survey | Gemini & Chat GPT | Membantu integrasi API dan filter data |
 | 5 | FAQ | Gemini & Chat GPT | Membantu implementasi pengelolaan tampilan daftar FAQ |
 | 6 | Home & About | Gemini & Chat GPT | Membantu penyusunan layout dan konsistensi design halaman |
+| 7 | Login & Registration | Claude | Membantu membangun boilerplate dari contoh tutorial dan tugas serta guards sesuai untuk user login |
 
 ## Referensi
 
