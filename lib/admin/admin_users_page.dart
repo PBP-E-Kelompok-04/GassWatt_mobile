@@ -6,8 +6,9 @@ import 'package:provider/provider.dart';
 
 class AdminUsersPage extends StatefulWidget {
   final String? authToken;
+  final AdminService? adminService;
 
-  const AdminUsersPage({super.key, this.authToken});
+  const AdminUsersPage({super.key, this.authToken, this.adminService});
 
   @override
   State<AdminUsersPage> createState() => _AdminUsersPageState();
@@ -28,7 +29,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
     super.initState();
     final authState = context.read<AuthState>();
     final token = widget.authToken ?? authState.token;
-    _adminService = AdminService(token: token);
+    _adminService = widget.adminService ?? AdminService(token: token);
     _fetchUsers();
   }
 

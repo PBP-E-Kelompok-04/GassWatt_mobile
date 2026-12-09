@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -484,13 +484,14 @@ class _DonutPainter extends CustomPainter {
 
     final bool placeBelow = anchor.dy < boxHeight + 16;
 
-    final boxLeft = (anchor.dx - boxWidth / 2).clamp(
-      -24.0,
-      size.width - boxWidth + 24.0,
-    );
+    const minLeft = -24.0;
+    final maxLeft = math.max(minLeft, size.width - boxWidth + 24.0);
+    final boxLeft = (anchor.dx - boxWidth / 2).clamp(minLeft, maxLeft);
+
+    final maxTop = math.max(0.0, size.height - boxHeight);
     final boxTop = placeBelow
-        ? (anchor.dy + 12).clamp(0.0, size.height - boxHeight)
-        : (anchor.dy - boxHeight - 12).clamp(0.0, size.height - boxHeight);
+        ? (anchor.dy + 12).clamp(0.0, maxTop)
+        : (anchor.dy - boxHeight - 12).clamp(0.0, maxTop);
 
     final boxRect = Rect.fromLTWH(boxLeft, boxTop, boxWidth, boxHeight);
     final rrect = RRect.fromRectAndRadius(boxRect, const Radius.circular(8));

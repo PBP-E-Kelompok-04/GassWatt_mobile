@@ -7,8 +7,9 @@ import 'package:provider/provider.dart';
 
 class AdminDashboardPage extends StatefulWidget {
   final String? authToken;
+  final AdminService? adminService;
 
-  const AdminDashboardPage({super.key, this.authToken});
+  const AdminDashboardPage({super.key, this.authToken, this.adminService});
 
   @override
   State<AdminDashboardPage> createState() => _AdminDashboardPageState();
@@ -39,7 +40,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     super.initState();
     final authState = context.read<AuthState>();
     final token = widget.authToken ?? authState.token;
-    _adminService = AdminService(token: token);
+    _adminService = widget.adminService ?? AdminService(token: token);
     _fetchSummary();
   }
 
@@ -370,72 +371,72 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                         decoration: BoxDecoration(
                           color: const Color(0xFFF7FBF7),
                           borderRadius: BorderRadius.circular(28),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF073F31)
-                                  .withValues(alpha: 0.04),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
                         ),
-                        child: Column(
-                          children: [
-                            ListTile(
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                                vertical: 6,
-                              ),
-                              leading: const Icon(
-                                Icons.manage_accounts_outlined,
-                                color: Color(0xFF1F7D47),
-                              ),
-                              title: const Text(
-                                'Kelola Pengguna',
-                                style: TextStyle(
-                                  color: Color(0xFF0E452B),
-                                  fontWeight: FontWeight.bold,
+                        child: Material(
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(28),
+                          clipBehavior: Clip.antiAlias,
+                          child: Column(
+                            children: [
+                              ListTile(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                  vertical: 6,
+                                ),
+                                leading: const Icon(
+                                  Icons.manage_accounts_outlined,
+                                  color: Color(0xFF1F7D47),
+                                ),
+                                title: const Text(
+                                  'Kelola Pengguna',
+                                  style: TextStyle(
+                                    color: Color(0xFF0E452B),
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                subtitle: const Text(
+                                  'Pantau dan hapus akun pengguna terdaftar',
+                                ),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: () => Navigator.pushReplacementNamed(
+                                  context,
+                                  '/admin-users',
                                 ),
                               ),
-                              subtitle: const Text(
-                                'Pantau dan hapus akun pengguna terdaftar',
+                              const Divider(
+                                height: 1,
+                                indent: 20,
+                                endIndent: 20,
                               ),
-                              trailing: const Icon(Icons.chevron_right),
-                              onTap: () => Navigator.pushReplacementNamed(
-                                context,
-                                '/admin-users',
-                              ),
-                            ),
-                            const Divider(height: 1, indent: 20, endIndent: 20),
-                            ListTile(
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                                vertical: 6,
-                              ),
-                              leading: const Icon(
-                                Icons.question_answer_outlined,
-                                color: Color(0xFF1F7D47),
-                              ),
-                              title: const Text(
-                                'Kelola FAQ',
-                                style: TextStyle(
-                                  color: Color(0xFF0E452B),
-                                  fontWeight: FontWeight.bold,
+                              ListTile(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                  vertical: 6,
+                                ),
+                                leading: const Icon(
+                                  Icons.question_answer_outlined,
+                                  color: Color(0xFF1F7D47),
+                                ),
+                                title: const Text(
+                                  'Kelola FAQ',
+                                  style: TextStyle(
+                                    color: Color(0xFF0E452B),
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                subtitle: const Text(
+                                  'Tambah, ubah, dan hapus pertanyaan umum',
+                                ),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: () => Navigator.pushReplacementNamed(
+                                  context,
+                                  '/admin-faq',
                                 ),
                               ),
-                              subtitle: const Text(
-                                'Tambah, ubah, dan hapus pertanyaan umum',
-                              ),
-                              trailing: const Icon(Icons.chevron_right),
-                              onTap: () => Navigator.pushReplacementNamed(
-                                context,
-                                '/admin-faq',
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 16),
                     ],
                   ),
                 ),
