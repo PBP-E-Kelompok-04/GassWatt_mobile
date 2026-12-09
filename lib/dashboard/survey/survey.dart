@@ -170,7 +170,7 @@ class _SurveyPageState extends State<SurveyPage> {
                       onDelete: _deleteEntry,
                     )
                   else if (_selectedCategory == 2)
-                    const ReusableSurveySection()
+                    ReusableSurveySection(compact: compact)
                   else
                     _categoryPlaceholder(_selectedCategory, compact: compact),
                   const SizedBox(height: 20),

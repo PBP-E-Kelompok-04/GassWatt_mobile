@@ -1,36 +1,45 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:gasswatt_mobile/models/reusable_item.dart';
+import 'package:gasswatt_mobile/services/auth_state.dart';
 import 'package:gasswatt_mobile/services/survey_api_client/reusable_api_client.dart';
-
-// TODO: ganti dengan token dari proses login kalau fitur login sudah ada.
-// Untuk testing, tempel token hasil `drf_create_token` di sini.
-const String _devToken = 'ISI_TOKEN_DI_SINI';
+import 'package:gasswatt_mobile/widgets/survey_widgets/reusable_form.dart';
 
 class ReusableSurveySection extends StatefulWidget {
-  const ReusableSurveySection({super.key});
+  const ReusableSurveySection({super.key, required this.compact});
+
+  final bool compact;
 
   @override
   State<ReusableSurveySection> createState() => _ReusableSurveySectionState();
 }
 
 class _ReusableSurveySectionState extends State<ReusableSurveySection> {
-  static const _green = Color(0xFF168B61);
-  static const _darkGreen = Color(0xFF073F31);
+  static const _green = Color(0xFF14865D);
+  static const _ink = Color(0xFF133C2B);
 
+  late final String _token;
   final _api = ReusableApiClient();
+
   List<ReusableItemSurvey> _items = [];
-  bool _loading = true;
+  bool _loading = true, _busy = false;
   String? _error;
-  String _selectedType = 'all';
-  List<ReusableItemSurvey> get _filteredItems {
-    if (_selectedType == 'all') return _items;
-    return _items.where((item) => item.itemType == _selectedType).toList();
-  }
+  String? _selectedType;
+
+  List<ReusableItemSurvey> get _filteredItems => _items
+      .where((i) => _selectedType == null || i.itemType == _selectedType)
+      .toList();
 
   @override
   void initState() {
     super.initState();
+    _token = context.read<AuthState>().token!;
     _load();
+  }
+
+  void _showSnack(String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _load() async {
@@ -39,7 +48,7 @@ class _ReusableSurveySectionState extends State<ReusableSurveySection> {
       _error = null;
     });
     try {
-      final items = await _api.getItems(token: _devToken);
+      final items = await _api.getItems(token: _token);
       if (!mounted) return;
       setState(() {
         _items = items;
@@ -54,295 +63,223 @@ class _ReusableSurveySectionState extends State<ReusableSurveySection> {
     }
   }
 
-  void _showSnack(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  Future<void> _save(ReusableItemSurvey item, {ReusableItemSurvey? old}) async {
+  Future<void> _edit([ReusableItemSurvey? old]) async {
+    if (_busy) return;
+    setState(() => _busy = true);
     try {
+      final result = await showDialog<ReusableItemSurvey>(
+        context: context,
+        builder: (_) => ReusableForm(entry: old),
+      );
+      if (!mounted || result == null) return;
+
       if (old == null) {
-        await _api.create(item, token: _devToken);
+        await _api.create(result, token: _token);
       } else {
-        await _api.update(old.id!, item, token: _devToken);
+        await _api.update(old.id!, result, token: _token);
       }
+      if (!mounted) return;
+      _showSnack('Barang berhasil disimpan.');
       await _load();
     } catch (e) {
       if (mounted) _showSnack('Gagal menyimpan: $e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _delete(ReusableItemSurvey item) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Hapus barang?'),
-        content: Text('Data ${item.label} akan dihapus.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.deepOrange),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Hapus'),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
+    if (_busy || item.id == null) return;
+    setState(() => _busy = true);
     try {
-      await _api.delete(item.id!, token: _devToken);
-      await _load();
-    } catch (e) {
-      if (mounted) _showSnack('Gagal menghapus: $e');
-    }
-  }
-
-  Future<void> _showForm({ReusableItemSurvey? old}) async {
-    final formKey = GlobalKey<FormState>();
-    var selectedType = old?.itemType ?? 'botol_minum';
-    final qtyController = TextEditingController(text: '${old?.quantity ?? 1}');
-    final usesController = TextEditingController(
-      text: '${old?.usesPerWeek ?? 7}',
-    );
-    final notesController = TextEditingController(text: old?.notes ?? '');
-
-    final result = await showDialog<ReusableItemSurvey>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text(old == null ? 'Tambah Barang Reusable' : 'Edit Barang'),
-          content: Form(
-            key: formKey,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  DropdownButtonFormField<String>(
-                    initialValue: selectedType,
-                    decoration: const InputDecoration(
-                      labelText: 'Jenis barang',
-                    ),
-                    items: ReusableItemSurvey.itemChoices.entries
-                        .map(
-                          (c) => DropdownMenuItem(
-                            value: c.key,
-                            child: Text(c.value),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (v) {
-                      if (v != null) setDialogState(() => selectedType = v);
-                    },
-                  ),
-                  TextFormField(
-                    controller: qtyController,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Jumlah'),
-                    validator: _validatePositiveInt,
-                  ),
-                  TextFormField(
-                    controller: usesController,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Pemakaian per minggu',
-                    ),
-                    validator: _validatePositiveInt,
-                  ),
-                  TextFormField(
-                    controller: notesController,
-                    maxLength: 255,
-                    decoration: const InputDecoration(
-                      labelText: 'Catatan (opsional)',
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          title: const Text('Hapus barang?'),
+          content: Text('Data ${item.label} akan dihapus.'),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.pop(context, false),
               child: const Text('Batal'),
             ),
             FilledButton(
-              onPressed: () {
-                if (!formKey.currentState!.validate()) return;
-                Navigator.pop(
-                  context,
-                  ReusableItemSurvey(
-                    itemType: selectedType,
-                    quantity: int.parse(qtyController.text),
-                    usesPerWeek: int.parse(usesController.text),
-                    notes: notesController.text.trim(),
-                  ),
-                );
-              },
-              child: const Text('Simpan'),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFFFF4800),
+              ),
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Hapus'),
             ),
           ],
         ),
-      ),
-    );
+      );
+      if (!mounted || ok != true) return;
 
-    qtyController.dispose();
-    usesController.dispose();
-    notesController.dispose();
-
-    if (result == null || !mounted) return;
-    await _save(result, old: old);
-  }
-
-  String? _validatePositiveInt(String? value) {
-    final n = int.tryParse(value ?? '');
-    if (n == null || n < 1) return 'Masukkan angka minimal 1.';
-    return null;
+      await _api.delete(item.id!, token: _token);
+      if (!mounted) return;
+      _showSnack('Barang berhasil dihapus.');
+      await _load();
+    } catch (e) {
+      if (mounted) _showSnack('Gagal menghapus: $e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final disabled = _busy || _loading;
+    final total =
+        _items.fold<double>(0, (sum, e) => sum + e.dailyEmissionCo2);
+
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(widget.compact ? 14 : 20),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FCF9),
-        borderRadius: BorderRadius.circular(22),
+        color: const Color(0xFFF3F9F4),
+        borderRadius: BorderRadius.circular(28),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Text('♻️', style: TextStyle(fontSize: 18)),
-              const SizedBox(width: 7),
-              const Expanded(
-                child: Text(
-                  'Barang Reusable',
-                  style: TextStyle(
-                    color: _darkGreen,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                  ),
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFD9F0D4),
+                  borderRadius: BorderRadius.circular(12),
                 ),
+                child: const Icon(Icons.recycling, color: _green),
               ),
-              Text(
-                '${_items.length} barang',
-                style: const TextStyle(
-                  color: Color(0xFF668275),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Barang Reusable',
+                      style: TextStyle(
+                        color: _ink,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    Text(
+                      _loading || _error != null
+                          ? 'Survey barang guna ulang'
+                          : '${_items.length} barang tercatat',
+                      style: const TextStyle(fontSize: 12, color: _ink),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
+          const Text(
+            'Catat barang guna ulang yang kamu pakai dan seberapa sering '
+            'kamu memakainya dalam seminggu.',
+            style: TextStyle(fontSize: 12, color: _ink),
+          ),
+          const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
-            height: 38,
             child: FilledButton.icon(
-              onPressed: () => _showForm(),
-              icon: const Icon(Icons.add, size: 17),
-              label: const Text(
-                'Tambah Barang Reusable',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
-              ),
+              onPressed: disabled || _error != null ? null : () => _edit(),
+              icon: const Icon(Icons.add),
+              label: Text(_busy ? 'Memproses...' : 'Tambah Barang Reusable'),
               style: FilledButton.styleFrom(
                 backgroundColor: _green,
-                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 10),
-          _typeFilter(),
-          const SizedBox(height: 10),
-          _body(),
-        ],
-      ),
-    );
-  }
-
-  Widget _typeFilter() {
-    return DropdownButtonFormField<String>(
-      initialValue: _selectedType,
-      isDense: true,
-      decoration: InputDecoration(
-        labelText: 'Filter jenis barang',
-        filled: true,
-        fillColor: const Color(0xFFF1F8EA),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 10,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-      ),
-      items: [
-        const DropdownMenuItem(value: 'all', child: Text('Semua jenis')),
-        ...ReusableItemSurvey.itemChoices.entries.map(
-          (c) => DropdownMenuItem(value: c.key, child: Text(c.value)),
-        ),
-      ],
-      onChanged: (value) {
-        if (value != null) setState(() => _selectedType = value);
-      },
-    );
-  }
-
-  Widget _body() {
-    if (_loading) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 24),
-        child: Center(child: CircularProgressIndicator()),
-      );
-    }
-    if (_error != null) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Column(
-          children: [
-            Text(
-              'Gagal memuat data.\n$_error',
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFF668275), fontSize: 12),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(color: const Color(0xFFD5E5D9)),
+              borderRadius: BorderRadius.circular(12),
             ),
-            const SizedBox(height: 8),
-            FilledButton(onPressed: _load, child: const Text('Coba lagi')),
-          ],
-        ),
-      );
-    }
-    if (_filteredItems.isEmpty) {
-      return Padding(
-        padding: EdgeInsets.symmetric(vertical: 20),
-        child: Center(
-          child: Text(
-            _items.isEmpty
-                ? 'Belum ada barang reusable.'
-                : 'Barang tidak ditemukan.',
-            style: TextStyle(color: Color(0xFF668275), fontSize: 12),
-          ),
-        ),
-      );
-    }
-    return Column(
-      children: _filteredItems
-          .map(
-            (item) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: _ReusableCard(
-                item: item,
-                onEdit: () => _showForm(old: item),
-                onDelete: () => _delete(item),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: _selectedType,
+                hint: const Text(
+                  'Semua jenis barang',
+                  style: TextStyle(color: _ink),
+                ),
+                isExpanded: true,
+                icon: const Icon(Icons.keyboard_arrow_down, color: _ink),
+                style: const TextStyle(
+                  color: _ink,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+                items: [
+                  const DropdownMenuItem(
+                    value: null,
+                    child: Text('Semua jenis barang'),
+                  ),
+                  ...ReusableItemSurvey.itemChoices.entries.map(
+                    (c) => DropdownMenuItem(value: c.key, child: Text(c.value)),
+                  ),
+                ],
+                onChanged: (v) => setState(() => _selectedType = v),
               ),
             ),
-          )
-          .toList(),
+          ),
+          const SizedBox(height: 12),
+          if (_loading)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(20),
+                child: CircularProgressIndicator(),
+              ),
+            )
+          else if (_error != null)
+            Center(
+              child: Column(
+                children: [
+                  Text(
+                    'Gagal memuat data: $_error',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.red),
+                  ),
+                  TextButton(
+                    onPressed: _busy ? null : _load,
+                    child: const Text('Coba lagi'),
+                  ),
+                ],
+              ),
+            )
+          else ...[
+            if (_filteredItems.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Center(
+                  child: Text(
+                    _items.isEmpty
+                        ? 'Belum ada barang reusable.'
+                        : 'Tidak ada barang dalam kategori ini.',
+                  ),
+                ),
+              ),
+            for (final item in _filteredItems)
+              _ReusableCard(
+                item: item,
+                onEdit: disabled || item.id == null ? null : () => _edit(item),
+                onDelete:
+                    disabled || item.id == null ? null : () => _delete(item),
+              ),
+            _ReusableSummary(count: _items.length, total: total),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -355,17 +292,20 @@ class _ReusableCard extends StatelessWidget {
   });
 
   final ReusableItemSurvey item;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
+
+  static const _ink = Color(0xFF133C2B);
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(9),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: const Color(0xFFE5EEE7)),
-        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: const Color(0xFFD5E5D9)),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -373,56 +313,61 @@ class _ReusableCard extends StatelessWidget {
           Text(
             item.label,
             style: const TextStyle(
-              color: Color(0xFF153C2E),
-              fontSize: 12,
+              color: _ink,
+              fontSize: 15,
               fontWeight: FontWeight.w900,
             ),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 10),
           Row(
             children: [
+              Expanded(child: _Metric('Jumlah', '${item.quantity}')),
               Expanded(
-                child: _Metric(label: 'Jumlah', value: '${item.quantity}'),
+                child: _Metric('Pemakaian/minggu', '${item.usesPerWeek}x'),
               ),
               Expanded(
                 child: _Metric(
-                  label: 'Pemakaian/minggu',
-                  value: '${item.usesPerWeek}x',
-                ),
-              ),
-              Expanded(
-                child: _Metric(
-                  label: 'Emisi (kg CO₂e)',
-                  value: item.dailyEmissionCo2.toStringAsFixed(3),
+                  'Emisi (kg CO₂e)',
+                  item.dailyEmissionCo2.toStringAsFixed(3),
                 ),
               ),
             ],
           ),
           if (item.notes != null && item.notes!.isNotEmpty) ...[
-            const SizedBox(height: 5),
+            const SizedBox(height: 8),
             Text(
               item.notes!,
-              style: const TextStyle(color: Color(0xFF668275), fontSize: 10),
+              style: const TextStyle(color: Colors.black54, fontSize: 12),
             ),
           ],
-          const SizedBox(height: 7),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
-                child: _ActionButton(
-                  label: 'Edit',
-                  color: const Color(0xFFE8F4EC),
-                  foreground: const Color(0xFF167B59),
+                child: FilledButton(
                   onPressed: onEdit,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFE8F4EC),
+                    foregroundColor: const Color(0xFF167B59),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: const Text('Edit'),
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               Expanded(
-                child: _ActionButton(
-                  label: 'Hapus',
-                  color: Colors.deepOrange,
-                  foreground: Colors.white,
+                child: FilledButton(
                   onPressed: onDelete,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFFF4800),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: const Text('Hapus'),
                 ),
               ),
             ],
@@ -434,7 +379,7 @@ class _ReusableCard extends StatelessWidget {
 }
 
 class _Metric extends StatelessWidget {
-  const _Metric({required this.label, required this.value});
+  const _Metric(this.label, this.value);
 
   final String label;
   final String value;
@@ -446,17 +391,14 @@ class _Metric extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: Color(0xFF668275),
-            fontSize: 8,
-            fontWeight: FontWeight.w600,
-          ),
+          style: const TextStyle(color: Colors.black54, fontSize: 11),
         ),
+        const SizedBox(height: 2),
         Text(
           value,
           style: const TextStyle(
-            color: Color(0xFF153C2E),
-            fontSize: 11,
+            color: Color(0xFF133C2B),
+            fontSize: 14,
             fontWeight: FontWeight.w900,
           ),
         ),
@@ -465,35 +407,41 @@ class _Metric extends StatelessWidget {
   }
 }
 
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.label,
-    required this.color,
-    required this.foreground,
-    required this.onPressed,
-  });
+class _ReusableSummary extends StatelessWidget {
+  const _ReusableSummary({required this.count, required this.total});
 
-  final String label;
-  final Color color;
-  final Color foreground;
-  final VoidCallback onPressed;
+  final int count;
+  final double total;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 30,
-      child: FilledButton(
-        onPressed: onPressed,
-        style: FilledButton.styleFrom(
-          padding: EdgeInsets.zero,
-          backgroundColor: color,
-          foregroundColor: foreground,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-        child: Text(
-          label,
-          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800),
-        ),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFD9F0D4),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '$count barang reusable',
+            style: const TextStyle(
+              color: Color(0xFF133C2B),
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Total emisi: ${total.toStringAsFixed(3)} kg CO₂e',
+            style: const TextStyle(
+              color: Color(0xFF133C2B),
+              fontSize: 15,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ],
       ),
     );
   }
