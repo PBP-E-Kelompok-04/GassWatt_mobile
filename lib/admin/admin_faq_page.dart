@@ -479,7 +479,7 @@ class _AdminFaqPageState extends State<AdminFaqPage> {
                           children: [
                             LayoutBuilder(
                               builder: (context, constraints) {
-                                final isWide = constraints.maxWidth > 520;
+                                final isWide = constraints.maxWidth > 680;
                                 const headerText = Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -501,6 +501,37 @@ class _AdminFaqPageState extends State<AdminFaqPage> {
                                       ),
                                     ),
                                   ],
+                                );
+
+                                final viewFaqPageButton = OutlinedButton.icon(
+                                  onPressed: () {
+                                    Navigator.pushNamed(context, '/faq');
+                                  },
+                                  icon: const Icon(
+                                    Icons.visibility_outlined,
+                                    size: 18,
+                                  ),
+                                  label: const Text(
+                                    'Lihat Halaman FAQ',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 13.5,
+                                    ),
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: const Color(0xFF073F31),
+                                    side: const BorderSide(
+                                      color: Color(0xFF073F31),
+                                      width: 1.3,
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 18,
+                                      vertical: 14,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                  ),
                                 );
 
                                 final addButton = ElevatedButton.icon(
@@ -527,6 +558,12 @@ class _AdminFaqPageState extends State<AdminFaqPage> {
                                   ),
                                 );
 
+                                final actionButtons = Wrap(
+                                  spacing: 10,
+                                  runSpacing: 10,
+                                  children: [viewFaqPageButton, addButton],
+                                );
+
                                 if (isWide) {
                                   return Row(
                                     mainAxisAlignment:
@@ -536,7 +573,7 @@ class _AdminFaqPageState extends State<AdminFaqPage> {
                                     children: [
                                       const Expanded(child: headerText),
                                       const SizedBox(width: 16),
-                                      addButton,
+                                      actionButtons,
                                     ],
                                   );
                                 }
@@ -546,7 +583,7 @@ class _AdminFaqPageState extends State<AdminFaqPage> {
                                   children: [
                                     headerText,
                                     const SizedBox(height: 14),
-                                    addButton,
+                                    actionButtons,
                                   ],
                                 );
                               },
