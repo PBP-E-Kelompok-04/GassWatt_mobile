@@ -126,8 +126,15 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
     }).toList();
 
     return Scaffold(
+      backgroundColor: const Color(0xFFE3F5E4),
       appBar: AppBar(
-        title: const Text('Kelola Pengguna'),
+        title: const Text(
+          'Kelola Pengguna',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+        ),
+        backgroundColor: const Color(0xFF1F7D47),
+        foregroundColor: Colors.white,
+        elevation: 0,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -137,73 +144,103 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
         ],
       ),
       drawer: const LeftDrawer(),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            TextField(
-              onChanged: (value) =>
-                  setState(() => _searchQuery = value.trim().toLowerCase()),
-              decoration: InputDecoration(
-                hintText: 'Cari username atau email pengguna...',
-                prefixIcon: const Icon(Icons.search, color: Color(0xFF133C2B)),
-                filled: true,
-                fillColor: const Color(0xFFF9FCF9),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(30),
-                  borderSide: BorderSide.none,
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFE8F8EA), Color(0xFFC8EBC9)],
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF7FBF7),
+                  borderRadius: BorderRadius.circular(28),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF073F31).withValues(alpha: 0.04),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: TextField(
+                  onChanged: (value) =>
+                      setState(() => _searchQuery = value.trim().toLowerCase()),
+                  decoration: InputDecoration(
+                    hintText: 'Cari username atau email pengguna...',
+                    hintStyle: const TextStyle(color: Color(0xFF7D9689)),
+                    prefixIcon: const Icon(
+                      Icons.search,
+                      color: Color(0xFF1F7D47),
+                    ),
+                    filled: true,
+                    fillColor: const Color(0xFFF7FBF7),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(28),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Expanded(
-              child: _isLoading
-                  ? const Center(
-                      child: CircularProgressIndicator(
-                        color: Color(0xFF133C2B),
-                      ),
-                    )
-                  : _errorMessage != null
-                  ? Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.error_outline,
-                            size: 48,
-                            color: Colors.red,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(_errorMessage!, textAlign: TextAlign.center),
-                          const SizedBox(height: 16),
-                          ElevatedButton.icon(
-                            onPressed: _fetchUsers,
-                            icon: const Icon(Icons.refresh),
-                            label: const Text('Coba Lagi'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF133C2B),
-                              foregroundColor: Colors.white,
+              const SizedBox(height: 16),
+              Expanded(
+                child: _isLoading
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: Color(0xFF1F7D47),
+                        ),
+                      )
+                    : _errorMessage != null
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.error_outline,
+                              size: 48,
+                              color: Colors.red,
                             ),
-                          ),
-                        ],
-                      ),
-                    )
-                  : RefreshIndicator(
-                      color: const Color(0xFF133C2B),
-                      onRefresh: _fetchUsers,
-                      child: ListView(
-                        children: [
-                          Card(
-                            color: const Color(0xFFF9FCF9),
-                            elevation: 0,
-                            margin: EdgeInsets.zero,
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(36),
+                            const SizedBox(height: 12),
+                            Text(_errorMessage!, textAlign: TextAlign.center),
+                            const SizedBox(height: 16),
+                            ElevatedButton.icon(
+                              onPressed: _fetchUsers,
+                              icon: const Icon(Icons.refresh),
+                              label: const Text('Coba Lagi'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF1F7D47),
+                                foregroundColor: Colors.white,
                               ),
                             ),
-                            child: Padding(
+                          ],
+                        ),
+                      )
+                    : RefreshIndicator(
+                        color: const Color(0xFF1F7D47),
+                        onRefresh: _fetchUsers,
+                        child: ListView(
+                          children: [
+                            Container(
                               padding: const EdgeInsets.all(20),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF7FBF7),
+                                borderRadius: BorderRadius.circular(28),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xFF073F31)
+                                        .withValues(alpha: 0.04),
+                                    blurRadius: 12,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -211,14 +248,14 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                                     children: [
                                       Icon(
                                         Icons.manage_accounts_outlined,
-                                        size: 32,
-                                        color: Color(0xFF073F31),
+                                        size: 30,
+                                        color: Color(0xFF1F7D47),
                                       ),
                                       SizedBox(width: 10),
                                       Text(
                                         'Daftar Pengguna',
                                         style: TextStyle(
-                                          color: Color(0xFF073F31),
+                                          color: Color(0xFF0E452B),
                                           fontSize: 22,
                                           fontWeight: FontWeight.w800,
                                         ),
@@ -229,8 +266,8 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                                   const Text(
                                     'Pantau dan kelola daftar akun pengguna terdaftar.',
                                     style: TextStyle(
-                                      color: Color(0xFF7D9689),
-                                      fontSize: 15,
+                                      color: Color(0xFF5D7568),
+                                      fontSize: 14,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -252,21 +289,27 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                                         contentPadding: EdgeInsets.zero,
                                         leading: CircleAvatar(
                                           backgroundColor: isAdmin
-                                              ? const Color(0xFF133C2B)
-                                              : const Color(0xFF7D9689),
-                                          child: const Icon(
+                                              ? const Color(0xFF1F7D47)
+                                              : const Color(0xFFC8EBC9),
+                                          child: Icon(
                                             Icons.person,
-                                            color: Colors.white,
+                                            color: isAdmin
+                                                ? Colors.white
+                                                : const Color(0xFF1F7D47),
                                           ),
                                         ),
                                         title: Text(
                                           username,
                                           style: const TextStyle(
+                                            color: Color(0xFF0E452B),
                                             fontWeight: FontWeight.bold,
                                           ),
                                         ),
                                         subtitle: Text(
                                           '${isAdmin ? "Admin" : "User"} • ${isActiveUser ? "Aktif" : "Nonaktif"}',
+                                          style: const TextStyle(
+                                            color: Color(0xFF5D7568),
+                                          ),
                                         ),
                                         trailing: isAdmin
                                             ? null
@@ -286,12 +329,12 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                                 ],
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );

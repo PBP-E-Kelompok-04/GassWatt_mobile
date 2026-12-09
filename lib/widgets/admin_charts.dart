@@ -31,134 +31,139 @@ class AdminDonutChartCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = items.fold<double>(0, (sum, item) => sum + item.value);
 
-    return Card(
-      color: const Color(0xFFF9FCF9),
-      elevation: 0,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Row(
-              children: [
-                Icon(
-                  Icons.donut_large_outlined,
-                  color: Color(0xFF073F31),
-                  size: 26,
-                ),
-                SizedBox(width: 8),
-                Text(
-                  'Proporsi Emisi Kategori',
-                  style: TextStyle(
-                    color: Color(0xFF073F31),
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'Distribusi kontribusi emisi karbon dari seluruh aktivitas pengguna.',
-              style: TextStyle(
-                color: Color(0xFF7D9689),
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7FBF7),
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF073F31).withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(
+                Icons.donut_large_outlined,
+                color: Color(0xFF073F31),
+                size: 26,
               ),
+              SizedBox(width: 8),
+              Text(
+                'Proporsi Emisi Kategori',
+                style: TextStyle(
+                  color: Color(0xFF073F31),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Distribusi kontribusi emisi karbon dari seluruh aktivitas pengguna.',
+            style: TextStyle(
+              color: Color(0xFF7D9689),
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
             ),
-            const SizedBox(height: 20),
-            if (total <= 0)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Center(
-                  child: Text(
-                    'Belum ada data emisi per kategori.',
-                    style: TextStyle(color: Color(0xFF7D9689)),
+          ),
+          const SizedBox(height: 20),
+          if (total <= 0)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Center(
+                child: Text(
+                  'Belum ada data emisi per kategori.',
+                  style: TextStyle(color: Color(0xFF7D9689)),
+                ),
+              ),
+            )
+          else
+            Row(
+              children: [
+                SizedBox(
+                  width: 140,
+                  height: 140,
+                  child: CustomPaint(
+                    painter: _DonutPainter(items: items, total: total),
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'Total',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF7D9689),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            '${total.toStringAsFixed(1)} kg',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Color(0xFF133C2B),
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-              )
-            else
-              Row(
-                children: [
-                  SizedBox(
-                    width: 140,
-                    height: 140,
-                    child: CustomPaint(
-                      painter: _DonutPainter(items: items, total: total),
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
+                const SizedBox(width: 20),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: items.map((item) {
+                      final pct = total > 0 ? (item.value / total) * 100 : 0;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Row(
                           children: [
-                            const Text(
-                              'Total',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Color(0xFF7D9689),
-                                fontWeight: FontWeight.w600,
+                            Container(
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                color: item.color,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                item.label,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF133C2B),
+                                ),
                               ),
                             ),
                             Text(
-                              '${total.toStringAsFixed(1)} kg',
+                              '${pct.toStringAsFixed(1)}%',
                               style: const TextStyle(
-                                fontSize: 14,
-                                color: Color(0xFF133C2B),
-                                fontWeight: FontWeight.w800,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF7D9689),
                               ),
                             ),
                           ],
                         ),
-                      ),
-                    ),
+                      );
+                    }).toList(),
                   ),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: items.map((item) {
-                        final pct = total > 0 ? (item.value / total) * 100 : 0;
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 12,
-                                height: 12,
-                                decoration: BoxDecoration(
-                                  color: item.color,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  item.label,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF133C2B),
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                '${pct.toStringAsFixed(1)}%',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF7D9689),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                ],
-              ),
-          ],
-        ),
+                ),
+              ],
+            ),
+        ],
       ),
     );
   }
@@ -213,84 +218,89 @@ class AdminTrendChartCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasData = points.any((p) => p.value > 0);
 
-    return Card(
-      color: const Color(0xFFF9FCF9),
-      elevation: 0,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Row(
-              children: [
-                Icon(
-                  Icons.show_chart_rounded,
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7FBF7),
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF073F31).withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(
+                Icons.show_chart_rounded,
+                color: Color(0xFF073F31),
+                size: 26,
+              ),
+              SizedBox(width: 8),
+              Text(
+                'Tren Emisi Keseluruhan',
+                style: TextStyle(
                   color: Color(0xFF073F31),
-                  size: 26,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
                 ),
-                SizedBox(width: 8),
-                Text(
-                  'Tren Emisi Keseluruhan',
-                  style: TextStyle(
-                    color: Color(0xFF073F31),
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'Grafik perkembangan total emisi karbon tercatat (kg CO₂e).',
-              style: TextStyle(
-                color: Color(0xFF7D9689),
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 20),
-            if (points.isEmpty || !hasData)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 28),
-                child: Center(
-                  child: Text(
-                    'Belum ada riwayat tren emisi untuk ditampilkan.',
-                    style: TextStyle(color: Color(0xFF7D9689)),
-                  ),
-                ),
-              )
-            else ...[
-              SizedBox(
-                height: 170,
-                width: double.infinity,
-                child: CustomPaint(painter: _TrendLinePainter(points: points)),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: points
-                    .map(
-                      (p) => Expanded(
-                        child: Text(
-                          p.label,
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF7D9689),
-                          ),
-                        ),
-                      ),
-                    )
-                    .toList(),
               ),
             ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Grafik perkembangan total emisi karbon tercatat (kg CO₂e).',
+            style: TextStyle(
+              color: Color(0xFF7D9689),
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 20),
+          if (points.isEmpty || !hasData)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 28),
+              child: Center(
+                child: Text(
+                  'Belum ada riwayat tren emisi untuk ditampilkan.',
+                  style: TextStyle(color: Color(0xFF7D9689)),
+                ),
+              ),
+            )
+          else ...[
+            SizedBox(
+              height: 170,
+              width: double.infinity,
+              child: CustomPaint(painter: _TrendLinePainter(points: points)),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: points
+                  .map(
+                    (p) => Expanded(
+                      child: Text(
+                        p.label,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF7D9689),
+                        ),
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
