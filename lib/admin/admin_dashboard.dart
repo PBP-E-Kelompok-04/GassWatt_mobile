@@ -31,7 +31,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
 
   // Data Chart
   List<CategoryChartItem> _categoryItems = [];
-  List<TrendChartPoint> _trendPoints = [];
+  List<TrendChartPoint> _dailyTrendPoints = [];
+  List<TrendChartPoint> _monthlyTrendPoints = [];
 
   @override
   void initState() {
@@ -52,6 +53,30 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     try {
       final dashboardRes = await _adminService.getDashboardSummary();
       if (!mounted) return;
+
+      // parse daily_trend dan monthly_trend
+      List<TrendChartPoint> parseTrendList(dynamic rawList) {
+        final result = <TrendChartPoint>[];
+        if (rawList is List) {
+          for (final item in rawList) {
+            if (item is Map) {
+              result.add(
+                TrendChartPoint(
+                  label: (item['label'] ?? '').toString(),
+                  value: ((item['value'] ?? item['emission'] ?? 0) as num)
+                      .toDouble(),
+                ),
+              );
+            }
+          }
+        }
+        return result;
+      }
+
+      final parsedDailyTrend = parseTrendList(
+        dashboardRes['daily_trend'] ?? dashboardRes['trend'],
+      );
+      final parsedMonthlyTrend = parseTrendList(dashboardRes['monthly_trend']);
 
       // 1. Parse Donut Chart dari metrics['breakdown']
       final breakdown = dashboardRes['breakdown'];
@@ -114,7 +139,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                     as num)
                 .toDouble();
         _categoryItems = parsedCategories;
-        _trendPoints = parsedTrend;
+        _dailyTrendPoints = parsedDailyTrend;
+        _monthlyTrendPoints = parsedMonthlyTrend;
         _isLoading = false;
       });
     } on AdminApiException catch (e) {
@@ -324,8 +350,12 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                       ),
                       const SizedBox(height: 16),
                       AdminDonutChartCard(items: _categoryItems),
-                      const SizedBox(height: 16),
-                      AdminTrendChartCard(points: _trendPoints),
+                      const SizedBox(height: 24),
+                      AdminTrendChartCard(
+                        dailyPoints: _dailyTrendPoints,
+                        monthlyPoints: _monthlyTrendPoints,
+                        year: DateTime.now().year,
+                      ),
                       const SizedBox(height: 24),
                       const Text(
                         'Menu Pengelolaan',
