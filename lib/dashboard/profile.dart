@@ -126,9 +126,7 @@ class _ProfileViewState extends State<_ProfileView> {
     final newPassword = _newPasswordController.text;
     final confirmPassword = _confirmPasswordController.text;
 
-    if (oldPassword.isEmpty ||
-        newPassword.isEmpty ||
-        confirmPassword.isEmpty) {
+    if (oldPassword.isEmpty || newPassword.isEmpty || confirmPassword.isEmpty) {
       _showMessage('Semua kolom password wajib diisi.', isError: true);
       return;
     }
@@ -142,10 +140,10 @@ class _ProfileViewState extends State<_ProfileView> {
 
     try {
       await context.read<AuthState>().changePassword(
-            oldPassword,
-            newPassword,
-            confirmPassword,
-          );
+        oldPassword,
+        newPassword,
+        confirmPassword,
+      );
 
       if (!mounted) return;
       _oldPasswordController.clear();
@@ -217,7 +215,6 @@ class _ProfileViewState extends State<_ProfileView> {
       if (mounted) setState(() => _isDeletingAccount = false);
     }
   }
-
 
   // ---------- UI ----------
 
@@ -296,8 +293,9 @@ class _ProfileViewState extends State<_ProfileView> {
                     CircleAvatar(
                       radius: 30,
                       backgroundColor: const Color(0xFF073F31),
-                      backgroundImage:
-                          _avatarUrl == null ? null : NetworkImage(_avatarUrl!),
+                      backgroundImage: _avatarUrl == null
+                          ? null
+                          : NetworkImage(_avatarUrl!),
                       child: _isUploadingAvatar
                           ? const SizedBox.square(
                               dimension: 22,
@@ -307,8 +305,12 @@ class _ProfileViewState extends State<_ProfileView> {
                               ),
                             )
                           : (_avatarUrl == null
-                              ? const Icon(Icons.person, color: Colors.white, size: 32)
-                              : null),
+                                ? const Icon(
+                                    Icons.person,
+                                    color: Colors.white,
+                                    size: 32,
+                                  )
+                                : null),
                     ),
                     Container(
                       padding: const EdgeInsets.all(4),
@@ -431,18 +433,14 @@ class _ProfileViewState extends State<_ProfileView> {
                 const SizedBox(height: 8),
                 const Text(
                   'Menghapus akun akan menghapus seluruh riwayat survei dan profil Anda secara permanen.',
-                  style: TextStyle(
-                    color: Color(0xFF7D5A5A),
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(color: Color(0xFF7D5A5A), fontSize: 14),
                 ),
                 const SizedBox(height: 12),
                 FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Colors.red,
-                  ),
-                  onPressed:
-                      _isDeletingAccount ? null : _confirmAndDeleteAccount,
+                  style: FilledButton.styleFrom(backgroundColor: Colors.red),
+                  onPressed: _isDeletingAccount
+                      ? null
+                      : _confirmAndDeleteAccount,
                   child: _isDeletingAccount
                       ? const SizedBox.square(
                           dimension: 18,
@@ -501,9 +499,7 @@ class _ProfileViewState extends State<_ProfileView> {
     required VoidCallback onPressed,
   }) {
     return FilledButton(
-      style: FilledButton.styleFrom(
-        backgroundColor: const Color(0xFF073F31),
-      ),
+      style: FilledButton.styleFrom(backgroundColor: const Color(0xFF073F31)),
       onPressed: isBusy ? null : onPressed,
       child: isBusy
           ? const SizedBox.square(
