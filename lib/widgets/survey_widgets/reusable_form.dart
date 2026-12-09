@@ -68,10 +68,9 @@ class _ReusableFormState extends State<ReusableForm> {
               isExpanded: true,
               decoration: const InputDecoration(labelText: 'Jenis barang'),
               items: ReusableItemSurvey.itemChoices.entries
-                  .map((c) => DropdownMenuItem(
-                        value: c.key,
-                        child: Text(c.value),
-                      ))
+                  .map(
+                    (c) => DropdownMenuItem(value: c.key, child: Text(c.value)),
+                  )
                   .toList(),
               onChanged: (v) {
                 if (v != null) setState(() => _type = v);
@@ -86,15 +85,17 @@ class _ReusableFormState extends State<ReusableForm> {
             TextFormField(
               controller: _uses,
               keyboardType: TextInputType.number,
-              decoration:
-                  const InputDecoration(labelText: 'Pemakaian per minggu'),
+              decoration: const InputDecoration(
+                labelText: 'Pemakaian per minggu',
+              ),
               validator: _validatePositiveInt,
             ),
             TextFormField(
               controller: _notes,
               maxLength: 255,
-              decoration:
-                  const InputDecoration(labelText: 'Catatan (opsional)'),
+              decoration: const InputDecoration(
+                labelText: 'Catatan (opsional)',
+              ),
             ),
           ],
         ),

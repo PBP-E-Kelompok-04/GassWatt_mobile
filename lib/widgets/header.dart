@@ -44,8 +44,11 @@ class PageHeader extends StatelessWidget {
                   color: _green,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.eco_outlined,
-                    color: Colors.white, size: 24),
+                child: const Icon(
+                  Icons.eco_outlined,
+                  color: Colors.white,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 10),
               Text(

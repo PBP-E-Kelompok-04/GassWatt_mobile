@@ -95,8 +95,9 @@ class _ReusableSurveySectionState extends State<ReusableSurveySection> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
           title: const Text('Hapus barang?'),
           content: Text('Data ${item.label} akan dihapus.'),
           actions: [
@@ -130,8 +131,7 @@ class _ReusableSurveySectionState extends State<ReusableSurveySection> {
   @override
   Widget build(BuildContext context) {
     final disabled = _busy || _loading;
-    final total =
-        _items.fold<double>(0, (sum, e) => sum + e.dailyEmissionCo2);
+    final total = _items.fold<double>(0, (sum, e) => sum + e.dailyEmissionCo2);
 
     return Container(
       padding: EdgeInsets.all(widget.compact ? 14 : 20),
@@ -273,8 +273,9 @@ class _ReusableSurveySectionState extends State<ReusableSurveySection> {
               _ReusableCard(
                 item: item,
                 onEdit: disabled || item.id == null ? null : () => _edit(item),
-                onDelete:
-                    disabled || item.id == null ? null : () => _delete(item),
+                onDelete: disabled || item.id == null
+                    ? null
+                    : () => _delete(item),
               ),
             _ReusableSummary(count: _items.length, total: total),
           ],
@@ -427,10 +428,7 @@ class _ReusableSummary extends StatelessWidget {
         children: [
           Text(
             '$count barang reusable',
-            style: const TextStyle(
-              color: Color(0xFF133C2B),
-              fontSize: 12,
-            ),
+            style: const TextStyle(color: Color(0xFF133C2B), fontSize: 12),
           ),
           const SizedBox(height: 4),
           Text(
