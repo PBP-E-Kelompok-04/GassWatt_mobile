@@ -41,6 +41,45 @@ class LeftDrawer extends StatelessWidget {
     navigator.pushNamedAndRemoveUntil('/login', (route) => false);
   }
 
+  Widget _buildNavTile({
+    required BuildContext context,
+    required IconData icon,
+    required String title,
+    required String routeName,
+    required String? currentRoute,
+    required bool isAdmin,
+  }) {
+    final isSelected = currentRoute == routeName;
+    final activeColor = isAdmin ? const Color(0xFF1F7D47) : Colors.indigo;
+    final activeBgColor = isAdmin
+        ? const Color(0xFFC8EBC9).withValues(alpha: 0.45)
+        : Colors.indigo.withValues(alpha: 0.12);
+
+    return ListTile(
+      selected: isSelected,
+      selectedColor: activeColor,
+      selectedTileColor: activeBgColor,
+      tileColor: Colors.transparent,
+      hoverColor: activeColor.withValues(alpha: 0.08),
+      leading: Icon(
+        icon,
+        color: isSelected ? activeColor : const Color(0xFF2B3A33),
+      ),
+      title: Text(
+        title,
+        style: TextStyle(
+          color: isSelected ? activeColor : const Color(0xFF2B3A33),
+          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+        ),
+      ),
+      onTap: () {
+        Navigator.pop(context); // tutup drawer dulu
+        if (isSelected) return; // jangan reload halaman yang sama
+        Navigator.pushReplacementNamed(context, routeName);
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // watch: the menu updates as soon as the user logs in or out.
@@ -52,6 +91,7 @@ class LeftDrawer extends StatelessWidget {
         : (auth.isAdmin ? _adminDestinations : _userDestinations);
 
     return Drawer(
+      backgroundColor: const Color(0xFFF7FBF7),
       child: ListView(
         children: [
           DrawerHeader(
@@ -60,6 +100,7 @@ class LeftDrawer extends StatelessWidget {
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 const Text(
                   'GassWatt',
@@ -78,26 +119,29 @@ class LeftDrawer extends StatelessWidget {
             ),
           ),
           for (final (title, icon, route) in destinations)
-            ListTile(
-              leading: Icon(icon),
-              title: Text(title),
-              selected: currentRoute == route,
-              selectedColor: auth.isAdmin
-                  ? const Color(0xFF133C2B)
-                  : Colors.indigo,
-              onTap: () {
-                if (currentRoute == route) {
-                  Navigator.pop(context);
-                } else {
-                  Navigator.pushReplacementNamed(context, route);
-                }
-              },
+            _buildNavTile(
+              context: context,
+              icon: icon,
+              title: title,
+              routeName: route,
+              currentRoute: currentRoute,
+              isAdmin: auth.isAdmin,
             ),
           if (auth.isLoggedIn) ...[
             const Divider(),
             ListTile(
-              leading: const Icon(Icons.logout),
-              title: const Text('Logout'),
+              tileColor: Colors.transparent,
+              focusColor: Colors.transparent,
+              hoverColor: const Color(0xFF1F7D47).withValues(alpha: 0.08),
+              autofocus: false,
+              leading: const Icon(Icons.logout, color: Color(0xFF2B3A33)),
+              title: const Text(
+                'Logout',
+                style: TextStyle(
+                  color: Color(0xFF2B3A33),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
               onTap: () => _logout(context, auth),
             ),
           ],
