@@ -12,7 +12,7 @@ class ApiException implements Exception {
   final String body;
 
   /// Per-field errors, e.g. {'email': 'Email sudah dipakai.'}.
-    /// Per-field errors, e.g. {'email': 'Email sudah dipakai.'}.
+  /// Per-field errors, e.g. {'email': 'Email sudah dipakai.'}.
   Map<String, String> get fieldErrors {
     try {
       final decoded = jsonDecode(body);
@@ -53,8 +53,8 @@ class AuthSession {
 /// HTTP client for the GassWatt Django REST API (auth and account endpoints).
 class ApiClient {
   ApiClient({http.Client? client, String? baseUrl})
-      : _client = client ?? http.Client(),
-        baseUrl = baseUrl ?? apiUrl;
+    : _client = client ?? http.Client(),
+      baseUrl = baseUrl ?? apiUrl;
 
   final http.Client _client;
   final String baseUrl;
@@ -88,7 +88,8 @@ class ApiClient {
     return AuthSession(
       token: token,
       username: user is Map ? user['username']?.toString() : null,
-      isAdmin: (user is Map &&
+      isAdmin:
+          (user is Map &&
               (user['is_staff'] == true || user['is_superuser'] == true)) ||
           (decoded['redirect_url']?.toString().contains('admin') ?? false),
     );
@@ -166,8 +167,10 @@ class ApiClient {
     return _decodeMap(response)['token'] as String;
   }
 
-  Map<String, String> _authHeaders(String token) =>
-      {..._jsonHeaders, 'Authorization': 'Token $token'};
+  Map<String, String> _authHeaders(String token) => {
+    ..._jsonHeaders,
+    'Authorization': 'Token $token',
+  };
 
   Map<String, dynamic> _decodeMap(http.Response response) =>
       jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
@@ -181,7 +184,7 @@ class ApiClient {
     );
   }
 
-    /// Turns a DRF error body into one short line.
+  /// Turns a DRF error body into one short line.
   String _extractMessage(http.Response response) {
     final fallback = 'Request failed (${response.statusCode})';
     try {

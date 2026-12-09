@@ -7,6 +7,9 @@ class LeftDrawer extends StatelessWidget {
 
   static const _guestDestinations = [
     ('Home', Icons.home_outlined, '/home'),
+    ('Dashboard utama', Icons.dashboard_outlined, '/dashboard'),
+    ('About Us', Icons.info_outlined, '/about'),
+    ('FAQ', Icons.help_outlined, '/faq'),
     ('Login', Icons.login, '/login'),
     ('Register', Icons.person_add_outlined, '/register'),
   ];
@@ -22,7 +25,11 @@ class LeftDrawer extends StatelessWidget {
 
   static const _adminDestinations = [
     ('Home', Icons.home_outlined, '/home'),
-    ('Dashboard Admin', Icons.admin_panel_settings_outlined, '/admin-dashboard'),
+    (
+      'Dashboard Admin',
+      Icons.admin_panel_settings_outlined,
+      '/admin-dashboard',
+    ),
     ('Kelola Pengguna', Icons.manage_accounts_outlined, '/admin-users'),
     ('Kelola FAQ', Icons.question_answer_outlined, '/admin-faq'),
   ];
@@ -39,7 +46,6 @@ class LeftDrawer extends StatelessWidget {
     // watch: the menu updates as soon as the user logs in or out.
     final auth = context.watch<AuthState>();
     final currentRoute = ModalRoute.of(context)?.settings.name;
-
 
     final destinations = !auth.isLoggedIn
         ? _guestDestinations
@@ -76,8 +82,9 @@ class LeftDrawer extends StatelessWidget {
               leading: Icon(icon),
               title: Text(title),
               selected: currentRoute == route,
-              selectedColor:
-                  auth.isAdmin ? const Color(0xFF133C2B) : Colors.indigo,
+              selectedColor: auth.isAdmin
+                  ? const Color(0xFF133C2B)
+                  : Colors.indigo,
               onTap: () {
                 if (currentRoute == route) {
                   Navigator.pop(context);

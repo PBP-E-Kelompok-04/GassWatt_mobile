@@ -10,8 +10,10 @@ import 'package:gasswatt_mobile/auth/register.dart';
 import 'package:gasswatt_mobile/dashboard/dashboard.dart';
 import 'package:gasswatt_mobile/dashboard/emission.dart';
 import 'package:gasswatt_mobile/dashboard/profile.dart';
-import 'package:gasswatt_mobile/dashboard/survey.dart';
+import 'package:gasswatt_mobile/dashboard/survey/survey.dart';
 import 'package:gasswatt_mobile/dashboard/weather.dart';
+import 'package:gasswatt_mobile/public/about.dart';
+import 'package:gasswatt_mobile/public/faq.dart';
 import 'package:gasswatt_mobile/home_page.dart';
 import 'package:provider/provider.dart';
 
@@ -33,11 +35,11 @@ class MyApp extends StatelessWidget {
       value: auth,
       child: MaterialApp(
         title: 'GassWatt',
-        theme: ThemeData(
-          colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-        ),
+        theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
         routes: {
           '/home': (context) => const MyHomePage(title: 'GassWatt'),
+          '/about': (context) => const AboutPage(),
+          '/faq': (context) => const FaqPage(),
           '/weather': (context) => const WeatherPage(),
           '/login': (context) => const LoginPage(),
           '/register': (context) => const RegisterPage(),
