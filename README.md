@@ -25,6 +25,72 @@ Melalui antarmuka mobile yang responsif, pengguna dapat:
 
 ---
 
+## Panduan Setup & Menjalankan Aplikasi
+
+### Prasyarat
+
+- **Flutter SDK** dengan Dart SDK yang memenuhi batas versi pada `pubspec.yaml` (`^3.13.7`).
+- **Git** untuk mengambil source code.
+- Emulator atau perangkat untuk menjalankan aplikasi. Jalankan `flutter doctor` untuk memeriksa kebutuhan platform yang dipilih.
+
+### Instalasi
+
+```bash
+git clone https://github.com/PBP-E-Kelompok-04/GassWatt_mobile.git
+cd gasswatt_mobile
+flutter pub get
+```
+
+Jalankan aplikasi dengan:
+
+```bash
+flutter run
+```
+
+Untuk memilih perangkat, lihat daftar perangkat yang tersedia dengan `flutter devices`, lalu jalankan `flutter run -d <device_id>`.
+
+### Konfigurasi URL Backend
+
+Aplikasi membaca URL server dari `API_BASE_URL` saat build/run. Nilai ini adalah URL dasar server, tanpa slash di akhir dan tanpa suffix `/api/v1`.
+
+Untuk menjalankan aplikasi dengan backend PWS:
+
+```bash
+flutter run --dart-define=API_BASE_URL=https://arya-dwipa-gasswatt.pws.cs.ui.ac.id
+```
+
+Untuk membuat build web yang menggunakan backend PWS:
+
+```bash
+flutter build web --release --dart-define=API_BASE_URL=https://arya-dwipa-gasswatt.pws.cs.ui.ac.id
+```
+
+`API_BASE_URL` adalah nilai compile-time Flutter, bukan environment variable yang dibaca aplikasi saat runtime. Karena itu, berikan nilai tersebut setiap kali membuat build; mengubah environment variable di server PWS saja tidak akan mengubah URL backend pada build yang sudah dibuat.
+
+Jika `API_BASE_URL` tidak diberikan, aplikasi menggunakan `http://127.0.0.1:8000` untuk web dan `http://10.0.2.2:8000` untuk target non-web. Alamat `10.0.2.2` ditujukan untuk Android Emulator; sesuaikan URL untuk platform lain. Untuk perangkat fisik, gunakan alamat IP komputer yang menjalankan backend dan pastikan perangkat dapat mengaksesnya. Gunakan HTTPS untuk server yang diakses melalui jaringan publik.
+
+---
+
+## Struktur Kode
+
+- `lib/main.dart`: inisialisasi aplikasi, penyedia state, dan definisi rute.
+- `lib/auth/`: halaman login dan registrasi.
+- `lib/dashboard/`: dashboard pengguna, survei, profil, cuaca, dan emisi.
+- `lib/admin/`: halaman dashboard dan pengelolaan admin.
+- `lib/services/`: komunikasi API, autentikasi, serta layanan aplikasi.
+- `lib/models/`: model data yang digunakan aplikasi.
+- `lib/widgets/`: widget UI yang digunakan kembali.
+- `lib/public/`: halaman publik seperti About dan FAQ.
+
+## Cara Menggunakan Fitur
+
+1. Pengunjung dapat membuka halaman Home, About, dan FAQ. Login atau registrasi diperlukan untuk fitur yang membutuhkan akun.
+2. Setelah login, pengguna dapat mengisi dan mengelola inventaris listrik, transportasi, dan reusable melalui halaman survei.
+3. Dashboard dan halaman emisi menampilkan ringkasan serta riwayat emisi. Pengguna juga dapat melihat rekomendasi dan mengelola lokasi untuk informasi cuaca.
+4. Admin dapat membuka portal admin untuk melihat statistik, mengelola pengguna, dan mengelola FAQ.
+
+---
+
 ## Alur Pengintegrasian Data (Flutter ↔ Django PWS)
 
 Aplikasi mobile **GassWatt** berkomunikasi dengan server aplikasi web Django yang di-*deploy* di PWS (`https://arya-dwipa-gasswatt.pws.cs.ui.ac.id/`) menggunakan arsitektur **RESTful API** berbasis **Django REST Framework (DRF)** dengan pertukaran data berformat **JSON**.
@@ -89,3 +155,33 @@ Aplikasi mobile **GassWatt** berkomunikasi dengan server aplikasi web Django yan
 3. **Admin:**
    - Memiliki hak akses khusus untuk membuka portal admin di dalam aplikasi guna mengelola data pengguna, menambah/memperbarui/menghapus konten *FAQ*, serta memantau statistik keseluruhan penggunaan aplikasi.
 
+## Menjalankan Pengujian
+
+Jalankan seluruh pengujian Flutter dengan:
+
+```bash
+flutter test
+```
+
+Untuk memeriksa analisis statis kode:
+
+```bash
+flutter analyze
+```
+
+## AI Disclosure (Template)
+
+Isi tabel berikut sesuai penggunaan AI yang benar-benar dilakukan dalam pengembangan aplikasi mobile. Hapus baris contoh setelah diganti dengan informasi sebenarnya.
+
+| No. | Bagian/Fitur | Alat | Bentuk Penggunaan |
+| :---: | :--- | :--- | :--- |
+| 1 | foto profil header | Gemini & Github Co-Pilot | cara mengambil gambar profil dari hasil return api_client |
+| 2 | Inventarisasi Survey | Gemini & Github Co-Pilot | cara filter widgets-widgets yang sesuai |
+| 3 | dashboard, survey transport, emisi | Gemini & Github Co-Pilot | Cara menampilkan widgets spinning dan pesan error lainnya berdasarkan status code |
+
+## Referensi
+
+- Desain Figma GassWatt: <https://www.figma.com/design/smLsJmdd3R4Z5DMCoHq1xS/GassWatt?node-id=0-1&t=TZGIqgrjTskNhzp8-1>
+- Website GassWatt: <https://arya-dwipa-gasswatt.pws.cs.ui.ac.id/>
+- Dokumentasi Open-Meteo: <https://open-meteo.com/en/docs>
+- Tautan Release APK Github Actions: [soon]
