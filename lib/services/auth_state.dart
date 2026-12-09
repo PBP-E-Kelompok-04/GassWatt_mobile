@@ -9,16 +9,25 @@ class AuthState extends ChangeNotifier {
   static const _tokenKey = 'auth_token';
   static const _adminKey = 'auth_is_admin';
   static const _usernameKey = 'auth_username';
+  static const _avatarUrlKey = 'auth_avatar_url';
 
   final ApiClient _apiClient;
   String? _token;
   bool _isAdmin = false;
   String? _username;
+  String? _avatarUrl;
 
   String? get token => _token;
   bool get isLoggedIn => _token != null;
   bool get isAdmin => _isAdmin;
   String? get username => _username;
+  String? get avatarUrl => _avatarUrl;
+  String get apiBaseUrl => _apiClient.baseUrl;
+
+  String? _resolvePfp(String? pfp) {
+    if (pfp == null || pfp.isEmpty) return null;
+    return Uri.parse(_apiClient.baseUrl).resolve(pfp).toString();
+  }
 
   /// Call once before runApp so users stay logged in after a restart.
   Future<void> init() async {
@@ -26,6 +35,7 @@ class AuthState extends ChangeNotifier {
     _token = prefs.getString(_tokenKey);
     _isAdmin = prefs.getBool(_adminKey) ?? false;
     _username = prefs.getString(_usernameKey);
+    _avatarUrl = prefs.getString(_avatarUrlKey);
   }
 
   Future<void> login(String identifier, String password) async {
@@ -33,6 +43,7 @@ class AuthState extends ChangeNotifier {
     _token = session.token;
     _isAdmin = session.isAdmin;
     _username = session.username;
+    _avatarUrl = _resolvePfp(session.pfp);
     await _persist();
     notifyListeners();
   }
@@ -58,15 +69,25 @@ class AuthState extends ChangeNotifier {
     }
   }
 
-  String get apiBaseUrl => _apiClient.baseUrl;
-
   Future<Map<String, dynamic>> fetchProfile() async {
     final user = await _authorized((token) => _apiClient.getMe(token: token));
     final name = user['username']?.toString();
-    if (isLoggedIn && name != null && name != _username) {
-      _username = name;
-      await _persist();
-      notifyListeners();
+    final resolvedPfp = _resolvePfp(user['pfp']?.toString());
+
+    if (isLoggedIn) {
+      bool changed = false;
+      if (name != null && name != _username) {
+        _username = name;
+        changed = true;
+      }
+      if (resolvedPfp != _avatarUrl) {
+        _avatarUrl = resolvedPfp;
+        changed = true;
+      }
+      if (changed) {
+        await _persist();
+        notifyListeners();
+      }
     }
     return user;
   }
@@ -79,6 +100,18 @@ class AuthState extends ChangeNotifier {
     _username = saved;
     await _persist();
     notifyListeners();
+  }
+
+  Future<String?> updateAvatar(List<int> bytes, String filename) async {
+    final newUrl = await _authorized(
+      (token) => _apiClient.uploadAvatar(bytes, filename, token: token),
+    );
+    if (isLoggedIn && newUrl != null && newUrl.isNotEmpty) {
+      _avatarUrl = _resolvePfp(newUrl);
+      await _persist();
+      notifyListeners();
+    }
+    return newUrl;
   }
 
   Future<void> changePassword(
@@ -99,6 +132,13 @@ class AuthState extends ChangeNotifier {
     _token = newToken;
     await _persist();
     notifyListeners();
+  }
+
+  Future<void> deleteAccount(String password) async {
+    await _authorized(
+      (token) => _apiClient.deleteAccount(password, token: token),
+    );
+    await _clear();
   }
 
   /// Runs a request with the current token and logs out locally on 401.
@@ -125,11 +165,13 @@ class AuthState extends ChangeNotifier {
     _token = null;
     _isAdmin = false;
     _username = null;
+    _avatarUrl = null;
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_tokenKey);
     await prefs.remove(_adminKey);
     await prefs.remove(_usernameKey);
+    await prefs.remove(_avatarUrlKey);
   }
 
   Future<void> _persist() async {
@@ -140,6 +182,11 @@ class AuthState extends ChangeNotifier {
       await prefs.setString(_usernameKey, _username!);
     } else {
       await prefs.remove(_usernameKey);
+    }
+    if (_avatarUrl != null) {
+      await prefs.setString(_avatarUrlKey, _avatarUrl!);
+    } else {
+      await prefs.remove(_avatarUrlKey);
     }
   }
 }
