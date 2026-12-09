@@ -25,6 +25,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   int _totalUsers = 0;
   int _activeUsers = 0;
   int _totalActiveFaq = 0;
+  int _todayActivities = 0;
+  int _userLocations = 0;
   double _totalEmissionKg = 0.0;
 
   // Data Chart
@@ -99,6 +101,12 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         _activeUsers = dashboardRes['active_users'] ?? 0;
         _totalActiveFaq =
             dashboardRes['total_faqs'] ?? dashboardRes['total_active_faq'] ?? 0;
+        _todayActivities =
+            dashboardRes['today_activities'] ??
+            dashboardRes['total_aktivitas_today'] ??
+            0;
+        _userLocations =
+            dashboardRes['user_locations'] ?? dashboardRes['total_lokasi'] ?? 0;
         _totalEmissionKg =
             ((dashboardRes['total_emission_co2'] ??
                         dashboardRes['total_emission_kg'] ??
@@ -295,6 +303,18 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                         icon: Icons.eco_outlined,
                         title: 'Total Emisi Keseluruhan',
                         value: '${_totalEmissionKg.toStringAsFixed(2)} kg CO₂e',
+                      ),
+                      const SizedBox(height: 12),
+                      _buildUnifiedMetricCard(
+                        icon: Icons.bolt_outlined,
+                        title: 'Aktivitas Hari Ini',
+                        value: '$_todayActivities Aktivitas',
+                      ),
+                      const SizedBox(height: 12),
+                      _buildUnifiedMetricCard(
+                        icon: Icons.location_on_outlined,
+                        title: 'Lokasi Pengguna',
+                        value: '$_userLocations Kota',
                       ),
                       const SizedBox(height: 12),
                       _buildUnifiedMetricCard(
