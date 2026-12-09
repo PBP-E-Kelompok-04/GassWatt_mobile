@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -333,29 +333,7 @@ class _AdminTrendChartCardState extends State<AdminTrendChartCard> {
               ),
             ],
           ),
-          if (_touchedIndex != null &&
-              _touchedIndex! >= 0 &&
-              _touchedIndex! < points.length) ...[
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: const Color(0xFFE8F8EA),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                '${points[_touchedIndex!].label}: '
-                '${points[_touchedIndex!].value.toInt()} '
-                '${_selectedMode == 'daily' ? 'aktivitas' : 'pengguna'}',
-                style: const TextStyle(
-                  color: Color(0xFF1F7D47),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-          const SizedBox(height: 18),
+          const SizedBox(height: 22),
           if (points.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 28),
@@ -371,7 +349,7 @@ class _AdminTrendChartCardState extends State<AdminTrendChartCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
-                  height: 170,
+                  height: 180,
                   width: 24,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -395,29 +373,46 @@ class _AdminTrendChartCardState extends State<AdminTrendChartCard> {
                     children: [
                       LayoutBuilder(
                         builder: (context, constraints) {
-                          void updateTouch(Offset localPos) {
-                            if (points.length <= 1) return;
+                          void updateIndex(Offset localPos) {
+                            if (points.isEmpty) return;
+                            if (points.length == 1) {
+                              if (_touchedIndex != 0) {
+                                setState(() => _touchedIndex = 0);
+                              }
+                              return;
+                            }
                             final step =
                                 constraints.maxWidth / (points.length - 1);
                             final idx = (localPos.dx / step).round().clamp(
                               0,
                               points.length - 1,
                             );
-                            setState(() => _touchedIndex = idx);
+                            if (_touchedIndex != idx) {
+                              setState(() => _touchedIndex = idx);
+                            }
                           }
 
-                          return GestureDetector(
-                            onTapDown: (d) => updateTouch(d.localPosition),
-                            onHorizontalDragUpdate: (d) =>
-                                updateTouch(d.localPosition),
-                            child: SizedBox(
-                              height: 170,
-                              width: double.infinity,
-                              child: CustomPaint(
-                                painter: _SmoothTrendPainter(
-                                  points: points,
-                                  yMax: yMax.toDouble(),
-                                  touchedIndex: _touchedIndex,
+                          return MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            onHover: (event) =>
+                                updateIndex(event.localPosition),
+                            onExit: (_) => setState(() => _touchedIndex = null),
+                            child: GestureDetector(
+                              onTapDown: (d) => updateIndex(d.localPosition),
+                              onHorizontalDragUpdate: (d) =>
+                                  updateIndex(d.localPosition),
+                              child: SizedBox(
+                                height: 180,
+                                width: double.infinity,
+                                child: CustomPaint(
+                                  painter: _SmoothTrendPainter(
+                                    points: points,
+                                    yMax: yMax.toDouble(),
+                                    touchedIndex: _touchedIndex,
+                                    metricPrefix: _selectedMode == 'daily'
+                                        ? 'Aktivitas Harian'
+                                        : 'Pengguna Aktif',
+                                  ),
                                 ),
                               ),
                             ),
@@ -460,10 +455,12 @@ class _SmoothTrendPainter extends CustomPainter {
   final List<TrendChartPoint> points;
   final double yMax;
   final int? touchedIndex;
+  final String metricPrefix;
 
   _SmoothTrendPainter({
     required this.points,
     required this.yMax,
+    required this.metricPrefix,
     this.touchedIndex,
   });
 
@@ -536,11 +533,150 @@ class _SmoothTrendPainter extends CustomPainter {
       canvas.drawCircle(offsets[i], radius, dotFill);
       canvas.drawCircle(offsets[i], radius, dotBorder);
     }
+
+    // Gambar Floating Tooltip gelap saat titik disentuh / di-hover
+    if (touchedIndex != null &&
+        touchedIndex! >= 0 &&
+        touchedIndex! < points.length) {
+      _drawFloatingTooltip(
+        canvas,
+        size,
+        offsets[touchedIndex!],
+        points[touchedIndex!],
+      );
+    }
+  }
+
+  void _drawFloatingTooltip(
+    Canvas canvas,
+    Size size,
+    Offset anchor,
+    TrendChartPoint point,
+  ) {
+    final titlePainter = TextPainter(
+      text: TextSpan(
+        text: point.label,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+
+    final valuePainter = TextPainter(
+      text: TextSpan(
+        text: '$metricPrefix: ${point.value.toInt()}',
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+
+    const padH = 12.0;
+    const padV = 9.0;
+    const swatchSize = 11.0;
+    const swatchGap = 7.0;
+    const rowGap = 5.0;
+    const arrowSize = 6.0;
+
+    final secondRowWidth = swatchSize + swatchGap + valuePainter.width;
+    final boxWidth = math.max(titlePainter.width, secondRowWidth) + (padH * 2);
+    final boxHeight =
+        titlePainter.height + rowGap + valuePainter.height + (padV * 2);
+
+    // Posisi default: di sebelah kiri titik (seperti Nov), atau di bawah titik jika di pojok kanan atas (seperti Rab (9))
+    final bool placeBelow =
+        anchor.dy < boxHeight + 14 && anchor.dx > size.width * 0.55;
+
+    double boxLeft;
+    double boxTop;
+
+    if (placeBelow) {
+      boxLeft = (anchor.dx - boxWidth + 14).clamp(0.0, size.width - boxWidth);
+      boxTop = (anchor.dy + 12).clamp(0.0, size.height - boxHeight);
+    } else if (anchor.dx > boxWidth + 20) {
+      boxLeft = anchor.dx - boxWidth - 12;
+      boxTop = (anchor.dy - boxHeight / 2).clamp(0.0, size.height - boxHeight);
+    } else {
+      boxLeft = (anchor.dx + 12).clamp(0.0, size.width - boxWidth);
+      boxTop = (anchor.dy - boxHeight / 2).clamp(0.0, size.height - boxHeight);
+    }
+
+    final boxRect = Rect.fromLTWH(boxLeft, boxTop, boxWidth, boxHeight);
+    final rrect = RRect.fromRectAndRadius(boxRect, const Radius.circular(8));
+
+    final shadowPaint = Paint()
+      ..color = Colors.black.withValues(alpha: 0.22)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+    canvas.drawRRect(rrect.shift(const Offset(0, 2)), shadowPaint);
+
+    final bgPaint = Paint()..color = const Color(0xFF2B2B2B);
+    canvas.drawRRect(rrect, bgPaint);
+
+    // Segitiga panah kecil menunjuk ke titik data
+    final arrowPath = Path();
+    if (placeBelow) {
+      final tipX = anchor.dx.clamp(boxLeft + 10, boxLeft + boxWidth - 10);
+      arrowPath
+        ..moveTo(tipX, boxTop - arrowSize)
+        ..lineTo(tipX - arrowSize, boxTop)
+        ..lineTo(tipX + arrowSize, boxTop)
+        ..close();
+    } else if (boxLeft < anchor.dx) {
+      final tipY = anchor.dy.clamp(boxTop + 10, boxTop + boxHeight - 10);
+      arrowPath
+        ..moveTo(boxLeft + boxWidth + arrowSize, tipY)
+        ..lineTo(boxLeft + boxWidth, tipY - arrowSize)
+        ..lineTo(boxLeft + boxWidth, tipY + arrowSize)
+        ..close();
+    } else {
+      final tipY = anchor.dy.clamp(boxTop + 10, boxTop + boxHeight - 10);
+      arrowPath
+        ..moveTo(boxLeft - arrowSize, tipY)
+        ..lineTo(boxLeft, tipY - arrowSize)
+        ..lineTo(boxLeft, tipY + arrowSize)
+        ..close();
+    }
+    canvas.drawPath(arrowPath, bgPaint);
+
+    // Teks judul (mis. "Rab (9)" atau "Nov")
+    final titleOffset = Offset(boxLeft + padH, boxTop + padV);
+    titlePainter.paint(canvas, titleOffset);
+
+    // Kotak legend hijau ber-border putih + teks metrik
+    final secondRowTop = titleOffset.dy + titlePainter.height + rowGap;
+    final swatchTop = secondRowTop + (valuePainter.height - swatchSize) / 2;
+    final swatchRect = Rect.fromLTWH(
+      boxLeft + padH,
+      swatchTop,
+      swatchSize,
+      swatchSize,
+    );
+
+    canvas.drawRect(swatchRect, Paint()..color = const Color(0xFF10A828));
+    canvas.drawRect(
+      swatchRect,
+      Paint()
+        ..color = Colors.white
+        ..strokeWidth = 1.2
+        ..style = PaintingStyle.stroke,
+    );
+
+    valuePainter.paint(
+      canvas,
+      Offset(swatchRect.right + swatchGap, secondRowTop),
+    );
   }
 
   @override
   bool shouldRepaint(covariant _SmoothTrendPainter oldDelegate) =>
       oldDelegate.points != points ||
       oldDelegate.yMax != yMax ||
-      oldDelegate.touchedIndex != touchedIndex;
+      oldDelegate.touchedIndex != touchedIndex ||
+      oldDelegate.metricPrefix != metricPrefix;
 }
