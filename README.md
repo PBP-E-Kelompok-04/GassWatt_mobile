@@ -194,4 +194,4 @@ Isi tabel berikut sesuai penggunaan AI yang benar-benar dilakukan dalam pengemba
 - Desain Figma GassWatt: <https://www.figma.com/design/smLsJmdd3R4Z5DMCoHq1xS/GassWatt?node-id=0-1&t=TZGIqgrjTskNhzp8-1>
 - Website GassWatt: <https://arya-dwipa-gasswatt.pws.cs.ui.ac.id/>
 - Dokumentasi Open-Meteo: <https://open-meteo.com/en/docs>
-- Tautan Release APK Github Actions: [soon]
+- Tautan Release APK Github Actions: <https://github.com/PBP-E-Kelompok-04/GassWatt_mobile/releases/tag/v1.0.0>
