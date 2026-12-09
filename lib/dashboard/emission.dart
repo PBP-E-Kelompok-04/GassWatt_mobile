@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:gasswatt_mobile/services/auth_state.dart';
 import 'package:gasswatt_mobile/services/emission_api_client.dart';
+import 'package:gasswatt_mobile/widgets/dashboard/dashboard_header.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
 import 'package:provider/provider.dart';
 
@@ -211,7 +212,7 @@ class _EmissionPageState extends State<EmissionPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _EmissionHeader(compact: compact),
+                  DashboardHeader(compact: compact),
                   SizedBox(height: compact ? 18 : 22),
                   Text(
                     'Mari Kita Lihat Ringkasan\nDampak Kamu.',
@@ -338,98 +339,6 @@ class _EmissionPageState extends State<EmissionPage> {
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-class _EmissionHeader extends StatelessWidget {
-  const _EmissionHeader({required this.compact});
-
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: Row(
-        children: [
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(compact ? 6 : 8),
-                    decoration: const BoxDecoration(
-                      color: _EmissionColors.primaryGreen,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.eco_outlined,
-                      color: Colors.white,
-                      size: compact ? 20 : 22,
-                    ),
-                  ),
-                  SizedBox(width: compact ? 7 : 10),
-                  Text(
-                    'GassWatt',
-                    style: TextStyle(
-                      color: _EmissionColors.darkGreen,
-                      fontSize: compact ? 16 : 20,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerRight,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CircleAvatar(
-                    radius: compact ? 16 : 20,
-                    backgroundColor: const Color(0xFFD8E1D9),
-                    child: Icon(
-                      Icons.person,
-                      color: _EmissionColors.primaryGreen,
-                      size: compact ? 20 : 24,
-                    ),
-                  ),
-                  SizedBox(width: compact ? 6 : 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Nama User',
-                        style: TextStyle(
-                          color: _EmissionColors.darkGreen,
-                          fontSize: compact ? 11 : 13,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        'hannah@ui.ac.id',
-                        style: TextStyle(
-                          color: const Color(0xFF638071),
-                          fontSize: compact ? 9 : 10,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
