@@ -184,6 +184,10 @@ Isi tabel berikut sesuai penggunaan AI yang benar-benar dilakukan dalam pengemba
 | 7 | Login & Registration | Claude | Membantu membangun boilerplate dari contoh tutorial dan tugas serta guards sesuai untuk user login |
 | 8 | Weather | Gemini | Membantu dalam implementasi pengambilan lokasi melalui GPS dan menampilkan map berdasarkan lokasi aktif. |
 | 9 | Diagram batang listrik | Gemini | Membantu dalam mengimplementasikan widget diagram. |
+| 10 | Admin Dashboard, Users, & FAQ| Gemini | Membantu integrasi endpoint API admin dan autentikasi token.|
+| 11 | Diagram Donat & Trend (Admin Dashboard) | Gemini | Membantu mengimplementasikan widget custom chart (donat kategori emisi dan grafik tren) | 
+| 12 | Tipografi Global (Poppins) | Gemini | Membantu konfigurasi bundling font lokal Poppins di pubspec.yaml dan ThemeData tanpa konflik dependency |
+
 
 ## Referensi
 
