@@ -35,18 +35,10 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        Provider<ApiClient>(
-          create: (_) => ApiClient(),
-        ),
-        ChangeNotifierProvider<AuthState>.value(
-          value: auth,
-        ),
-        Provider<WeatherApiClient>(
-          create: (_) => WeatherApiClient(),
-        ),
-        Provider<ElectricityApiClient>(
-          create: (_) => ElectricityApiClient(),
-        ),
+        Provider<ApiClient>(create: (_) => ApiClient()),
+        ChangeNotifierProvider<AuthState>.value(value: auth),
+        Provider<WeatherApiClient>(create: (_) => WeatherApiClient()),
+        Provider<ElectricityApiClient>(create: (_) => ElectricityApiClient()),
       ],
       child: MaterialApp(
         title: 'GassWatt',

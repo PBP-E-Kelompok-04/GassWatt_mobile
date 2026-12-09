@@ -20,8 +20,10 @@ class WeatherRecommendationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final recommendation = weatherData?['recommendations'] as Map<String, dynamic>?;
-    final items = recommendation?[selectedCategory.toLowerCase()] as List<dynamic>? ?? [];
+    final recommendation =
+        weatherData?['recommendations'] as Map<String, dynamic>?;
+    final items =
+        recommendation?[selectedCategory.toLowerCase()] as List<dynamic>? ?? [];
     return WeatherCard(
       color: Color.fromARGB(255, 248, 252, 249),
       children: [
@@ -54,13 +56,18 @@ class WeatherRecommendationCard extends StatelessWidget {
         if (isLoadingWeather)
           const Text('Memuat rekomendasi...')
         else if (weatherData == null)
-          const Text('Pilih lokasi dan muat cuaca untuk mendapatkan rekomendasi ramah lingkungan.')
+          const Text(
+            'Pilih lokasi dan muat cuaca untuk mendapatkan rekomendasi ramah lingkungan.',
+          )
         else
           for (final item in items)
             Container(
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: const Color(0xFFE6F4EA), borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE6F4EA),
+                borderRadius: BorderRadius.circular(14),
+              ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -71,14 +78,28 @@ class WeatherRecommendationCard extends StatelessWidget {
                     fit: BoxFit.contain,
                   ),
                   const SizedBox(width: 10),
-                  Expanded(child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(item['title'].toString(), style: const TextStyle(fontWeight: FontWeight.bold, color: Color.fromARGB(255, 19, 60, 43))),
-                      const SizedBox(height: 4),
-                      Text(item['desc'].toString(), style: const TextStyle(color: Color(0xFF456658), fontSize: 13)),
-                    ],
-                  )),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item['title'].toString(),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Color.fromARGB(255, 19, 60, 43),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          item['desc'].toString(),
+                          style: const TextStyle(
+                            color: Color(0xFF456658),
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),

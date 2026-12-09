@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 
 class DashboardHeader extends StatelessWidget {
-  const DashboardHeader({super.key, required this.username, required this.email});
+  const DashboardHeader({
+    super.key,
+    required this.username,
+    required this.email,
+  });
   final String username;
   final String email;
 

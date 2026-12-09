@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 
 class DashboardGreeting extends StatelessWidget {
-  const DashboardGreeting({super.key, required this.username, required this.text});
+  const DashboardGreeting({
+    super.key,
+    required this.username,
+    required this.text,
+  });
   final String text;
   final String username;
 

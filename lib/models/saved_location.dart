@@ -5,12 +5,12 @@ part 'saved_location.g.dart';
 @JsonSerializable(fieldRename: FieldRename.snake)
 class SavedLocation {
   const SavedLocation({
-      this.id,
-      required this.name,
-      required this.latitude,
-      required this.longitude,
-      this.isActive = false,
-      this.createdAt,
+    this.id,
+    required this.name,
+    required this.latitude,
+    required this.longitude,
+    this.isActive = false,
+    this.createdAt,
   });
 
   @JsonKey(includeToJson: false)
@@ -26,7 +26,8 @@ class SavedLocation {
   @JsonKey(includeToJson: false)
   final DateTime? createdAt;
 
-  factory SavedLocation.fromJson(Map<String, dynamic> json) => _$SavedLocationFromJson(json);
+  factory SavedLocation.fromJson(Map<String, dynamic> json) =>
+      _$SavedLocationFromJson(json);
 
   Map<String, dynamic> toJson() => _$SavedLocationToJson(this);
 }

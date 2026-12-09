@@ -58,16 +58,20 @@ class WeatherLocationCard extends StatelessWidget {
             hintText: 'Ketik nama Kota/daerah',
             prefixIcon: IconButton(
               icon: const Icon(Icons.search),
-              onPressed: isBusy ? null : () => searchLocations(locationController.text),
+              onPressed: isBusy
+                  ? null
+                  : () => searchLocations(locationController.text),
             ),
             suffixIcon: IconButton(
               icon: const Icon(Icons.close),
-              onPressed: isBusy ? null : () {
-               locationController.clear();
-                clearSearch();
-              }
+              onPressed: isBusy
+                  ? null
+                  : () {
+                      locationController.clear();
+                      clearSearch();
+                    },
             ),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
 
@@ -95,11 +99,20 @@ class WeatherLocationCard extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            OutlinedButton(onPressed: isBusy ? null : getCurrentLocation, child: const Text('GPS Perangkat')),
+            OutlinedButton(
+              onPressed: isBusy ? null : getCurrentLocation,
+              child: const Text('GPS Perangkat'),
+            ),
             ElevatedButton(
-              onPressed: selectedLocation == null || isBusy ? null : saveLocation,
-              style: ElevatedButton.styleFrom(backgroundColor: Color.fromARGB(255, 19, 60, 43), foregroundColor: Colors.white), 
-              child: const Text('Simpan Lokasi'))
+              onPressed: selectedLocation == null || isBusy
+                  ? null
+                  : saveLocation,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Color.fromARGB(255, 19, 60, 43),
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Simpan Lokasi'),
+            ),
           ],
         ),
 
@@ -108,15 +121,15 @@ class WeatherLocationCard extends StatelessWidget {
           title: Text('Lokasi Tersimpan'),
           children: [
             if (savedLocations.isEmpty)
-              const ListTile(
-                title: Text('Belum ada lokasi tersimpan'),
-              )
-            else 
+              const ListTile(title: Text('Belum ada lokasi tersimpan'))
+            else
               for (final location in savedLocations)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(
-                    location.isActive ? Icons.check_circle : Icons.location_on_outlined,
+                    location.isActive
+                        ? Icons.check_circle
+                        : Icons.location_on_outlined,
                     color: Color.fromARGB(255, 19, 60, 43),
                   ),
                   title: Text(location.name),
@@ -127,15 +140,22 @@ class WeatherLocationCard extends StatelessWidget {
                     children: [
                       IconButton(
                         icon: const Icon(Icons.edit),
-                        onPressed: isBusy ? null : () => updateLocation(location),
+                        onPressed: isBusy
+                            ? null
+                            : () => updateLocation(location),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.delete_outline, color: Colors.red),
-                        onPressed: isBusy ? null : () => deleteLocation(location),
-                      )
+                        icon: const Icon(
+                          Icons.delete_outline,
+                          color: Colors.red,
+                        ),
+                        onPressed: isBusy
+                            ? null
+                            : () => deleteLocation(location),
+                      ),
                     ],
                   ),
-                )
+                ),
           ],
         ),
       ],

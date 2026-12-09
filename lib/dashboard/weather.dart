@@ -23,6 +23,7 @@ class _WeatherPageState extends State<WeatherPage> {
   late final String token;
   late final WeatherApiClient api;
   final TextEditingController locationController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
 
   SavedLocation? selectedLocation;
   List<SavedLocation> searchResults = [];
@@ -37,7 +38,8 @@ class _WeatherPageState extends State<WeatherPage> {
   bool isLoadingWeather = false;
   bool isSavingLocation = false;
   bool isLoadingGPS = false;
-  bool get isBusy => isSearch || isLoadingWeather || isSavingLocation || isLoadingGPS;
+  bool get isBusy =>
+      isSearch || isLoadingWeather || isSavingLocation || isLoadingGPS;
   String? error;
 
   @override
@@ -148,9 +150,8 @@ class _WeatherPageState extends State<WeatherPage> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal mengambil lokasi: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Gagal mengambil lokasi: $e')));
     }
   }
 
@@ -177,9 +178,8 @@ class _WeatherPageState extends State<WeatherPage> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal menyimpan lokasi: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Gagal menyimpan lokasi: $e')));
     } finally {
       if (mounted) {
         setState(() => isSavingLocation = false);
@@ -207,9 +207,9 @@ class _WeatherPageState extends State<WeatherPage> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal mengaktifkan lokasi: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Gagal mengaktifkan lokasi: $e')));
     } finally {
       if (mounted) {
         setState(() => isSavingLocation = false);
@@ -222,7 +222,6 @@ class _WeatherPageState extends State<WeatherPage> {
 
     if (id == null || isSavingLocation) return;
 
-    final _formKey = GlobalKey<FormState>();
     String name = location.name;
 
     final newName = await showDialog<String>(
@@ -248,7 +247,7 @@ class _WeatherPageState extends State<WeatherPage> {
                 border: OutlineInputBorder(),
               ),
             ),
-          ),   
+          ),
           actions: [
             TextButton(
               onPressed: () {
@@ -295,9 +294,8 @@ class _WeatherPageState extends State<WeatherPage> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal mengubah lokasi: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Gagal mengubah lokasi: $e')));
     } finally {
       if (mounted) {
         setState(() => isSavingLocation = false);
@@ -327,10 +325,7 @@ class _WeatherPageState extends State<WeatherPage> {
               onPressed: () {
                 Navigator.pop(context, true);
               },
-              child: const Text(
-                'Hapus',
-                style: TextStyle(color: Colors.red),
-              ),
+              child: const Text('Hapus', style: TextStyle(color: Colors.red)),
             ),
           ],
         );
@@ -359,15 +354,14 @@ class _WeatherPageState extends State<WeatherPage> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Lokasi berhasil dihapus.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Lokasi berhasil dihapus.')));
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal menghapus lokasi: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Gagal menghapus lokasi: $e')));
     } finally {
       if (mounted) {
         setState(() => isSavingLocation = false);
@@ -418,9 +412,8 @@ class _WeatherPageState extends State<WeatherPage> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.toString())));
     } finally {
       if (mounted) {
         setState(() => isLoadingGPS = false);
@@ -456,9 +449,12 @@ class _WeatherPageState extends State<WeatherPage> {
                 Expanded(
                   child: ListView(
                     children: [
-                      DashboardHeader(username: username, email: email,),
+                      DashboardHeader(username: username, email: email),
                       const SizedBox(height: 22),
-                      DashboardGreeting(username: username, text: 'Mari lihat cuaca dan rekomendasimu hari ini!'),
+                      DashboardGreeting(
+                        username: username,
+                        text: 'Mari lihat cuaca dan rekomendasimu hari ini!',
+                      ),
                       const SizedBox(height: 22),
                       CurrentWeatherCard(
                         selectedLocation: selectedLocation,

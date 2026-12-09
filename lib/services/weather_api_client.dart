@@ -1,8 +1,8 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:gasswatt_mobile/config.dart';
 import 'package:gasswatt_mobile/models/saved_location.dart';
-
 
 class ApiException implements Exception {
   const ApiException(this.statusCode, this.message);
@@ -16,7 +16,7 @@ class ApiException implements Exception {
 
 class WeatherApiClient {
   WeatherApiClient({this.baseUrl = apiBaseUrl, http.Client? client})
-      : _client = client ?? http.Client();
+    : _client = client ?? http.Client();
 
   final String baseUrl;
   final http.Client _client;
@@ -25,16 +25,11 @@ class WeatherApiClient {
 
   Future<List<SavedLocation>> searchLocations(
     String query, {
-      required String token
+    required String token,
   }) async {
     final response = await _client.get(
-      _uri('/api/v1/weather/search/').replace(
-        queryParameters: {'q': query},
-      ),
-      headers: {
-        'Accept': 'application/json',
-        'Authorization': 'Token $token',
-      }
+      _uri('/api/v1/weather/search/').replace(queryParameters: {'q': query}),
+      headers: {'Accept': 'application/json', 'Authorization': 'Token $token'},
     );
 
     _ensureSuccess(response);
@@ -42,26 +37,24 @@ class WeatherApiClient {
     final decoded = jsonDecode(response.body) as Map<String, dynamic>;
     final results = decoded['results'] as List<dynamic>;
 
-    return results.map((item) => SavedLocation.fromJson(item as Map<String, dynamic>))
-                  .toList();
+    return results
+        .map((item) => SavedLocation.fromJson(item as Map<String, dynamic>))
+        .toList();
   }
 
   Future<Map<String, dynamic>> getWeather(
     double latitude,
     double longitude, {
-      required String token,
+    required String token,
   }) async {
     final response = await _client.get(
       _uri('/api/v1/weather/current/').replace(
         queryParameters: {
           'lat': latitude.toString(),
           'lon': longitude.toString(),
-        }
+        },
       ),
-      headers: {
-        'Accept': 'application/json',
-        'Authorization': 'Token $token',
-      }
+      headers: {'Accept': 'application/json', 'Authorization': 'Token $token'},
     );
 
     _ensureSuccess(response);
@@ -71,15 +64,10 @@ class WeatherApiClient {
     return decoded;
   }
 
-  Future<List<SavedLocation>> getSavedLocations ({
-    required String token,
-  }) async {
+  Future<List<SavedLocation>> getSavedLocations({required String token}) async {
     final response = await _client.get(
       _uri('/api/v1/weather/locations/'),
-      headers: {
-        'Accept': 'application/json',
-        'Authorization': 'Token $token',
-      }
+      headers: {'Accept': 'application/json', 'Authorization': 'Token $token'},
     );
 
     _ensureSuccess(response);
@@ -87,13 +75,14 @@ class WeatherApiClient {
     final decoded = jsonDecode(response.body) as Map<String, dynamic>;
     final results = decoded['results'] as List<dynamic>;
 
-    return results.map((item) => SavedLocation.fromJson(item as Map<String, dynamic>))
-                  .toList();
+    return results
+        .map((item) => SavedLocation.fromJson(item as Map<String, dynamic>))
+        .toList();
   }
 
   Future<SavedLocation> saveLocation(
     SavedLocation location, {
-      required String token,
+    required String token,
   }) async {
     final response = await _client.post(
       _uri('/api/v1/weather/locations/'),
@@ -113,8 +102,9 @@ class WeatherApiClient {
   }
 
   Future<SavedLocation> updateLocation(
-    int id, String name, {
-      required String token,
+    int id,
+    String name, {
+    required String token,
   }) async {
     final response = await _client.patch(
       _uri('/api/v1/weather/locations/$id/'),
@@ -133,10 +123,7 @@ class WeatherApiClient {
     return SavedLocation.fromJson(decoded['location'] as Map<String, dynamic>);
   }
 
-  Future<void> deleteLocation(
-    int id, {
-      required String token,
-  }) async {
+  Future<void> deleteLocation(int id, {required String token}) async {
     final response = await _client.delete(
       _uri('/api/v1/weather/locations/$id/'),
       headers: {'Authorization': 'Token $token'},
@@ -147,14 +134,11 @@ class WeatherApiClient {
 
   Future<SavedLocation> activateLocation(
     int id, {
-      required String token,
+    required String token,
   }) async {
     final response = await _client.post(
       _uri('/api/v1/weather/locations/$id/activate/'),
-      headers: {
-        'Accept': 'application/json',
-        'Authorization': 'Token $token',
-      }
+      headers: {'Accept': 'application/json', 'Authorization': 'Token $token'},
     );
 
     _ensureSuccess(response);

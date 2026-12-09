@@ -20,7 +20,7 @@ class CurrentWeatherCard extends StatelessWidget {
   final String? error;
   final VoidCallback loadWeather;
   final bool isBusy;
-  
+
   String weatherValue(String key, [String unit = '']) {
     final value = weatherData?[key];
     if (value == null) return '-';
@@ -38,8 +38,11 @@ class CurrentWeatherCard extends StatelessWidget {
           children: [
             Icon(Icons.location_on, color: Colors.red),
             SizedBox(width: 6),
-            Expanded(child: Text(selectedLocation?.name ?? 'Belum Memilih Lokasi'))
-        ]),
+            Expanded(
+              child: Text(selectedLocation?.name ?? 'Belum Memilih Lokasi'),
+            ),
+          ],
+        ),
 
         const SizedBox(height: 12),
         Row(
@@ -49,19 +52,22 @@ class CurrentWeatherCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    weatherData == null ? '--°C' : weatherValue('temperature', '°C'),
+                    weatherData == null
+                        ? '--°C'
+                        : weatherValue('temperature', '°C'),
                     style: TextStyle(
-                      fontSize: 48, 
-                      fontWeight: FontWeight.bold, 
-                      color: Color.fromARGB(255, 19, 60, 43)
+                      fontSize: 48,
+                      fontWeight: FontWeight.bold,
+                      color: Color.fromARGB(255, 19, 60, 43),
                     ),
                   ),
                   Text(
-                    weatherData?['weather_desc']?.toString() ?? 'Pilih Lokasi Anda',
-                    style: TextStyle(fontSize: 18)
+                    weatherData?['weather_desc']?.toString() ??
+                        'Pilih Lokasi Anda',
+                    style: TextStyle(fontSize: 18),
                   ),
                 ],
-              )
+              ),
             ),
             if (weatherData?['weather_icon'] != null)
               Image.network(
@@ -79,8 +85,10 @@ class CurrentWeatherCard extends StatelessWidget {
           Text(error!, style: const TextStyle(color: Colors.red)),
 
         if (weatherData != null)
-          Text('Data: ${weatherValue('observed_at')} (${weatherValue('timezone')})'),
-          
+          Text(
+            'Data: ${weatherValue('observed_at')} (${weatherValue('timezone')})',
+          ),
+
         TextButton.icon(
           onPressed: selectedLocation == null || isBusy ? null : loadWeather,
           icon: const Icon(Icons.refresh),
@@ -89,12 +97,33 @@ class CurrentWeatherCard extends StatelessWidget {
 
         Container(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-          decoration: BoxDecoration(color: Color.fromARGB(255, 230, 242, 233), borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(
+            color: Color.fromARGB(255, 230, 242, 233),
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Row(
             children: [
-              Expanded(child: WeatherStat(icon: weatherData?['icons']?['uv'], label: 'UV Index', value: weatherValue('uv_index', ''))),
-              Expanded(child: WeatherStat(icon: weatherData?['icons']?['rain'], label: 'Curah Hujan', value: weatherValue('precipitation', ' mm'))),
-              Expanded(child: WeatherStat(icon: weatherData?['icons']?['pop'], label: 'Peluang Hujan', value: weatherValue('pop', '%'))),
+              Expanded(
+                child: WeatherStat(
+                  icon: weatherData?['icons']?['uv'],
+                  label: 'UV Index',
+                  value: weatherValue('uv_index', ''),
+                ),
+              ),
+              Expanded(
+                child: WeatherStat(
+                  icon: weatherData?['icons']?['rain'],
+                  label: 'Curah Hujan',
+                  value: weatherValue('precipitation', ' mm'),
+                ),
+              ),
+              Expanded(
+                child: WeatherStat(
+                  icon: weatherData?['icons']?['pop'],
+                  label: 'Peluang Hujan',
+                  value: weatherValue('pop', '%'),
+                ),
+              ),
             ],
           ),
         ),

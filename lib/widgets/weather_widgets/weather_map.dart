@@ -4,10 +4,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:gasswatt_mobile/models/saved_location.dart';
 
 class WeatherMap extends StatelessWidget {
-  const WeatherMap({
-    super.key,
-    required this.selectedLocation,
-  });
+  const WeatherMap({super.key, required this.selectedLocation});
 
   final SavedLocation? selectedLocation;
 
@@ -26,7 +23,11 @@ class WeatherMap extends StatelessWidget {
         child: const Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.map_outlined, size: 48, color: Color.fromARGB(255, 19, 60, 43))
+            Icon(
+              Icons.map_outlined,
+              size: 48,
+              color: Color.fromARGB(255, 19, 60, 43),
+            ),
           ],
         ),
       );
@@ -40,17 +41,11 @@ class WeatherMap extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: FlutterMap(
-          key: ValueKey(
-            '${location.latitude},${location.longitude}',
-          ),
-          options: MapOptions(
-            initialCenter: point,
-            initialZoom: 13,
-          ),
+          key: ValueKey('${location.latitude},${location.longitude}'),
+          options: MapOptions(initialCenter: point, initialZoom: 13),
           children: [
             TileLayer(
-              urlTemplate:
-                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
               userAgentPackageName: 'com.example.gasswatt_mobile',
             ),
             MarkerLayer(
