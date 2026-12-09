@@ -23,11 +23,16 @@ class LeftDrawer extends StatelessWidget {
     ('Profile', Icons.person_outline, '/profile'),
   ];
 
-  static const _adminDestination = (
-    'Admin Dashboard',
-    Icons.admin_panel_settings_outlined,
-    '/admin-dashboard',
-  );
+  static const _adminDestinations = [
+    ('Home', Icons.home_outlined, '/home'),
+    (
+      'Dashboard Admin',
+      Icons.admin_panel_settings_outlined,
+      '/admin-dashboard',
+    ),
+    ('Kelola Pengguna', Icons.manage_accounts_outlined, '/admin-users'),
+    ('Kelola FAQ', Icons.question_answer_outlined, '/admin-faq'),
+  ];
 
   Future<void> _logout(BuildContext context, AuthState auth) async {
     final navigator = Navigator.of(context);
@@ -40,20 +45,23 @@ class LeftDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     // watch: the menu updates as soon as the user logs in or out.
     final auth = context.watch<AuthState>();
+    final currentRoute = ModalRoute.of(context)?.settings.name;
 
-    final destinations = auth.isLoggedIn
-        ? [..._userDestinations, if (auth.isAdmin) _adminDestination]
-        : _guestDestinations;
+    final destinations = !auth.isLoggedIn
+        ? _guestDestinations
+        : (auth.isAdmin ? _adminDestinations : _userDestinations);
 
     return Drawer(
       child: ListView(
         children: [
-          const DrawerHeader(
-            decoration: BoxDecoration(color: Colors.indigo),
+          DrawerHeader(
+            decoration: BoxDecoration(
+              color: auth.isAdmin ? const Color(0xFF133C2B) : Colors.indigo,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'GassWatt',
                   style: TextStyle(
                     fontSize: 30,
@@ -61,10 +69,10 @@ class LeftDrawer extends StatelessWidget {
                     color: Colors.white,
                   ),
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 Text(
-                  'Navigasi aplikasi',
-                  style: TextStyle(fontSize: 15, color: Colors.white),
+                  auth.isAdmin ? 'Admin Portal' : 'Navigasi aplikasi',
+                  style: const TextStyle(fontSize: 15, color: Colors.white),
                 ),
               ],
             ),
@@ -73,7 +81,17 @@ class LeftDrawer extends StatelessWidget {
             ListTile(
               leading: Icon(icon),
               title: Text(title),
-              onTap: () => Navigator.pushReplacementNamed(context, route),
+              selected: currentRoute == route,
+              selectedColor: auth.isAdmin
+                  ? const Color(0xFF133C2B)
+                  : Colors.indigo,
+              onTap: () {
+                if (currentRoute == route) {
+                  Navigator.pop(context);
+                } else {
+                  Navigator.pushReplacementNamed(context, route);
+                }
+              },
             ),
           if (auth.isLoggedIn) ...[
             const Divider(),
