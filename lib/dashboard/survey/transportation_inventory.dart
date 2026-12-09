@@ -38,6 +38,11 @@ class TransportationInventory extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final totalEmission = entries.fold<double>(
+      0,
+      (total, entry) => total + entry.dailyEmissionCo2,
+    );
+
     return Container(
       padding: EdgeInsets.all(compact ? 14 : 20),
       decoration: BoxDecoration(
@@ -165,6 +170,70 @@ class TransportationInventory extends StatelessWidget {
                 ),
               ),
             ),
+          if (!isLoading && error == null) ...[
+            const SizedBox(height: 4),
+            _TransportationSummary(
+              count: entries.length,
+              totalEmission: totalEmission,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _TransportationSummary extends StatelessWidget {
+  const _TransportationSummary({
+    required this.count,
+    required this.totalEmission,
+  });
+
+  final int count;
+  final double totalEmission;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE2F0E6),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Total emisi transportasi harian',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF133C2B),
+                  ),
+                ),
+                Text(
+                  'Dari $count moda transportasi',
+                  style: const TextStyle(fontSize: 11),
+                ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                totalEmission.toStringAsFixed(2),
+                style: const TextStyle(
+                  fontSize: 23,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF116749),
+                ),
+              ),
+              const Text('kg CO₂e/hari', style: TextStyle(fontSize: 11)),
+            ],
+          ),
         ],
       ),
     );

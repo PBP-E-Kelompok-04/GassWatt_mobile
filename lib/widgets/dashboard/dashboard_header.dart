@@ -29,6 +29,10 @@ class _DashboardHeaderState extends State<DashboardHeader> {
         final profile = snapshot.data;
         final username =
             auth.username ?? profile?['username']?.toString() ?? 'Nama User';
+        final pfp = profile?['pfp']?.toString();
+        final avatarUrl = pfp == null || pfp.isEmpty
+            ? null
+            : Uri.parse(auth.apiBaseUrl).resolve(pfp).toString();
         final email =
             profile?['email']?.toString() ??
             (snapshot.hasError
@@ -40,6 +44,7 @@ class _DashboardHeaderState extends State<DashboardHeader> {
         return _DashboardHeaderContent(
           username: username,
           email: email,
+          avatarUrl: avatarUrl,
           compact: widget.compact,
           hasError: snapshot.hasError,
         );
@@ -52,17 +57,20 @@ class _DashboardHeaderContent extends StatelessWidget {
   const _DashboardHeaderContent({
     required this.username,
     required this.email,
+    required this.avatarUrl,
     required this.compact,
     required this.hasError,
   });
 
   final String username;
   final String email;
+  final String? avatarUrl;
   final bool compact;
   final bool hasError;
 
   @override
   Widget build(BuildContext context) {
+    final avatarUrl = this.avatarUrl;
     return SizedBox(
       width: double.infinity,
       child: Row(
@@ -110,11 +118,16 @@ class _DashboardHeaderContent extends StatelessWidget {
                   CircleAvatar(
                     radius: compact ? 16 : 20,
                     backgroundColor: const Color(0xFFD8E1D9),
-                    child: Icon(
-                      Icons.person,
-                      color: const Color(0xFF198754),
-                      size: compact ? 20 : 24,
-                    ),
+                    backgroundImage: avatarUrl == null
+                        ? null
+                        : NetworkImage(avatarUrl),
+                    child: avatarUrl == null
+                        ? Icon(
+                            Icons.person,
+                            color: const Color(0xFF198754),
+                            size: compact ? 20 : 24,
+                          )
+                        : null,
                   ),
                   SizedBox(width: compact ? 6 : 10),
                   Column(

@@ -13,6 +13,13 @@ void main() {
       id: 'transport-1',
       transportMode: 'krl_mrt_lrt',
       dailyDistanceKm: 6,
+      dailyEmissionCo2: 0.4,
+    );
+    const otherEntry = TransportationSurvey(
+      id: 'transport-2',
+      transportMode: 'busway',
+      dailyDistanceKm: 5,
+      dailyEmissionCo2: 0.85,
     );
 
     await tester.pumpWidget(
@@ -21,7 +28,7 @@ void main() {
           body: SingleChildScrollView(
             child: TransportationInventory(
               compact: false,
-              entries: const [entry],
+              entries: const [entry, otherEntry],
               filteredEntries: const [entry],
               selectedMode: null,
               isSaving: false,
@@ -39,9 +46,19 @@ void main() {
       ),
     );
 
-    expect(find.text('1 moda transportasi'), findsOneWidget);
+    expect(find.text('2 moda transportasi'), findsOneWidget);
     expect(find.text('KRL / MRT / LRT'), findsOneWidget);
     expect(find.text('6 Km'), findsOneWidget);
+    expect(find.text('Total emisi transportasi harian'), findsOneWidget);
+    expect(find.text('Dari 2 moda transportasi'), findsOneWidget);
+    expect(find.text('1.25'), findsOneWidget);
+    expect(find.text('kg CO₂e/hari'), findsOneWidget);
+    expect(
+      tester.getCenter(find.text('1.25')).dx,
+      greaterThan(
+        tester.getCenter(find.text('Total emisi transportasi harian')).dx,
+      ),
+    );
 
     await tester.tap(find.text('Edit'));
     await tester.tap(find.text('Hapus'));
