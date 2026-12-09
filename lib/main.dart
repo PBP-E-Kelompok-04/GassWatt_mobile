@@ -10,6 +10,8 @@ import 'package:gasswatt_mobile/dashboard/emission.dart';
 import 'package:gasswatt_mobile/dashboard/profile.dart';
 import 'package:gasswatt_mobile/dashboard/survey.dart';
 import 'package:gasswatt_mobile/dashboard/weather.dart';
+import 'package:gasswatt_mobile/public/about.dart';
+import 'package:gasswatt_mobile/public/faq.dart';
 import 'package:gasswatt_mobile/home_page.dart';
 import 'package:provider/provider.dart';
 
@@ -50,6 +52,17 @@ class MyApp extends StatelessWidget {
         },
         home: const MyHomePage(title: 'GassWatt'),
       ),
+      routes: {
+        '/home': (context) => const MyHomePage(title: 'GassWatt'),
+        '/dashboard': (context) => const DashboardPage(),
+        '/survey': (context) => const SurveyPage(),
+        '/weather': (context) => const WeatherPage(),
+        '/emission': (context) => const EmissionPage(),
+        // Public Page
+        '/about': (context) => const AboutPage(),
+        '/faq': (context) => const FaqPage(),
+      },
+      home: const MyHomePage(title: 'GassWatt'),
     );
   }
 }
