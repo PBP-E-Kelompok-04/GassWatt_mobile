@@ -42,7 +42,10 @@ class MyApp extends StatelessWidget {
       ],
       child: MaterialApp(
         title: 'GassWatt',
-        theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
+        theme: ThemeData(
+          colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+          fontFamily: 'Poppins',
+        ),
         routes: {
           '/home': (context) => const MyHomePage(title: 'GassWatt'),
           '/about': (context) => const AboutPage(),
