@@ -126,7 +126,7 @@ Aplikasi mobile **GassWatt** berkomunikasi dengan server aplikasi web Django yan
 | `/api/v1/users/me/` | `GET`, `PATCH`, `DELETE` | Melihat, memperbarui sebagian data profil, atau menghapus akun pengguna yang sedang login. |
 | `/api/v1/users/me/password/` | `PUT` | Mengubah kata sandi akun pengguna yang sedang login. |
 | `/api/v1/validate-field/` | `POST` | Memvalidasi ketersediaan atau format kolom input (seperti username atau email) secara real-time. |
-| `/api/v1/electricity/chart//` | `GET` | Mengambil data 7 hari terakhir penggunaan listrik untuk tabel. |
+| `/api/v1/electricity/chart/` | `GET` | Mengambil data 7 hari terakhir penggunaan listrik untuk tabel. |
 
 
 ---
@@ -182,6 +182,8 @@ Isi tabel berikut sesuai penggunaan AI yang benar-benar dilakukan dalam pengemba
 | 5 | FAQ | Gemini & Chat GPT | Membantu implementasi pengelolaan tampilan daftar FAQ |
 | 6 | Home & About | Gemini & Chat GPT | Membantu penyusunan layout dan konsistensi design halaman |
 | 7 | Login & Registration | Claude | Membantu membangun boilerplate dari contoh tutorial dan tugas serta guards sesuai untuk user login |
+| 8 | Weather | Gemini | Membantu dalam implementasi pengambilan lokasi melalui GPS dan menampilkan map berdasarkan lokasi aktif. |
+| 9 | Diagram batang listrik | Gemini | Membantu dalam mengimplementasikan widget diagram. |
 
 ## Referensi
 
