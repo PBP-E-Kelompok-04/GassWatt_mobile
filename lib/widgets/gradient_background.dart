@@ -15,7 +15,11 @@ class GradientBackground extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFFE9F7E4), Color(0xFFF7FCF5), Color(0xFFEEF9E6)],
+                colors: [
+                  Color(0xFFE9F7E4),
+                  Color(0xFFF7FCF5),
+                  Color(0xFFEEF9E6),
+                ],
                 stops: [0.0, 0.45, 1.0],
               ),
             ),
@@ -45,16 +49,42 @@ class GradientBackground extends StatelessWidget {
             ),
           ),
         ),
-        const _Decor(icon: Icons.eco, size: 120, alignment: Alignment(1.05, -0.8), angle: 0.5),
-        const _Decor(icon: Icons.bolt, size: 70, alignment: Alignment(-0.95, -0.35), angle: -0.3),
-        const _Decor(icon: Icons.recycling, size: 90, alignment: Alignment(0.95, 0.35), angle: 0.2),
-        const _Decor(icon: Icons.water_drop_outlined, size: 60, alignment: Alignment(-0.8, 0.7), angle: 0),
-        const _Decor(icon: Icons.eco_outlined, size: 140, alignment: Alignment(-1.1, 1.0), angle: -0.6),
+        const _Decor(
+          icon: Icons.eco,
+          size: 120,
+          alignment: Alignment(1.05, -0.8),
+          angle: 0.5,
+        ),
+        const _Decor(
+          icon: Icons.bolt,
+          size: 70,
+          alignment: Alignment(-0.95, -0.35),
+          angle: -0.3,
+        ),
+        const _Decor(
+          icon: Icons.recycling,
+          size: 90,
+          alignment: Alignment(0.95, 0.35),
+          angle: 0.2,
+        ),
+        const _Decor(
+          icon: Icons.water_drop_outlined,
+          size: 60,
+          alignment: Alignment(-0.8, 0.7),
+          angle: 0,
+        ),
+        const _Decor(
+          icon: Icons.eco_outlined,
+          size: 140,
+          alignment: Alignment(-1.1, 1.0),
+          angle: -0.6,
+        ),
         Positioned.fill(child: child),
       ],
     );
   }
 }
+
 class _Decor extends StatelessWidget {
   const _Decor({
     required this.icon,

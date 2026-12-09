@@ -72,7 +72,8 @@ class AboutPage extends StatelessWidget {
                       children: [
                         TextSpan(text: 'GassWatt', style: _highlight),
                         TextSpan(
-                          text: ' adalah platform yang membantu pengguna '
+                          text:
+                              ' adalah platform yang membantu pengguna '
                               'memahami dan mengevaluasi jejak karbon dari '
                               'aktivitas sehari-hari.',
                         ),
@@ -90,12 +91,16 @@ class AboutPage extends StatelessWidget {
                     TextSpan(
                       children: [
                         TextSpan(
-                          text: 'Melalui pencatatan listrik, transportasi, dan '
+                          text:
+                              'Melalui pencatatan listrik, transportasi, dan '
                               'barang guna ulang, ',
                         ),
                         TextSpan(text: 'GassWatt', style: _highlight),
                         TextSpan(text: ' mendorong gaya hidup yang '),
-                        TextSpan(text: 'lebih ramah lingkungan', style: _highlight),
+                        TextSpan(
+                          text: 'lebih ramah lingkungan',
+                          style: _highlight,
+                        ),
                         TextSpan(text: '.'),
                       ],
                     ),
@@ -109,7 +114,9 @@ class AboutPage extends StatelessWidget {
                   const SizedBox(height: 22),
                   const Row(
                     children: [
-                      Expanded(child: _Pillar(icon: Icons.bolt, label: 'Listrik')),
+                      Expanded(
+                        child: _Pillar(icon: Icons.bolt, label: 'Listrik'),
+                      ),
                       SizedBox(width: 10),
                       Expanded(
                         child: _Pillar(
@@ -119,7 +126,10 @@ class AboutPage extends StatelessWidget {
                       ),
                       SizedBox(width: 10),
                       Expanded(
-                        child: _Pillar(icon: Icons.recycling, label: 'Reusable'),
+                        child: _Pillar(
+                          icon: Icons.recycling,
+                          label: 'Reusable',
+                        ),
                       ),
                     ],
                   ),
@@ -151,11 +161,13 @@ class AboutPage extends StatelessWidget {
                         ),
                         _MissionItem(
                           number: 2,
-                          text: 'Memberikan rekomendasi berbasis data dan cuaca.',
+                          text:
+                              'Memberikan rekomendasi berbasis data dan cuaca.',
                         ),
                         _MissionItem(
                           number: 3,
-                          text: 'Meningkatkan kesadaran gaya hidup rendah emisi.',
+                          text:
+                              'Meningkatkan kesadaran gaya hidup rendah emisi.',
                         ),
                       ],
                     ),
@@ -294,7 +306,11 @@ class _MissionItem extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.45),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                height: 1.45,
+              ),
             ),
           ),
         ],

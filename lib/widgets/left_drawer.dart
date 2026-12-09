@@ -42,10 +42,7 @@ class LeftDrawer extends StatelessWidget {
     final auth = context.watch<AuthState>();
 
     final destinations = auth.isLoggedIn
-        ? [
-            ..._userDestinations,
-            if (auth.isAdmin) _adminDestination,
-          ]
+        ? [..._userDestinations, if (auth.isAdmin) _adminDestination]
         : _guestDestinations;
 
     return Drawer(

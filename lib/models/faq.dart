@@ -14,17 +14,17 @@ class Faq {
   final bool isActive;
 
   factory Faq.fromJson(Map<String, dynamic> json) => Faq(
-        id: json['id'] as int?,
-        question: json['question'] as String? ?? '',
-        answer: json['answer'] as String? ?? '',
-        order: json['order'] as int? ?? 0,
-        isActive: json['is_active'] as bool? ?? true,
-      );
+    id: json['id'] as int?,
+    question: json['question'] as String? ?? '',
+    answer: json['answer'] as String? ?? '',
+    order: json['order'] as int? ?? 0,
+    isActive: json['is_active'] as bool? ?? true,
+  );
 
   Map<String, dynamic> toJson() => {
-        'question': question,
-        'answer': answer,
-        'order': order,
-        'is_active': isActive,
-      };
+    'question': question,
+    'answer': answer,
+    'order': order,
+    'is_active': isActive,
+  };
 }

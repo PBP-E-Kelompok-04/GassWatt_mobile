@@ -60,8 +60,14 @@ class MyHomePage extends StatelessWidget {
                   runSpacing: 8,
                   children: [
                     _MiniChip(icon: Icons.bolt, label: 'Listrik'),
-                    _MiniChip(icon: Icons.directions_bus, label: 'Transportasi'),
-                    _MiniChip(icon: Icons.recycling, label: 'Barang Guna Ulang'),
+                    _MiniChip(
+                      icon: Icons.directions_bus,
+                      label: 'Transportasi',
+                    ),
+                    _MiniChip(
+                      icon: Icons.recycling,
+                      label: 'Barang Guna Ulang',
+                    ),
                   ],
                 ),
                 const SizedBox(height: 22),
@@ -199,22 +205,33 @@ class _HeroIllustration extends StatelessWidget {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF0E3D2A).withValues(alpha: 0.25),
+                          color: const Color(0xFF0E3D2A)
+                              .withValues(alpha: 0.25),
                           blurRadius: 24,
                           offset: const Offset(0, 10),
                         ),
                       ],
                     ),
-                    child: Icon(Icons.public, size: s * 0.2, color: Colors.white),
+                    child: Icon(
+                      Icons.public,
+                      size: s * 0.2,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
                 Align(
                   alignment: const Alignment(-0.85, -0.55),
-                  child: _Bubble(icon: Icons.solar_power_outlined, size: s * 0.17),
+                  child: _Bubble(
+                    icon: Icons.solar_power_outlined,
+                    size: s * 0.17,
+                  ),
                 ),
                 Align(
                   alignment: const Alignment(0.85, -0.6),
-                  child: _Bubble(icon: Icons.wind_power_outlined, size: s * 0.17),
+                  child: _Bubble(
+                    icon: Icons.wind_power_outlined,
+                    size: s * 0.17,
+                  ),
                 ),
                 Align(
                   alignment: const Alignment(-0.92, 0.35),
@@ -230,7 +247,10 @@ class _HeroIllustration extends StatelessWidget {
                 ),
                 Align(
                   alignment: const Alignment(0.3, -1.0),
-                  child: _Bubble(icon: Icons.water_drop_outlined, size: s * 0.13),
+                  child: _Bubble(
+                    icon: Icons.water_drop_outlined,
+                    size: s * 0.13,
+                  ),
                 ),
               ],
             ),

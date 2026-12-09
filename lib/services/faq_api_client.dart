@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:gasswatt_mobile/config.dart';
 import 'package:gasswatt_mobile/models/faq.dart';
@@ -15,7 +16,7 @@ class ApiException implements Exception {
 
 class FaqApiClient {
   FaqApiClient({http.Client? client, this.baseUrl = apiBaseUrl})
-      : _client = client ?? http.Client();
+    : _client = client ?? http.Client();
 
   final http.Client _client;
   final String baseUrl;
@@ -26,10 +27,10 @@ class FaqApiClient {
   Uri _uri(String path) => Uri.parse('$baseUrl$path');
 
   Map<String, String> _headers([String? token]) => {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json; charset=UTF-8',
-        if (token != null) 'Authorization': 'Token $token',
-      };
+    'Accept': 'application/json',
+    'Content-Type': 'application/json; charset=UTF-8',
+    if (token != null) 'Authorization': 'Token $token',
+  };
 
   // Publik, tidak perlu login
   Future<List<Faq>> getFaqs() async {
@@ -46,16 +47,22 @@ class FaqApiClient {
   // create, update, delete hanya untuk superuser
   Future<void> create(Faq faq, {required String token}) async {
     final response = await _client
-        .post(_uri(_path),
-            headers: _headers(token), body: jsonEncode(faq.toJson()))
+        .post(
+          _uri(_path),
+          headers: _headers(token),
+          body: jsonEncode(faq.toJson()),
+        )
         .timeout(_timeout);
     _ensureSuccess(response);
   }
 
   Future<void> update(int id, Faq faq, {required String token}) async {
     final response = await _client
-        .patch(_uri('$_path$id/'),
-            headers: _headers(token), body: jsonEncode(faq.toJson()))
+        .patch(
+          _uri('$_path$id/'),
+          headers: _headers(token),
+          body: jsonEncode(faq.toJson()),
+        )
         .timeout(_timeout);
     _ensureSuccess(response);
   }

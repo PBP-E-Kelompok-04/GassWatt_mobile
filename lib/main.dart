@@ -8,7 +8,7 @@ import 'package:gasswatt_mobile/auth/register.dart';
 import 'package:gasswatt_mobile/dashboard/dashboard.dart';
 import 'package:gasswatt_mobile/dashboard/emission.dart';
 import 'package:gasswatt_mobile/dashboard/profile.dart';
-import 'package:gasswatt_mobile/dashboard/survey.dart';
+import 'package:gasswatt_mobile/dashboard/survey/survey.dart';
 import 'package:gasswatt_mobile/dashboard/weather.dart';
 import 'package:gasswatt_mobile/public/about.dart';
 import 'package:gasswatt_mobile/public/faq.dart';
@@ -33,11 +33,11 @@ class MyApp extends StatelessWidget {
       value: auth,
       child: MaterialApp(
         title: 'GassWatt',
-        theme: ThemeData(
-          colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-        ),
+        theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
         routes: {
           '/home': (context) => const MyHomePage(title: 'GassWatt'),
+          '/about': (context) => const AboutPage(),
+          '/faq': (context) => const FaqPage(),
           '/weather': (context) => const WeatherPage(),
           '/login': (context) => const LoginPage(),
           '/register': (context) => const RegisterPage(),
@@ -45,24 +45,11 @@ class MyApp extends StatelessWidget {
           '/survey': (context) => const RequireAuth(child: SurveyPage()),
           '/emission': (context) => const RequireAuth(child: EmissionPage()),
           '/profile': (context) => const RequireAuth(child: ProfilePage()),
-          '/admin-dashboard': (context) => const RequireAuth(
-                adminOnly: true,
-                child: AdminDashboardPage(),
-              ),
+          '/admin-dashboard': (context) =>
+              const RequireAuth(adminOnly: true, child: AdminDashboardPage()),
         },
         home: const MyHomePage(title: 'GassWatt'),
       ),
-      routes: {
-        '/home': (context) => const MyHomePage(title: 'GassWatt'),
-        '/dashboard': (context) => const DashboardPage(),
-        '/survey': (context) => const SurveyPage(),
-        '/weather': (context) => const WeatherPage(),
-        '/emission': (context) => const EmissionPage(),
-        // Public Page
-        '/about': (context) => const AboutPage(),
-        '/faq': (context) => const FaqPage(),
-      },
-      home: const MyHomePage(title: 'GassWatt'),
     );
   }
 }
