@@ -38,8 +38,9 @@ class SurveyPage extends StatelessWidget {
                   ),
                   SizedBox(height: 32),
 
-                  Row(children: [
-                    Icon(Icons.train, size: 30),
+                  Row(
+                    children: [
+                      Icon(Icons.train, size: 30),
                       Text(
                         'Transportasi',
                         style: TextStyle(
@@ -48,12 +49,12 @@ class SurveyPage extends StatelessWidget {
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                    ]
+                    ],
                   ),
-                  
+
                   SizedBox(height: 32),
                   Card(
-                    color:  Color(0xFFF9FCF9),
+                    color: Color(0xFFF9FCF9),
                     elevation: 0,
                     margin: EdgeInsets.zero,
                     shape: RoundedRectangleBorder(
@@ -64,8 +65,9 @@ class SurveyPage extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(children: [
-                            Icon(Icons.train, size: 40),
+                          Row(
+                            children: [
+                              Icon(Icons.train, size: 40),
                               Text(
                                 'Transportasi',
                                 style: TextStyle(
@@ -74,9 +76,9 @@ class SurveyPage extends StatelessWidget {
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
-                            ]
+                            ],
                           ),
-                          
+
                           SizedBox(height: 8),
                           Text(
                             'Masukkan pemakaian transportasi kamu sehari-hari beserta jarak penggunaannya.',

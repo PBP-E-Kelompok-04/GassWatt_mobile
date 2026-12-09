@@ -1,0 +1,580 @@
+import 'package:flutter/material.dart';
+import 'package:gasswatt_mobile/services/auth_state.dart';
+import 'package:gasswatt_mobile/models/transportation.dart';
+import 'package:gasswatt_mobile/services/survey_api_client/transportation_api_client.dart';
+import 'package:gasswatt_mobile/widgets/dashboard/dashboard_header.dart';
+import 'package:gasswatt_mobile/widgets/left_drawer.dart';
+import 'package:gasswatt_mobile/dashboard/survey/electricity_survey.dart';
+import 'package:gasswatt_mobile/dashboard/survey/transportation_inventory.dart';
+import 'package:provider/provider.dart';
+import 'package:gasswatt_mobile/dashboard/survey/reusable_survey.dart';
+
+class SurveyPage extends StatefulWidget {
+  const SurveyPage({super.key, this.apiClient});
+
+  final TransportationApiClient? apiClient;
+
+  @override
+  State<SurveyPage> createState() => _SurveyPageState();
+}
+
+class _SurveyPageState extends State<SurveyPage> {
+  static const _green = Color(0xFF198754);
+  static const _darkGreen = Color(0xFF0E4D2D);
+  static const _mintCard = Color(0xFFF3F9F4);
+  static const _orangeDelete = Color(0xFFFA4800);
+
+  late final TransportationApiClient _transportationApiClient;
+  late final String _authToken;
+  final List<TransportationSurvey> _entries = [];
+
+  String? _selectedTransportMode;
+  int _selectedCategory = 1;
+  bool _isLoadingTransportations = true;
+  bool _isSavingTransportation = false;
+  bool _isEntryDialogOpen = false;
+  String? _transportationsError;
+
+  @override
+  void initState() {
+    super.initState();
+    _transportationApiClient = widget.apiClient ?? TransportationApiClient();
+    final token = context.read<AuthState>().token;
+    if (token == null) {
+      throw StateError('SurveyPage requires an authenticated session.');
+    }
+    _authToken = token;
+    _loadTransportations();
+  }
+
+  Future<void> _loadTransportations() async {
+    setState(() {
+      _isLoadingTransportations = true;
+      _transportationsError = null;
+    });
+
+    try {
+      final transportations = await _transportationApiClient.getTransportations(
+        token: _authToken,
+      );
+      if (!mounted) return;
+      setState(() {
+        _entries
+          ..clear()
+          ..addAll(transportations);
+        _isLoadingTransportations = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _transportationsError = error.toString();
+        _isLoadingTransportations = false;
+      });
+    }
+  }
+
+  List<TransportationSurvey> get _filteredEntries {
+    return _entries
+        .where(
+          (entry) =>
+              _selectedTransportMode == null ||
+              entry.transportMode == _selectedTransportMode,
+        )
+        .toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final username = context.watch<AuthState>().username ?? 'Pengguna';
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Survey Inventaris',
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: _green,
+        foregroundColor: Colors.white,
+        elevation: 0,
+      ),
+      drawer: const LeftDrawer(),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = constraints.maxWidth < 360;
+          return Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFE4F6E8), Color(0xFFC5EBC9)],
+              ),
+            ),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 14 : 20,
+                vertical: 20,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const DashboardHeader(),
+                  const SizedBox(height: 20),
+                  Text(
+                    'Halo, $username! 👋',
+                    style: const TextStyle(
+                      color: _green,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Mari isi survey kebiasaan\nsehari-harimu.',
+                    style: TextStyle(
+                      color: Color(0xFF1F2D24),
+                      fontSize: 22,
+                      height: 1.2,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Pilih dan isi kebiasaan sehari-hari yang biasa kamu lakukan',
+                    style: TextStyle(
+                      color: Colors.black54,
+                      fontSize: 12.5,
+                      height: 1.35,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  _SurveyCategoryTabs(
+                    selectedIndex: _selectedCategory,
+                    onSelected: (index) =>
+                        setState(() => _selectedCategory = index),
+                  ),
+                  const SizedBox(height: 18),
+                  if (_selectedCategory == 0)
+                    ElectricityContent(compact: compact)
+                  else if (_selectedCategory == 1)
+                    TransportationInventory(
+                      compact: compact,
+                      entries: _entries,
+                      filteredEntries: _filteredEntries,
+                      selectedMode: _selectedTransportMode,
+                      isSaving: _isSavingTransportation,
+                      isEntryDialogOpen: _isEntryDialogOpen,
+                      isLoading: _isLoadingTransportations,
+                      error: _transportationsError,
+                      onAdd: () => _showEntryDialog(),
+                      onModeChanged: (mode) =>
+                          setState(() => _selectedTransportMode = mode),
+                      onRetry: _loadTransportations,
+                      onEdit: (entry) => _showEntryDialog(entry: entry),
+                      onDelete: _deleteEntry,
+                    )
+                  else if (_selectedCategory == 2)
+                    const ReusableSurveySection()
+                  else
+                    _categoryPlaceholder(_selectedCategory, compact: compact),
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _categoryPlaceholder(int index, {required bool compact}) {
+    const categories = ['Perangkat Listrik', 'Transportasi', 'Barang Reusable'];
+    const categoryIcons = [
+      Icons.electrical_services_outlined,
+      Icons.directions_bus,
+      Icons.recycling,
+    ];
+    return Container(
+      padding: EdgeInsets.all(compact ? 16 : 20),
+      decoration: BoxDecoration(
+        color: _mintCard,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0D000000),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Icon(categoryIcons[index], color: _green, size: 28),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Daftar ${categories[index]} akan ditampilkan di sini.',
+              style: const TextStyle(
+                color: Color(0xFF1F2D24),
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showEntryDialog({TransportationSurvey? entry}) async {
+    if (_isEntryDialogOpen || _isSavingTransportation) return;
+    setState(() => _isEntryDialogOpen = true);
+
+    final distanceController = TextEditingController(
+      text: entry?.dailyDistanceKm.toString() ?? '',
+    );
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final route = DialogRoute<TransportationSurvey>(
+      context: context,
+      builder: (_) => _TransportationSurveyDialog(
+        entry: entry,
+        distanceController: distanceController,
+      ),
+    );
+
+    TransportationSurvey? dialogResult;
+    try {
+      dialogResult = await navigator.push(route);
+      await route.completed;
+    } finally {
+      distanceController.dispose();
+      if (mounted) {
+        setState(() => _isEntryDialogOpen = false);
+      }
+    }
+
+    final result = dialogResult;
+    if (result == null || !mounted) return;
+
+    await _saveTransportation(result, existingEntry: entry);
+  }
+
+  Future<void> _saveTransportation(
+    TransportationSurvey formSurvey, {
+    TransportationSurvey? existingEntry,
+  }) async {
+    setState(() => _isSavingTransportation = true);
+    try {
+      late final TransportationSurvey saved;
+      if (existingEntry == null) {
+        saved = await _transportationApiClient.createTransportation(
+          formSurvey,
+          token: _authToken,
+        );
+      } else {
+        final id = existingEntry.id;
+        if (id == null) {
+          throw StateError('ID transportasi tidak tersedia untuk diperbarui.');
+        }
+        saved = await _transportationApiClient.updateTransportation(
+          id,
+          formSurvey,
+          token: _authToken,
+        );
+      }
+      if (!mounted) return;
+
+      setState(() {
+        if (existingEntry == null) {
+          _entries.insert(0, saved);
+        } else {
+          final index = _entries.indexOf(existingEntry);
+          if (index != -1) {
+            _entries[index] = saved;
+          }
+        }
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            existingEntry == null
+                ? 'Data transportasi berhasil ditambahkan.'
+                : 'Data transportasi berhasil diperbarui.',
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.red,
+          content: Text('Gagal menyimpan data: $error'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSavingTransportation = false);
+      }
+    }
+  }
+
+  Future<void> _deleteEntry(TransportationSurvey entry) async {
+    if (_isSavingTransportation || _isEntryDialogOpen) return;
+
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Text(
+          'Hapus transportasi?',
+          style: TextStyle(
+            color: _darkGreen,
+            fontSize: 20,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        content: Text(
+          'Data ${TransportationSurvey.transportChoices[entry.transportMode]} '
+          'akan dihapus dari daftar ini.',
+        ),
+        actions: [
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: _green),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: _orangeDelete,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldDelete != true || !mounted) return;
+
+    final id = entry.id;
+    if (id == null) {
+      setState(() => _entries.remove(entry));
+      return;
+    }
+
+    setState(() => _isSavingTransportation = true);
+    try {
+      await _transportationApiClient.deleteTransportation(
+        id,
+        token: _authToken,
+      );
+      if (!mounted) return;
+      setState(() => _entries.remove(entry));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Data transportasi berhasil dihapus.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.red,
+          content: Text('Gagal menghapus data: $error'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSavingTransportation = false);
+      }
+    }
+  }
+}
+
+class _TransportationSurveyDialog extends StatefulWidget {
+  const _TransportationSurveyDialog({
+    required this.entry,
+    required this.distanceController,
+  });
+
+  final TransportationSurvey? entry;
+  final TextEditingController distanceController;
+
+  @override
+  State<_TransportationSurveyDialog> createState() =>
+      _TransportationSurveyDialogState();
+}
+
+class _TransportationSurveyDialogState
+    extends State<_TransportationSurveyDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late String _selectedMode;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedMode = widget.entry?.transportMode ?? 'motor_ice';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isEditing = widget.entry != null;
+    return AlertDialog(
+      scrollable: true,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      title: Text(
+        isEditing ? 'Edit Transportasi' : 'Tambah Transportasi',
+        style: const TextStyle(
+          color: _SurveyPageState._darkGreen,
+          fontSize: 20,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DropdownButtonFormField<String>(
+              initialValue: _selectedMode,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Moda transportasi'),
+              items: TransportationSurvey.transportChoices.entries
+                  .map(
+                    (choice) => DropdownMenuItem(
+                      value: choice.key,
+                      child: Text(choice.value),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() => _selectedMode = value);
+                }
+              },
+            ),
+            TextFormField(
+              controller: widget.distanceController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(
+                labelText: 'Jarak penggunaan (km/hari)',
+              ),
+              validator: (value) {
+                final distance = double.tryParse(
+                  value?.replaceAll(',', '.') ?? '',
+                );
+                if (distance == null || !distance.isFinite || distance < 0) {
+                  return 'Masukkan jarak yang valid.';
+                }
+                return null;
+              },
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          style: TextButton.styleFrom(foregroundColor: _SurveyPageState._green),
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: _SurveyPageState._green,
+            foregroundColor: Colors.white,
+          ),
+          onPressed: () {
+            if (!_formKey.currentState!.validate()) return;
+            final distance = double.parse(
+              widget.distanceController.text.replaceAll(',', '.'),
+            );
+            Navigator.pop(
+              context,
+              TransportationSurvey(
+                id: widget.entry?.id,
+                user: widget.entry?.user,
+                transportMode: _selectedMode,
+                dailyDistanceKm: distance,
+                notes: widget.entry?.notes,
+              ),
+            );
+          },
+          child: const Text('Simpan'),
+        ),
+      ],
+    );
+  }
+}
+
+class _SurveyCategoryTabs extends StatelessWidget {
+  const _SurveyCategoryTabs({
+    required this.selectedIndex,
+    required this.onSelected,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  static const _categories = [
+    'Perangkat Listrik',
+    'Transportasi',
+    'Barang Reusable',
+  ];
+  static const _categoryIcons = [
+    Icons.electrical_services_outlined,
+    Icons.directions_bus,
+    Icons.recycling,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: List.generate(_categories.length, (index) {
+          final selected = index == selectedIndex;
+          return Expanded(
+            child: GestureDetector(
+              onTap: () => onSelected(index),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                constraints: const BoxConstraints(minHeight: 62),
+                padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 5),
+                decoration: BoxDecoration(
+                  color: selected
+                      ? _SurveyPageState._green
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      _categoryIcons[index],
+                      size: 16,
+                      color: selected ? Colors.white : Colors.black54,
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      _categories[index],
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 10,
+                        height: 1.1,
+                        fontWeight: FontWeight.bold,
+                        color: selected ? Colors.white : Colors.black54,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}

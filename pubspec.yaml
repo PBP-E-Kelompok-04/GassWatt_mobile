@@ -15,7 +15,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
-# of the product and file versions while build-number is used as the build suffix.
+# of the product and file versions while build-numver is used as the build suffix.
 version: 1.0.0+1
 
 environment:
@@ -33,12 +33,18 @@ dependencies:
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
-  http: ^1.6.0
   provider: ^6.1.5+1
   cupertino_icons: ^1.0.8
   material_ui: ^1.11.1
+  json_annotation: ^4.12.0
+  geolocator: ^14.1.2
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
+  fl_chart: ^1.3.2
+  http: ^1.6.0
   shared_preferences: ^2.3.0
   image_picker: ^1.2.4
+  
 
 dev_dependencies:
   flutter_test:
@@ -50,6 +56,8 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  build_runner: ^2.17.1
+  json_serializable: ^6.15.2
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -61,6 +69,8 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  assets:
+    - img/about_bg.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:

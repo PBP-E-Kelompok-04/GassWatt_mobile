@@ -53,8 +53,7 @@ class AuthState extends ChangeNotifier {
     String email,
     String password,
     String confirmPassword,
-  ) =>
-      _apiClient.register(username, email, password, confirmPassword);
+  ) => _apiClient.register(username, email, password, confirmPassword);
 
   Future<void> logout() async {
     final current = _token;
