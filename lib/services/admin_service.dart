@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:gasswatt_mobile/config.dart';
 import 'package:http/http.dart' as http;
 
@@ -16,20 +17,18 @@ class AdminApiException implements Exception {
 
 class AdminService {
   static String get baseUrl => apiUrl;
-      
 
   final String? token;
   final http.Client _client;
 
   AdminService({this.token, http.Client? client})
-      : _client = client ?? http.Client();
+    : _client = client ?? http.Client();
 
   Map<String, String> get _headers => {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        if (token != null && token!.isNotEmpty)
-          'Authorization': 'Token $token',
-      };
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    if (token != null && token!.isNotEmpty) 'Authorization': 'Token $token',
+  };
 
   dynamic _parseResponse(http.Response response) {
     if (response.statusCode >= 200 && response.statusCode < 300) {
@@ -42,11 +41,12 @@ class AdminService {
       try {
         final decoded = jsonDecode(utf8.decode(response.bodyBytes));
         if (decoded is Map) {
-          errorMessage = (decoded['detail'] ??
-                  decoded['error'] ??
-                  decoded['message'] ??
-                  errorMessage)
-              .toString();
+          errorMessage =
+              (decoded['detail'] ??
+                      decoded['error'] ??
+                      decoded['message'] ??
+                      errorMessage)
+                  .toString();
         }
       } catch (_) {}
     }
@@ -129,10 +129,7 @@ class AdminService {
     final response = await _client.post(
       Uri.parse('$baseUrl/admin/faq/'),
       headers: _headers,
-      body: jsonEncode({
-        'question': question,
-        'answer': answer,
-      }),
+      body: jsonEncode({'question': question, 'answer': answer}),
     );
     final data = _parseResponse(response);
     return data is JsonMap ? data : {};

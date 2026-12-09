@@ -100,10 +100,12 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         _activeUsers = dashboardRes['active_users'] ?? 0;
         _totalActiveFaq =
             dashboardRes['total_faqs'] ?? dashboardRes['total_active_faq'] ?? 0;
-        _totalEmissionKg = ((dashboardRes['total_emission_co2'] ??
-                    dashboardRes['total_emission_kg'] ??
-                    0) as num)
-            .toDouble();
+        _totalEmissionKg =
+            ((dashboardRes['total_emission_co2'] ??
+                        dashboardRes['total_emission_kg'] ??
+                        0)
+                    as num)
+                .toDouble();
         _categoryItems = parsedCategories;
         _trendPoints = parsedTrend;
         _isLoading = false;
@@ -145,148 +147,150 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 child: CircularProgressIndicator(color: Color(0xFF133C2B)),
               )
             : _errorMessage != null
-                ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
+            ? Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.lock_outline, size: 48, color: Colors.red),
+                    const SizedBox(height: 12),
+                    Text(
+                      _errorMessage!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 15),
+                    ),
+                    const SizedBox(height: 16),
+                    Wrap(
+                      spacing: 12,
                       children: [
-                        const Icon(Icons.lock_outline,
-                            size: 48, color: Colors.red),
-                        const SizedBox(height: 12),
-                        Text(
-                          _errorMessage!,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 15),
+                        ElevatedButton.icon(
+                          onPressed: _fetchSummary,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Coba Lagi'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF133C2B),
+                            foregroundColor: Colors.white,
+                          ),
                         ),
-                        const SizedBox(height: 16),
-                        Wrap(
-                          spacing: 12,
-                          children: [
-                            ElevatedButton.icon(
-                              onPressed: _fetchSummary,
-                              icon: const Icon(Icons.refresh),
-                              label: const Text('Coba Lagi'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF133C2B),
-                                foregroundColor: Colors.white,
-                              ),
+                        if (_errorStatusCode == 401)
+                          OutlinedButton.icon(
+                            onPressed: () =>
+                                Navigator.pushNamed(context, '/login'),
+                            icon: const Icon(Icons.login),
+                            label: const Text('Login Admin'),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              )
+            : RefreshIndicator(
+                color: const Color(0xFF133C2B),
+                onRefresh: _fetchSummary,
+                child: ListView(
+                  children: [
+                    const Text(
+                      'Admin Portal GassWatt',
+                      style: TextStyle(
+                        color: Color(0xFF133C2B),
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Ringkasan aktivitas pengguna, total emisi, dan FAQ.',
+                      style: TextStyle(
+                        color: Color(0xFF7D9689),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    InfoCard(
+                      icon: Icons.people_outline,
+                      title: 'Total Pengguna Terdaftar',
+                      description:
+                          '$_totalUsers Pengguna ($_activeUsers Aktif)',
+                    ),
+                    const SizedBox(height: 12),
+                    InfoCard(
+                      icon: Icons.eco_outlined,
+                      title: 'Total Emisi Keseluruhan',
+                      description:
+                          '${_totalEmissionKg.toStringAsFixed(2)} kg CO₂e',
+                    ),
+                    const SizedBox(height: 12),
+                    InfoCard(
+                      icon: Icons.help_outline,
+                      title: 'Total FAQ Aktif',
+                      description: '$_totalActiveFaq Pertanyaan',
+                    ),
+                    const SizedBox(height: 16),
+                    AdminDonutChartCard(items: _categoryItems),
+                    const SizedBox(height: 16),
+                    AdminTrendChartCard(points: _trendPoints),
+                    const SizedBox(height: 24),
+                    const Text(
+                      'Menu Pengelolaan',
+                      style: TextStyle(
+                        color: Color(0xFF133C2B),
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Card(
+                      color: const Color(0xFFF9FCF9),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Column(
+                        children: [
+                          ListTile(
+                            leading: const Icon(
+                              Icons.manage_accounts_outlined,
+                              color: Color(0xFF073F31),
                             ),
-                            if (_errorStatusCode == 401)
-                              OutlinedButton.icon(
-                                onPressed: () =>
-                                    Navigator.pushNamed(context, '/login'),
-                                icon: const Icon(Icons.login),
-                                label: const Text('Login Admin'),
-                              ),
-                          ],
-                        ),
-                      ],
+                            title: const Text(
+                              'Kelola Pengguna',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            subtitle: const Text(
+                              'Pantau dan hapus akun pengguna terdaftar',
+                            ),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => Navigator.pushReplacementNamed(
+                              context,
+                              '/admin-users',
+                            ),
+                          ),
+                          const Divider(height: 1),
+                          ListTile(
+                            leading: const Icon(
+                              Icons.question_answer_outlined,
+                              color: Color(0xFF073F31),
+                            ),
+                            title: const Text(
+                              'Kelola FAQ',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            subtitle: const Text(
+                              'Tambah, ubah, dan hapus pertanyaan umum',
+                            ),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => Navigator.pushReplacementNamed(
+                              context,
+                              '/admin-faq',
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  )
-                : RefreshIndicator(
-                    color: const Color(0xFF133C2B),
-                    onRefresh: _fetchSummary,
-                    child: ListView(
-                      children: [
-                        const Text(
-                          'Admin Portal GassWatt',
-                          style: TextStyle(
-                            color: Color(0xFF133C2B),
-                            fontSize: 28,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        const Text(
-                          'Ringkasan aktivitas pengguna, total emisi, dan FAQ.',
-                          style: TextStyle(
-                            color: Color(0xFF7D9689),
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        InfoCard(
-                          icon: Icons.people_outline,
-                          title: 'Total Pengguna Terdaftar',
-                          description:
-                              '$_totalUsers Pengguna ($_activeUsers Aktif)',
-                        ),
-                        const SizedBox(height: 12),
-                        InfoCard(
-                          icon: Icons.eco_outlined,
-                          title: 'Total Emisi Keseluruhan',
-                          description:
-                              '${_totalEmissionKg.toStringAsFixed(2)} kg CO₂e',
-                        ),
-                        const SizedBox(height: 12),
-                        InfoCard(
-                          icon: Icons.help_outline,
-                          title: 'Total FAQ Aktif',
-                          description: '$_totalActiveFaq Pertanyaan',
-                        ),
-                        const SizedBox(height: 16),
-                        AdminDonutChartCard(items: _categoryItems),
-                        const SizedBox(height: 16),
-                        AdminTrendChartCard(points: _trendPoints),
-                        const SizedBox(height: 24),
-                        const Text(
-                          'Menu Pengelolaan',
-                          style: TextStyle(
-                            color: Color(0xFF133C2B),
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Card(
-                          color: const Color(0xFFF9FCF9),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          child: Column(
-                            children: [
-                              ListTile(
-                                leading: const Icon(
-                                  Icons.manage_accounts_outlined,
-                                  color: Color(0xFF073F31),
-                                ),
-                                title: const Text(
-                                  'Kelola Pengguna',
-                                  style: TextStyle(fontWeight: FontWeight.bold),
-                                ),
-                                subtitle: const Text(
-                                  'Pantau dan hapus akun pengguna terdaftar',
-                                ),
-                                trailing: const Icon(Icons.chevron_right),
-                                onTap: () => Navigator.pushReplacementNamed(
-                                    context, '/admin-users'),
-                              ),
-                              const Divider(height: 1),
-                              ListTile(
-                                leading: const Icon(
-                                  Icons.question_answer_outlined,
-                                  color: Color(0xFF073F31),
-                                ),
-                                title: const Text(
-                                  'Kelola FAQ',
-                                  style: TextStyle(fontWeight: FontWeight.bold),
-                                ),
-                                subtitle: const Text(
-                                  'Tambah, ubah, dan hapus pertanyaan umum',
-                                ),
-                                trailing: const Icon(Icons.chevron_right),
-                                onTap: () => Navigator.pushReplacementNamed(
-                                    context, '/admin-faq'),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  ],
+                ),
+              ),
       ),
     );
   }
 }
-                          

@@ -60,10 +60,12 @@ class _AdminFaqPageState extends State<AdminFaqPage> {
 
   Future<void> _showFaqFormDialog({JsonMap? existingFaq}) async {
     final isEdit = existingFaq != null;
-    final questionController =
-        TextEditingController(text: existingFaq?['question'] ?? '');
-    final answerController =
-        TextEditingController(text: existingFaq?['answer'] ?? '');
+    final questionController = TextEditingController(
+      text: existingFaq?['question'] ?? '',
+    );
+    final answerController = TextEditingController(
+      text: existingFaq?['answer'] ?? '',
+    );
     bool isActive = existingFaq?['is_active'] ?? true;
     bool isSubmitting = false;
     final formKey = GlobalKey<FormState>();
@@ -73,8 +75,9 @@ class _AdminFaqPageState extends State<AdminFaqPage> {
       barrierDismissible: !isSubmitting,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
           title: Text(
             isEdit ? 'Edit FAQ' : 'Tambah FAQ Baru',
             style: const TextStyle(
@@ -197,8 +200,10 @@ class _AdminFaqPageState extends State<AdminFaqPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Hapus FAQ',
-            style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Hapus FAQ',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         content: Text('Yakin ingin menghapus FAQ "$question"?'),
         actions: [
           TextButton(
@@ -235,7 +240,9 @@ class _AdminFaqPageState extends State<AdminFaqPage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? Colors.red.shade700 : const Color(0xFF133C2B),
+        backgroundColor: isError
+            ? Colors.red.shade700
+            : const Color(0xFF133C2B),
       ),
     );
   }
@@ -282,163 +289,168 @@ class _AdminFaqPageState extends State<AdminFaqPage> {
             Expanded(
               child: _isLoading
                   ? const Center(
-                      child:
-                          CircularProgressIndicator(color: Color(0xFF133C2B)),
+                      child: CircularProgressIndicator(
+                        color: Color(0xFF133C2B),
+                      ),
                     )
                   : _errorMessage != null
-                      ? Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.error_outline,
-                                  size: 48, color: Colors.red),
-                              const SizedBox(height: 12),
-                              Text(_errorMessage!, textAlign: TextAlign.center),
-                              const SizedBox(height: 16),
-                              ElevatedButton.icon(
-                                onPressed: _fetchFaqs,
-                                icon: const Icon(Icons.refresh),
-                                label: const Text('Coba Lagi'),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF133C2B),
-                                  foregroundColor: Colors.white,
-                                ),
-                              ),
-                            ],
+                  ? Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.error_outline,
+                            size: 48,
+                            color: Colors.red,
                           ),
-                        )
-                      : RefreshIndicator(
-                          color: const Color(0xFF133C2B),
-                          onRefresh: _fetchFaqs,
-                          child: ListView(
-                            children: [
-                              Card(
-                                color: const Color(0xFFF9FCF9),
-                                elevation: 0,
-                                margin: EdgeInsets.zero,
-                                shape: const RoundedRectangleBorder(
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(36)),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(20),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                          const SizedBox(height: 12),
+                          Text(_errorMessage!, textAlign: TextAlign.center),
+                          const SizedBox(height: 16),
+                          ElevatedButton.icon(
+                            onPressed: _fetchFaqs,
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('Coba Lagi'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF133C2B),
+                              foregroundColor: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : RefreshIndicator(
+                      color: const Color(0xFF133C2B),
+                      onRefresh: _fetchFaqs,
+                      child: ListView(
+                        children: [
+                          Card(
+                            color: const Color(0xFFF9FCF9),
+                            elevation: 0,
+                            margin: EdgeInsets.zero,
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(36),
+                              ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(20),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                                      const Row(
                                         children: [
-                                          const Row(
-                                            children: [
-                                              Icon(
-                                                  Icons
-                                                      .question_answer_outlined,
-                                                  size: 32,
-                                                  color: Color(0xFF073F31)),
-                                              SizedBox(width: 10),
-                                              Text(
-                                                'Daftar FAQ',
-                                                style: TextStyle(
-                                                  color: Color(0xFF073F31),
-                                                  fontSize: 22,
-                                                  fontWeight: FontWeight.w800,
-                                                ),
-                                              ),
-                                            ],
+                                          Icon(
+                                            Icons.question_answer_outlined,
+                                            size: 32,
+                                            color: Color(0xFF073F31),
                                           ),
-                                          ElevatedButton.icon(
-                                            onPressed: () =>
-                                                _showFaqFormDialog(),
-                                            icon:
-                                                const Icon(Icons.add, size: 18),
-                                            label: const Text('Tambah'),
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor:
-                                                  const Color(0xFF133C2B),
-                                              foregroundColor: Colors.white,
+                                          SizedBox(width: 10),
+                                          Text(
+                                            'Daftar FAQ',
+                                            style: TextStyle(
+                                              color: Color(0xFF073F31),
+                                              fontSize: 22,
+                                              fontWeight: FontWeight.w800,
                                             ),
                                           ),
                                         ],
                                       ),
-                                      const SizedBox(height: 8),
-                                      const Text(
-                                        'Tambah, ubah, dan hapus pertanyaan umum (maks. 250 karakter).',
-                                        style: TextStyle(
-                                          color: Color(0xFF7D9689),
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w600,
+                                      ElevatedButton.icon(
+                                        onPressed: () => _showFaqFormDialog(),
+                                        icon: const Icon(Icons.add, size: 18),
+                                        label: const Text('Tambah'),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: const Color(
+                                            0xFF133C2B,
+                                          ),
+                                          foregroundColor: Colors.white,
                                         ),
                                       ),
-                                      const SizedBox(height: 16),
-                                      if (filteredFaqs.isEmpty)
-                                        const Text('Belum ada data FAQ.')
-                                      else
-                                        ...filteredFaqs.map((faq) {
-                                          final dynamic faqId = faq['id'];
-                                          final String question =
-                                              faq['question'] ?? '';
-                                          final String answer =
-                                              faq['answer'] ?? '';
-                                          final bool active =
-                                              faq['is_active'] ?? true;
-
-                                          return ListTile(
-                                            contentPadding: EdgeInsets.zero,
-                                            title: Text(
-                                              question,
-                                              style: const TextStyle(
-                                                  fontWeight: FontWeight.bold),
-                                            ),
-                                            subtitle: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(answer),
-                                                if (!active)
-                                                  const Text(
-                                                    '(Nonaktif)',
-                                                    style: TextStyle(
-                                                      color: Colors.orange,
-                                                      fontSize: 12,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                    ),
-                                                  ),
-                                              ],
-                                            ),
-                                            trailing: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                IconButton(
-                                                  icon: const Icon(
-                                                      Icons.edit_outlined,
-                                                      color: Color(0xFF073F31)),
-                                                  tooltip: 'Edit FAQ',
-                                                  onPressed: () =>
-                                                      _showFaqFormDialog(
-                                                          existingFaq: faq),
-                                                ),
-                                                IconButton(
-                                                  icon: const Icon(
-                                                      Icons.delete_outline,
-                                                      color: Colors.red),
-                                                  tooltip: 'Hapus FAQ',
-                                                  onPressed: () => _deleteFaq(
-                                                      faqId, question),
-                                                ),
-                                              ],
-                                            ),
-                                          );
-                                        }),
                                     ],
                                   ),
-                                ),
+                                  const SizedBox(height: 8),
+                                  const Text(
+                                    'Tambah, ubah, dan hapus pertanyaan umum (maks. 250 karakter).',
+                                    style: TextStyle(
+                                      color: Color(0xFF7D9689),
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  if (filteredFaqs.isEmpty)
+                                    const Text('Belum ada data FAQ.')
+                                  else
+                                    ...filteredFaqs.map((faq) {
+                                      final dynamic faqId = faq['id'];
+                                      final String question =
+                                          faq['question'] ?? '';
+                                      final String answer = faq['answer'] ?? '';
+                                      final bool active =
+                                          faq['is_active'] ?? true;
+
+                                      return ListTile(
+                                        contentPadding: EdgeInsets.zero,
+                                        title: Text(
+                                          question,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        subtitle: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(answer),
+                                            if (!active)
+                                              const Text(
+                                                '(Nonaktif)',
+                                                style: TextStyle(
+                                                  color: Colors.orange,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                        trailing: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            IconButton(
+                                              icon: const Icon(
+                                                Icons.edit_outlined,
+                                                color: Color(0xFF073F31),
+                                              ),
+                                              tooltip: 'Edit FAQ',
+                                              onPressed: () =>
+                                                  _showFaqFormDialog(
+                                                    existingFaq: faq,
+                                                  ),
+                                            ),
+                                            IconButton(
+                                              icon: const Icon(
+                                                Icons.delete_outline,
+                                                color: Colors.red,
+                                              ),
+                                              tooltip: 'Hapus FAQ',
+                                              onPressed: () =>
+                                                  _deleteFaq(faqId, question),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    }),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
-                        ),
+                        ],
+                      ),
+                    ),
             ),
           ],
         ),

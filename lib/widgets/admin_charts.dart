@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 class CategoryChartItem {
@@ -17,10 +18,7 @@ class TrendChartPoint {
   final String label;
   final double value;
 
-  const TrendChartPoint({
-    required this.label,
-    required this.value,
-  });
+  const TrendChartPoint({required this.label, required this.value});
 }
 
 /// 1. DONUT CHART: Proporsi Emisi per Kategori
@@ -45,8 +43,11 @@ class AdminDonutChartCard extends StatelessWidget {
           children: [
             const Row(
               children: [
-                Icon(Icons.donut_large_outlined,
-                    color: Color(0xFF073F31), size: 26),
+                Icon(
+                  Icons.donut_large_outlined,
+                  color: Color(0xFF073F31),
+                  size: 26,
+                ),
                 SizedBox(width: 8),
                 Text(
                   'Proporsi Emisi Kategori',
@@ -224,8 +225,11 @@ class AdminTrendChartCard extends StatelessWidget {
           children: [
             const Row(
               children: [
-                Icon(Icons.show_chart_rounded,
-                    color: Color(0xFF073F31), size: 26),
+                Icon(
+                  Icons.show_chart_rounded,
+                  color: Color(0xFF073F31),
+                  size: 26,
+                ),
                 SizedBox(width: 8),
                 Text(
                   'Tren Emisi Keseluruhan',
@@ -261,9 +265,7 @@ class AdminTrendChartCard extends StatelessWidget {
               SizedBox(
                 height: 170,
                 width: double.infinity,
-                child: CustomPaint(
-                  painter: _TrendLinePainter(points: points),
-                ),
+                child: CustomPaint(painter: _TrendLinePainter(points: points)),
               ),
               const SizedBox(height: 8),
               Row(

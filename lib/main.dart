@@ -47,18 +47,12 @@ class MyApp extends StatelessWidget {
           '/survey': (context) => const RequireAuth(child: SurveyPage()),
           '/emission': (context) => const RequireAuth(child: EmissionPage()),
           '/profile': (context) => const RequireAuth(child: ProfilePage()),
-          '/admin-dashboard': (context) => const RequireAuth(
-                adminOnly: true,
-                child: AdminDashboardPage(),
-              ),
-          '/admin-users': (context) => const RequireAuth(
-                adminOnly: true,
-                child: AdminUsersPage(),
-              ),
-          '/admin-faq': (context) => const RequireAuth(
-                adminOnly: true,
-                child: AdminFaqPage(),
-              ),
+          '/admin-dashboard': (context) =>
+              const RequireAuth(adminOnly: true, child: AdminDashboardPage()),
+          '/admin-users': (context) =>
+              const RequireAuth(adminOnly: true, child: AdminUsersPage()),
+          '/admin-faq': (context) =>
+              const RequireAuth(adminOnly: true, child: AdminFaqPage()),
         },
         home: const MyHomePage(title: 'GassWatt'),
       ),
