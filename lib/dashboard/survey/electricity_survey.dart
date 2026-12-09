@@ -11,7 +11,7 @@ class ElectricityContent extends StatefulWidget {
   final bool compact;
 
   @override
-  State<ElectricityContent> createState() => _ElectricityContentState(); 
+  State<ElectricityContent> createState() => _ElectricityContentState();
 }
 
 class _ElectricityContentState extends State<ElectricityContent> {
@@ -25,17 +25,15 @@ class _ElectricityContentState extends State<ElectricityContent> {
   static const ink = Color(0xFF133C2B);
 
   @override
-  void initState() { 
-    super.initState(); 
-    load(); 
+  void initState() {
+    super.initState();
+    load();
   }
 
   List<ElectricitySurvey> get filteredEntries {
     return entries
         .where(
-          (entry) =>
-              selectedType == null ||
-              entry.deviceType == selectedType,
+          (entry) => selectedType == null || entry.deviceType == selectedType,
         )
         .toList();
   }
@@ -56,41 +54,43 @@ class _ElectricityContentState extends State<ElectricityContent> {
         loading = false;
       });
     } catch (e) {
-      if (!mounted) return; 
+      if (!mounted) return;
       setState(() {
-        error = e.toString(); 
-        loading = false; 
-      }); 
+        error = e.toString();
+        loading = false;
+      });
     }
   }
 
   Future<void> edit([ElectricitySurvey? entry]) async {
     if (busy) return;
     setState(() => busy = true);
-    
+
     try {
       final result = await showDialog<ElectricitySurvey>(
-        context: context, 
-        builder: (_) => ElectricityForm(entry: entry)
+        context: context,
+        builder: (_) => ElectricityForm(entry: entry),
       );
       if (!mounted || result == null) return;
 
-      if (entry == null) { 
-        await api.createElectricity(result, token: token); 
-      }
-      else { 
+      if (entry == null) {
+        await api.createElectricity(result, token: token);
+      } else {
         await api.updateElectricity(entry.id!, result, token: token);
       }
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Perangkat berhasil disimpan.')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Perangkat berhasil disimpan.')));
       await load();
-    } catch (e) { 
+    } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e'))); 
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e')));
       }
-    } finally { 
-      if (mounted) setState(() => busy = false); 
+    } finally {
+      if (mounted) setState(() => busy = false);
     }
   }
 
@@ -100,34 +100,40 @@ class _ElectricityContentState extends State<ElectricityContent> {
 
     try {
       final confirmed = await showDialog<bool>(
-        context: context, 
+        context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Hapus perangkat?'), 
-          content: Text('Hapus ${entry.label} dari survey?'), 
+          title: const Text('Hapus perangkat?'),
+          content: Text('Hapus ${entry.label} dari survey?'),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context, false), 
-              child: const Text('Batal')
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Batal'),
             ),
             FilledButton(
-              onPressed: () => Navigator.pop(context, true), 
-              style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFF4800)), child: const Text('Hapus')
-            )
-          ]
-        ));
+              onPressed: () => Navigator.pop(context, true),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFFFF4800),
+              ),
+              child: const Text('Hapus'),
+            ),
+          ],
+        ),
+      );
 
       if (!mounted || confirmed != true) return;
       await api.deleteElectricity(entry.id!, token: token);
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Perangkat berhasil dihapus.')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Perangkat berhasil dihapus.')));
       await load();
-    } catch (e) { 
+    } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal menghapus: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Gagal menghapus: $e')));
       }
-    } finally { 
-      if (mounted) setState(() => busy = false); 
+    } finally {
+      if (mounted) setState(() => busy = false);
     }
   }
 
@@ -154,10 +160,7 @@ class _ElectricityContentState extends State<ElectricityContent> {
                   color: const Color(0xFFFFEFC9),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
-                  Icons.bolt,
-                  color: Color(0xFFA65A10),
-                ),
+                child: const Icon(Icons.bolt, color: Color(0xFFA65A10)),
               ),
 
               const SizedBox(width: 10),
@@ -174,11 +177,10 @@ class _ElectricityContentState extends State<ElectricityContent> {
                       ),
                     ),
                     Text(
-                      loading || error != null ? 'Survey listrik' : '${entries.length} perangkat tercatat',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: ink,
-                      ),
+                      loading || error != null
+                          ? 'Survey listrik'
+                          : '${entries.length} perangkat tercatat',
+                      style: const TextStyle(fontSize: 12, color: ink),
                     ),
                   ],
                 ),
@@ -190,10 +192,7 @@ class _ElectricityContentState extends State<ElectricityContent> {
           const Text(
             'Masukkan pemakaian perangkat listrik per hari. '
             'Gunakan daya dalam watt jika tersedia.',
-            style: TextStyle(
-              fontSize: 12,
-              color: ink,
-            ),
+            style: TextStyle(fontSize: 12, color: ink),
           ),
 
           const SizedBox(height: 12),
@@ -202,9 +201,7 @@ class _ElectricityContentState extends State<ElectricityContent> {
             child: FilledButton.icon(
               onPressed: disabled || error != null ? null : () => edit(),
               icon: const Icon(Icons.add),
-              label: Text(
-                busy ? 'Memproses...' : 'Tambah Perangkat',
-              ),
+              label: Text(busy ? 'Memproses...' : 'Tambah Perangkat'),
               style: FilledButton.styleFrom(
                 backgroundColor: green,
                 padding: const EdgeInsets.symmetric(vertical: 12),
@@ -220,9 +217,7 @@ class _ElectricityContentState extends State<ElectricityContent> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
               color: Colors.white,
-              border: Border.all(
-                color: const Color(0xFFD5E5D9),
-              ),
+              border: Border.all(color: const Color(0xFFD5E5D9)),
               borderRadius: BorderRadius.circular(12),
             ),
             child: DropdownButtonHideUnderline(
@@ -233,10 +228,7 @@ class _ElectricityContentState extends State<ElectricityContent> {
                   style: TextStyle(color: ink),
                 ),
                 isExpanded: true,
-                icon: const Icon(
-                  Icons.keyboard_arrow_down,
-                  color: ink,
-                ),
+                icon: const Icon(Icons.keyboard_arrow_down, color: ink),
                 style: const TextStyle(
                   color: ink,
                   fontSize: 14,
@@ -271,7 +263,6 @@ class _ElectricityContentState extends State<ElectricityContent> {
                 child: CircularProgressIndicator(),
               ),
             )
-
           else if (error != null)
             Column(
               children: [
@@ -285,13 +276,16 @@ class _ElectricityContentState extends State<ElectricityContent> {
                 ),
               ],
             )
-
           else ...[
             if (filteredEntries.isEmpty)
               Padding(
                 padding: EdgeInsets.symmetric(vertical: 16),
                 child: Center(
-                  child: Text(entries.isEmpty ? 'Belum ada perangkat listrik.' : 'Tidak ada perangkat dalam kategori ini.'),
+                  child: Text(
+                    entries.isEmpty
+                        ? 'Belum ada perangkat listrik.'
+                        : 'Tidak ada perangkat dalam kategori ini.',
+                  ),
                 ),
               ),
 
@@ -299,7 +293,9 @@ class _ElectricityContentState extends State<ElectricityContent> {
               ElectricityDeviceCard(
                 entry: entry,
                 onEdit: disabled || entry.id == null ? null : () => edit(entry),
-                onDelete: disabled || entry.id == null ? null : () => delete(entry),
+                onDelete: disabled || entry.id == null
+                    ? null
+                    : () => delete(entry),
               ),
 
             ElectricitySummary(count: entries.length, total: total),

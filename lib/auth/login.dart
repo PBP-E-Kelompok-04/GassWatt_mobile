@@ -29,7 +29,7 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-    Future<void> _login(AuthState auth) async {
+  Future<void> _login(AuthState auth) async {
     final username = _usernameController.text.trim();
     final password = _passwordController.text;
 
@@ -37,7 +37,8 @@ class _LoginPageState extends State<LoginPage> {
       setState(() {
         _generalError = null;
         _fieldErrors = {
-          if (username.isEmpty) 'identifier': 'Username atau email wajib diisi.',
+          if (username.isEmpty)
+            'identifier': 'Username atau email wajib diisi.',
           if (password.isEmpty) 'password': 'Password wajib diisi.',
         };
       });
@@ -56,9 +57,11 @@ class _LoginPageState extends State<LoginPage> {
 
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-          content: Text('Selamat datang, ${auth.username ?? username}!'),
-        ));
+        ..showSnackBar(
+          SnackBar(
+            content: Text('Selamat datang, ${auth.username ?? username}!'),
+          ),
+        );
 
       // Clear the stack so Back doesn't return to the login page.
       Navigator.pushNamedAndRemoveUntil(
@@ -173,7 +176,9 @@ class _LoginPageState extends State<LoginPage> {
                       onPressed: _isLoading
                           ? null
                           : () => Navigator.pushReplacementNamed(
-                              context, '/register'),
+                              context,
+                              '/register',
+                            ),
                       child: const Text(
                         'Belum punya akun? Daftar di sini',
                         style: TextStyle(color: Color(0xFF073F31)),

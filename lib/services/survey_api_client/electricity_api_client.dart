@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:gasswatt_mobile/config.dart';
 import 'package:gasswatt_mobile/models/electricity.dart';
@@ -27,19 +28,17 @@ class ElectricityApiClient {
   }) async {
     final response = await _client.get(
       _uri('/api/v1/electricity/'),
-      headers: {
-        'Accept': 'application/json',
-        'Authorization': 'Token $token',
-      }
+      headers: {'Accept': 'application/json', 'Authorization': 'Token $token'},
     );
 
     _ensureSuccess(response);
 
-    final decoded = jsonDecode(response.body) as Map <String, dynamic>;
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
     final dataList = decoded['data'] as List<dynamic>;
 
-    return dataList.map((item) => ElectricitySurvey.fromJson(item as Map<String, dynamic>))
-                   .toList(); 
+    return dataList
+        .map((item) => ElectricitySurvey.fromJson(item as Map<String, dynamic>))
+        .toList();
   }
 
   Future<ElectricitySurvey> createElectricity(
@@ -85,16 +84,10 @@ class ElectricityApiClient {
     return ElectricitySurvey.fromJson(decoded['data'] as Map<String, dynamic>);
   }
 
-  Future<void> deleteElectricity(
-    String id, {
-    required String token,
-  }) async {
+  Future<void> deleteElectricity(String id, {required String token}) async {
     final response = await _client.delete(
       _uri('/api/v1/electricity/$id/'),
-      headers: {
-        'Accept': 'application/json',
-        'Authorization': 'Token $token',
-      },
+      headers: {'Accept': 'application/json', 'Authorization': 'Token $token'},
     );
 
     _ensureSuccess(response);

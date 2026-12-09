@@ -48,10 +48,12 @@ class _ElectricityFormState extends State<ElectricityForm> {
     if (!_formKey.currentState!.validate()) return;
 
     final electricity = ElectricitySurvey(
-      deviceType: deviceType, 
+      deviceType: deviceType,
       deviceName: deviceType == 'other' ? deviceName.trim() : null,
-      quantity: quantity, 
-      powerWatts: double.parse(powerController.text.trim().replaceAll(',', '.')), 
+      quantity: quantity,
+      powerWatts: double.parse(
+        powerController.text.trim().replaceAll(',', '.'),
+      ),
       dailyUsageHours: hours,
       notes: notes.trim(),
     );
@@ -72,27 +74,31 @@ class _ElectricityFormState extends State<ElectricityForm> {
               DropdownButtonFormField<String>(
                 initialValue: deviceType,
                 isExpanded: true,
-                decoration:  const InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Jenis Perangkat',
                   border: OutlineInputBorder(),
                 ),
-                items: ElectricitySurvey.deviceChoices.entries.map(
-                  (entry) => DropdownMenuItem(
-                    value: entry.key,
-                    child: Text(entry.value),
-                  )
-                ).toList(),
+                items: ElectricitySurvey.deviceChoices.entries
+                    .map(
+                      (entry) => DropdownMenuItem(
+                        value: entry.key,
+                        child: Text(entry.value),
+                      ),
+                    )
+                    .toList(),
                 onChanged: (value) {
                   if (value == null) return;
 
                   setState(() {
                     deviceType = value;
-                    powerController.text = ElectricitySurvey.standardPower[value]?.toString() ?? '';
+                    powerController.text =
+                        ElectricitySurvey.standardPower[value]?.toString() ??
+                        '';
                   });
                 },
               ),
 
-              if(deviceType == 'other') ...[
+              if (deviceType == 'other') ...[
                 const SizedBox(height: 12),
                 TextFormField(
                   key: const ValueKey('device_name'),
@@ -121,7 +127,8 @@ class _ElectricityFormState extends State<ElectricityForm> {
                   labelText: 'Jumlah Perangkat',
                   border: OutlineInputBorder(),
                 ),
-                onChanged: (value) => quantity = int.tryParse(value.trim()) ?? 0,
+                onChanged: (value) =>
+                    quantity = int.tryParse(value.trim()) ?? 0,
                 validator: (value) {
                   final quantity = int.tryParse(value?.trim() ?? '');
 
@@ -132,11 +139,13 @@ class _ElectricityFormState extends State<ElectricityForm> {
                 },
               ),
 
-              const SizedBox(height: 12,),
+              const SizedBox(height: 12),
               TextFormField(
                 key: const ValueKey('power'),
                 controller: powerController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: const InputDecoration(
                   labelText: 'Daya (watt)',
                   border: OutlineInputBorder(),
@@ -169,7 +178,7 @@ class _ElectricityFormState extends State<ElectricityForm> {
                   final hours = int.tryParse(value?.trim() ?? '');
                   if (hours == null || hours < 1 || hours > 24) {
                     return 'Durasi harus 1–24 jam';
-                  }  
+                  }
                   return null;
                 },
               ),
@@ -181,7 +190,7 @@ class _ElectricityFormState extends State<ElectricityForm> {
                 maxLength: 255,
                 decoration: const InputDecoration(
                   labelText: 'Catatan (opsional)',
-                  border: OutlineInputBorder() 
+                  border: OutlineInputBorder(),
                 ),
                 onChanged: (value) => notes = value,
               ),
@@ -197,9 +206,11 @@ class _ElectricityFormState extends State<ElectricityForm> {
         ),
         FilledButton(
           onPressed: submit,
-          style: FilledButton.styleFrom(backgroundColor: const Color(0xFF198754)),
+          style: FilledButton.styleFrom(
+            backgroundColor: const Color(0xFF198754),
+          ),
           child: const Text('Simpan'),
-        )
+        ),
       ],
     );
   }

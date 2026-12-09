@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:gasswatt_mobile/config.dart';
 import 'package:gasswatt_mobile/models/reusable_item.dart';
@@ -7,7 +8,7 @@ import 'package:gasswatt_mobile/services/survey_api_client/transportation_api_cl
 
 class ReusableApiClient {
   ReusableApiClient({http.Client? client, this.baseUrl = apiBaseUrl})
-      : _client = client ?? http.Client();
+    : _client = client ?? http.Client();
 
   final http.Client _client;
   final String baseUrl;
@@ -18,10 +19,10 @@ class ReusableApiClient {
   Uri _uri(String path) => Uri.parse('$baseUrl$path');
 
   Map<String, String> _headers(String token) => {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json; charset=UTF-8',
-        'Authorization': 'Token $token',
-      };
+    'Accept': 'application/json',
+    'Content-Type': 'application/json; charset=UTF-8',
+    'Authorization': 'Token $token',
+  };
 
   Future<List<ReusableItemSurvey>> getItems({required String token}) async {
     final response = await _client
@@ -44,8 +45,11 @@ class ReusableApiClient {
     _ensureSuccess(response);
   }
 
-  Future<void> update(String id, ReusableItemSurvey item,
-      {required String token}) async {
+  Future<void> update(
+    String id,
+    ReusableItemSurvey item, {
+    required String token,
+  }) async {
     final response = await _client.patch(
       _uri('$_path$id/'),
       headers: _headers(token),

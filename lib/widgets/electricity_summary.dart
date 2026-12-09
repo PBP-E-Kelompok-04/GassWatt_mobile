@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 
 class ElectricitySummary extends StatelessWidget {
-  const ElectricitySummary({super.key, required this.count, required this.total});
+  const ElectricitySummary({
+    super.key,
+    required this.count,
+    required this.total,
+  });
 
   final int count;
   final double total;
@@ -27,7 +31,10 @@ class ElectricitySummary extends StatelessWidget {
                     color: Color(0xFF133C2B),
                   ),
                 ),
-                Text('Dari $count perangkat', style: const TextStyle(fontSize: 11)),
+                Text(
+                  'Dari $count perangkat',
+                  style: const TextStyle(fontSize: 11),
+                ),
               ],
             ),
           ),

@@ -20,7 +20,7 @@ class _DashboardPageState extends State<DashboardPage> {
   late final Future<List<String>> _recommendationsFuture;
   late final Map<String, dynamic> chartData;
   static const String token = String.fromEnvironment('ELECTRICITY_TEST_TOKEN');
-  
+
   String? error;
   bool isLoading = false;
   double todaykWh = 0.0;
@@ -133,11 +133,17 @@ class _DashboardPageState extends State<DashboardPage> {
                     Column(
                       children: [
                         Text('Gagal memuat grafik: $error'),
-                        TextButton(onPressed: loadElectricityChart, child: const Text('Coba lagi'))
+                        TextButton(
+                          onPressed: loadElectricityChart,
+                          child: const Text('Coba lagi'),
+                        ),
                       ],
                     )
                   else
-                    _DailyEnergyChartCard(compact: compact, chartData: chartData),
+                    _DailyEnergyChartCard(
+                      compact: compact,
+                      chartData: chartData,
+                    ),
 
                   const SizedBox(height: 16),
                   FutureBuilder<List<String>>(
@@ -200,7 +206,8 @@ class _DashboardHeader extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   const Text(
-                    'GassWatt',                    style: TextStyle(
+                    'GassWatt',
+                    style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
                       color: _DashboardColors.darkGreen,
@@ -557,8 +564,9 @@ class _DailyEnergyChartCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final days = List<String>.from(chartData['labels']);
-    final values = (chartData['datasets'][0]['data'] as List).map((value) => (value as num).toDouble())
-                                                             .toList();
+    final values = (chartData['datasets'][0]['data'] as List)
+        .map((value) => (value as num).toDouble())
+        .toList();
     double maxValue = 0;
 
     for (final value in values) {
@@ -608,15 +616,18 @@ class _DailyEnergyChartCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: List.generate(days.length, (index) {
                 final highlight = index == days.length - 1;
-                final barHeights = maxValue == 0 ? 0.0 : values[index] / maxValue * 100;
+                final barHeights = maxValue == 0
+                    ? 0.0
+                    : values[index] / maxValue * 100;
                 return Expanded(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       Tooltip(
-                        message: '${days[index]}\n${values[index].toStringAsFixed(2)} kWh',
+                        message:
+                            '${days[index]}\n${values[index].toStringAsFixed(2)} kWh',
                         triggerMode: TooltipTriggerMode.tap,
-                        preferBelow:  false,
+                        preferBelow: false,
                         child: Container(
                           width: compact ? 17 : 24,
                           height: barHeights,
@@ -638,7 +649,7 @@ class _DailyEnergyChartCard extends StatelessWidget {
                         ),
                       ),
                     ],
-                  )
+                  ),
                 );
               }),
             ),

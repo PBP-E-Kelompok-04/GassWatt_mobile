@@ -7,6 +7,9 @@ class LeftDrawer extends StatelessWidget {
 
   static const _guestDestinations = [
     ('Home', Icons.home_outlined, '/home'),
+    ('Dashboard utama', Icons.dashboard_outlined, '/dashboard'),
+    ('About Us', Icons.info_outlined, '/about'),
+    ('FAQ', Icons.help_outlined, '/faq'),
     ('Login', Icons.login, '/login'),
     ('Register', Icons.person_add_outlined, '/register'),
   ];
@@ -39,10 +42,7 @@ class LeftDrawer extends StatelessWidget {
     final auth = context.watch<AuthState>();
 
     final destinations = auth.isLoggedIn
-        ? [
-            ..._userDestinations,
-            if (auth.isAdmin) _adminDestination,
-          ]
+        ? [..._userDestinations, if (auth.isAdmin) _adminDestination]
         : _guestDestinations;
 
     return Drawer(

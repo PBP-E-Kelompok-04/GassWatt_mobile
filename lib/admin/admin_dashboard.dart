@@ -62,8 +62,11 @@ class AdminDashboardPage extends StatelessWidget {
                         children: [
                           const Row(
                             children: [
-                              Icon(Icons.manage_accounts_outlined,
-                                  size: 32, color: Color(0xFF073F31)),
+                              Icon(
+                                Icons.manage_accounts_outlined,
+                                size: 32,
+                                color: Color(0xFF073F31),
+                              ),
                               SizedBox(width: 10),
                               Text(
                                 'Kelola Pengguna',
@@ -91,12 +94,16 @@ class AdminDashboardPage extends StatelessWidget {
                               backgroundColor: Color(0xFF133C2B),
                               child: Icon(Icons.person, color: Colors.white),
                             ),
-                            title: const Text('admin',
-                                style: TextStyle(fontWeight: FontWeight.bold)),
+                            title: const Text(
+                              'admin',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
                             subtitle: const Text('Admin • Aktif'),
                             trailing: IconButton(
-                              icon: const Icon(Icons.delete_outline,
-                                  color: Colors.red),
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                color: Colors.red,
+                              ),
                               onPressed: () {},
                             ),
                           ),
@@ -123,8 +130,11 @@ class AdminDashboardPage extends StatelessWidget {
                             children: [
                               const Row(
                                 children: [
-                                  Icon(Icons.question_answer_outlined,
-                                      size: 32, color: Color(0xFF073F31)),
+                                  Icon(
+                                    Icons.question_answer_outlined,
+                                    size: 32,
+                                    color: Color(0xFF073F31),
+                                  ),
                                   SizedBox(width: 10),
                                   Text(
                                     'Kelola FAQ',
@@ -170,13 +180,17 @@ class AdminDashboardPage extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 IconButton(
-                                  icon: const Icon(Icons.edit_outlined,
-                                      color: Color(0xFF073F31)),
+                                  icon: const Icon(
+                                    Icons.edit_outlined,
+                                    color: Color(0xFF073F31),
+                                  ),
                                   onPressed: () {},
                                 ),
                                 IconButton(
-                                  icon: const Icon(Icons.delete_outline,
-                                      color: Colors.red),
+                                  icon: const Icon(
+                                    Icons.delete_outline,
+                                    color: Colors.red,
+                                  ),
                                   onPressed: () {},
                                 ),
                               ],

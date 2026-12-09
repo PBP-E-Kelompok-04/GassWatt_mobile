@@ -30,7 +30,7 @@ class _RegisterPageState extends State<RegisterPage> {
     super.dispose();
   }
 
-    Future<void> _register(AuthState auth) async {
+  Future<void> _register(AuthState auth) async {
     final username = _usernameController.text.trim();
     final email = _emailController.text.trim();
     final password1 = _password1Controller.text;
@@ -64,9 +64,9 @@ class _RegisterPageState extends State<RegisterPage> {
 
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(
-          content: Text('Akun telah dibuat. Anda bisa login.'),
-        ));
+        ..showSnackBar(
+          const SnackBar(content: Text('Akun telah dibuat. Anda bisa login.')),
+        );
       Navigator.pushReplacementNamed(context, '/login');
     } on ApiException catch (e) {
       if (!mounted) return;
@@ -196,8 +196,10 @@ class _RegisterPageState extends State<RegisterPage> {
                     TextButton(
                       onPressed: _isLoading
                           ? null
-                          : () =>
-                              Navigator.pushReplacementNamed(context, '/login'),
+                          : () => Navigator.pushReplacementNamed(
+                              context,
+                              '/login',
+                            ),
                       child: const Text(
                         'Sudah punya akun? Masuk di sini',
                         style: TextStyle(color: Color(0xFF073F31)),

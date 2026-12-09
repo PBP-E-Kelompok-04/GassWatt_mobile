@@ -36,11 +36,11 @@ class ReusableItemSurvey {
   }
 
   Map<String, dynamic> toJson() => {
-        'item_type': itemType,
-        'quantity': quantity,
-        'uses_per_week': usesPerWeek,
-        if (notes != null && notes!.isNotEmpty) 'notes': notes,
-      };
+    'item_type': itemType,
+    'quantity': quantity,
+    'uses_per_week': usesPerWeek,
+    if (notes != null && notes!.isNotEmpty) 'notes': notes,
+  };
 }
 
 double _toDouble(Object? value) {

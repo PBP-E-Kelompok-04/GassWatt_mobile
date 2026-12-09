@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:gasswatt_mobile/models/electricity.dart';
 
 class ElectricityDeviceCard extends StatelessWidget {
-  const ElectricityDeviceCard({super.key, required this.entry, required this.onEdit, required this.onDelete});
+  const ElectricityDeviceCard({
+    super.key,
+    required this.entry,
+    required this.onEdit,
+    required this.onDelete,
+  });
 
   final ElectricitySurvey entry;
   final VoidCallback? onEdit;
@@ -19,16 +24,10 @@ class ElectricityDeviceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: const TextStyle(fontSize: 11),
-          ),
+          Text(label, style: const TextStyle(fontSize: 11)),
           Text(
             value,
-            style: const TextStyle(
-              fontWeight: FontWeight.w800,
-              fontSize: 13,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
           ),
         ],
       ),
@@ -42,9 +41,7 @@ class ElectricityDeviceCard extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(
-          color: const Color(0xFFD5E5D9),
-        ),
+        border: Border.all(color: const Color(0xFFD5E5D9)),
         borderRadius: BorderRadius.circular(18),
       ),
       child: DefaultTextStyle(
@@ -54,17 +51,17 @@ class ElectricityDeviceCard extends StatelessWidget {
           children: [
             Text(
               entry.label,
-              style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-              ),
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
             ),
 
             const SizedBox(height: 12),
             Row(
               children: [
                 stat('Jumlah', '${entry.quantity} unit'),
-                stat('Daya', '${entry.powerWatts.toStringAsFixed(entry.powerWatts % 1 == 0 ? 0 : 2)} W'),
+                stat(
+                  'Daya',
+                  '${entry.powerWatts.toStringAsFixed(entry.powerWatts % 1 == 0 ? 0 : 2)} W',
+                ),
                 stat('Durasi', '${entry.dailyUsageHours} jam'),
               ],
             ),
@@ -78,8 +75,14 @@ class ElectricityDeviceCard extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  stat('Energi per hari', '${format(entry.dailyConsumptionKwh)} kWh'),
-                  stat('Emisi per hari', '${format(entry.dailyEmissionCo2)} kg CO₂e'),
+                  stat(
+                    'Energi per hari',
+                    '${format(entry.dailyConsumptionKwh)} kWh',
+                  ),
+                  stat(
+                    'Emisi per hari',
+                    '${format(entry.dailyEmissionCo2)} kg CO₂e',
+                  ),
                 ],
               ),
             ),

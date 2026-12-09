@@ -16,49 +16,46 @@ class ApiException implements Exception {
 
 /// HTTP client for the MyPortfolio Django REST Framework backend.
 class EmissionApiClient {
-    EmissionApiClient({http.Client? client, this.baseUrl = apiBaseUrl})
-        : _client = client ?? http.Client();
+  EmissionApiClient({http.Client? client, this.baseUrl = apiBaseUrl})
+    : _client = client ?? http.Client();
 
-    final http.Client _client;
-    final String baseUrl;
+  final http.Client _client;
+  final String baseUrl;
 
-    Uri _uri(String path) => Uri.parse('$baseUrl$path');
+  Uri _uri(String path) => Uri.parse('$baseUrl$path');
 
-    Map<String, String> _headers({required String token}) => {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json; charset=UTF-8',
-        'Authorization': 'Token $token',
-    };
+  Map<String, String> _headers({required String token}) => {
+    'Accept': 'application/json',
+    'Content-Type': 'application/json; charset=UTF-8',
+    'Authorization': 'Token $token',
+  };
 
-    Future<Map<String, dynamic>> getEmissionDashboard({
-      required String token,
-    }) async {
-        final response = await _client.get(
-        _uri('/api/v1/emissions/dashboard/'),
-        headers: _headers(token: token),
-        );
-        _ensureSuccess(response);
+  Future<Map<String, dynamic>> getEmissionDashboard({
+    required String token,
+  }) async {
+    final response = await _client.get(
+      _uri('/api/v1/emissions/dashboard/'),
+      headers: _headers(token: token),
+    );
+    _ensureSuccess(response);
 
-        return jsonDecode(response.body) as Map<String, dynamic>;
+    return jsonDecode(response.body) as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> getEmissionChart({required String token}) async {
+    final response = await _client.get(
+      _uri('/api/v1/emissions/chart/'),
+      headers: _headers(token: token),
+    );
+    _ensureSuccess(response);
+
+    return jsonDecode(response.body) as Map<String, dynamic>;
+  }
+
+  void _ensureSuccess(http.Response response) {
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return;
     }
-
-    Future<Map<String, dynamic>> getEmissionChart({
-      required String token,
-    }) async {
-        final response = await _client.get(
-            _uri('/api/v1/emissions/chart/'),
-            headers: _headers(token: token),
-        );
-        _ensureSuccess(response);
-
-        return jsonDecode(response.body) as Map<String, dynamic>;
-    }
-
-    void _ensureSuccess(http.Response response) {
-        if (response.statusCode >= 200 && response.statusCode < 300) {
-        return;
-        }
-        throw ApiException(response.statusCode, response.body);
-    }
-
+    throw ApiException(response.statusCode, response.body);
+  }
 }

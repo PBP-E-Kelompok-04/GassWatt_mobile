@@ -169,8 +169,7 @@ class _SurveyPageState extends State<SurveyPage> {
                       onEdit: (entry) => _showEntryDialog(entry: entry),
                       onDelete: _deleteEntry,
                     )
-
-                  else if (_selectedCategory ==2)
+                  else if (_selectedCategory == 2)
                     const ReusableSurveySection()
                   else
                     _categoryPlaceholder(_selectedCategory, compact: compact),

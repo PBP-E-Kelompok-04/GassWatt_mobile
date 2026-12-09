@@ -82,10 +82,7 @@ class TransportationApiClient {
     return _surveyFromResponse(response);
   }
 
-  Future<void> deleteTransportation(
-    String id, {
-    required String token,
-  }) async {
+  Future<void> deleteTransportation(String id, {required String token}) async {
     final response = await _client.delete(
       _uri('/api/v1/transportations/$id/'),
       headers: _headers(token: token),
