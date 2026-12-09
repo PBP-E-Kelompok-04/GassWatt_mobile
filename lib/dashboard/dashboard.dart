@@ -19,7 +19,7 @@ class _DashboardPageState extends State<DashboardPage> {
   late final Future<Map<String, dynamic>> _weeklyTargetFuture;
   late final Future<List<String>> _recommendationsFuture;
   late final Map<String, dynamic> chartData;
-  static const String token = String.fromEnvironment('ELECTRICITY_TEST_TOKEN');
+  late final String token;
 
   String? error;
   bool isLoading = false;
@@ -29,10 +29,11 @@ class _DashboardPageState extends State<DashboardPage> {
   void initState() {
     super.initState();
     _apiClient = widget.apiClient ?? DashboardApiClient();
-    final token = context.read<AuthState>().token;
-    if (token == null) {
+    final authToken = context.read<AuthState>().token;
+    if (authToken == null) {
       throw StateError('DashboardPage requires an authenticated session.');
     }
+    token = authToken;
     _weeklyTargetFuture = _apiClient.getWeeklyTarget(token: token);
     _recommendationsFuture = _weeklyTargetFuture.then(
       (_) => _apiClient.getRecommendations(token: token),

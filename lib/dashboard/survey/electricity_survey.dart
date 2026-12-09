@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:gasswatt_mobile/models/electricity.dart';
 import 'package:gasswatt_mobile/services/survey_api_client/electricity_api_client.dart';
-import 'package:gasswatt_mobile/widgets/electricity_summary.dart';
-import 'package:gasswatt_mobile/widgets/electricity_device_card.dart';
-import 'package:gasswatt_mobile/widgets/electricity_form.dart';
+import 'package:gasswatt_mobile/services/auth_state.dart';
+import 'package:gasswatt_mobile/widgets/survey_widgets/electricity_summary.dart';
+import 'package:gasswatt_mobile/widgets/survey_widgets/electricity_device_card.dart';
+import 'package:gasswatt_mobile/widgets/survey_widgets/electricity_form.dart';
 
 class ElectricityContent extends StatefulWidget {
   const ElectricityContent({super.key, required this.compact});
@@ -15,8 +17,8 @@ class ElectricityContent extends StatefulWidget {
 }
 
 class _ElectricityContentState extends State<ElectricityContent> {
-  static const String token = String.fromEnvironment('ELECTRICITY_TEST_TOKEN');
-  final ElectricityApiClient api = ElectricityApiClient();
+  late final String token;
+  late final ElectricityApiClient api;
   List<ElectricitySurvey> entries = [];
   bool loading = true, busy = false;
   String? error;
@@ -27,6 +29,8 @@ class _ElectricityContentState extends State<ElectricityContent> {
   @override
   void initState() {
     super.initState();
+    token = context.read<AuthState>().token!;
+    api = context.read<ElectricityApiClient>();
     load();
   }
 
