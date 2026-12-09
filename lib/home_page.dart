@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:gasswatt_mobile/services/auth_state.dart';
 import 'package:gasswatt_mobile/widgets/gradient_background.dart';
 import 'package:gasswatt_mobile/widgets/header.dart';
 import 'package:gasswatt_mobile/widgets/left_drawer.dart';
@@ -72,7 +74,10 @@ class MyHomePage extends StatelessWidget {
                 ),
                 const SizedBox(height: 22),
                 FilledButton.icon(
-                  onPressed: () {}, // TODO: arahkan ke halaman login/dashboard
+                  onPressed: () {
+                    final loggedIn = context.read<AuthState>().isLoggedIn;
+                    Navigator.pushNamed(context, loggedIn ? '/dashboard' : '/login');
+                  },
                   icon: const Icon(Icons.arrow_forward_rounded, size: 18),
                   label: const Text('Mulai Sekarang'),
                   style: FilledButton.styleFrom(
